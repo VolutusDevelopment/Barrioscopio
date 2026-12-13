@@ -259,11 +259,29 @@ def test_investigar_buin_de_punta_a_punta(sin_red, monkeypatch):
     assert r["respuesta"] == r["puntos"][0]["texto"]  # la frase principal con cifras se reemplaza por un punto verificado
 
 
-def test_fuera_de_alcance_no_investiga(monkeypatch):
+def test_fuera_de_alcance_sin_lugar_no_investiga(monkeypatch):
     monkeypatch.setattr(llm, "disponible", lambda: False)
     monkeypatch.setattr(recolectar, "geocodificar", lambda *_: pytest.fail("no debía ubicar"))
-    eventos = list(investigar.investigar("¿Cuánto va a subir el precio de mi casa?", "Buin"))
+    eventos = list(investigar.investigar("¿Cuánto va a subir el precio de mi casa?", ""))
     assert [e["evento"] for e in eventos] == ["etapa", "clasificacion", "fuera_de_alcance", "fin"]
+
+
+def test_fuera_de_alcance_con_lugar_entrega_el_reporte_del_lugar(monkeypatch):
+    """#172: el precio no lo respondemos, pero Buin está bien escrito: sigue con el panorama general de Buin."""
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+
+    class Ubicando(Exception):
+        pass
+    monkeypatch.setattr(recolectar, "geocodificar", lambda *_: (_ for _ in ()).throw(Ubicando()))
+    eventos = []
+    with pytest.raises(Ubicando):  # siguió hasta ubicar el lugar: no se cortó
+        for e in investigar.investigar("¿Cuánto va a subir el precio de mi casa?", "Buin"):
+            eventos.append(e)
+    tipos = [e["evento"] for e in eventos]
+    assert "fuera_de_alcance" not in tipos and tipos[:4] == ["etapa", "clasificacion", "limite", "etapa"]
+    c = next(e for e in eventos if e["evento"] == "clasificacion")
+    assert c["tipo"] == "general" and c["pregunta"] == "¿Qué pasa en Buin?"
+    assert next(e for e in eventos if e["evento"] == "limite")["mensaje"] == investigar.FUERA_PARCIAL
 
 
 def test_la_pregunta_por_el_sol_no_queda_fuera_de_alcance(monkeypatch):

@@ -152,7 +152,8 @@ export function App() {
     if (ag?.conversando) {
       ag.avisar({
         clave: x.id, titulo: `Terminó la investigación #${x.n}: ${lugar}.`, ok, inv: x.id,
-        texto: textoAgente(c, final) + (ok && !SOLO_RESPUESTA ? "\nPara actuar: hay pasos listos en «Toma acción» (reclamar, denunciar, pedir "
+        texto: textoAgente(c, final) + (final.limite ? `\nParte de la pregunta queda fuera de alcance: ${final.limite}` : "")
+          + (ok && !SOLO_RESPUESTA ? "\nPara actuar: hay pasos listos en «Toma acción» (reclamar, denunciar, pedir "
           + "información o participar, con la carta escrita). Ofrécelos y, si quiere, usa tomar_accion." : ""),
         etiqueta: ok ? `${lugar} listo` : `${lugar}: ${final.aclaracion?.bloquea ? "falta un dato" : final.fuera ? "fuera de alcance" : "no se pudo terminar"}`,
       });
@@ -516,6 +517,7 @@ export function App() {
                     <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />
                   {s.error && <p className="aviso aviso-error">{s.error}</p>}
                   {s.fuera && <section className="tarjeta"><p className="antetitulo">Fuera de alcance</p><p>{s.fuera}</p></section>}
+                  {s.limite && <section className="tarjeta"><p className="antetitulo">Parte de tu pregunta queda fuera</p><p>{s.limite}</p></section>}
                   {listoReporte && actual && (
                     <Reporte c={condensado} clave={actual.id} consulta={s.consulta} puedeLeer={!!salud?.narrar} detalle={detalle} onDetalle={() => setDetalle(!detalle)}
                              soloRespuesta={SOLO_RESPUESTA} />
