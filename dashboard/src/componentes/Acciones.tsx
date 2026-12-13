@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { AccionLente, Aclaracion, DocumentoPredio } from "../tipos";
 import { Borrador } from "./comun";
 
@@ -40,9 +41,18 @@ function Checklist({ docs }: { docs: DocumentoPredio[] }) {
   );
 }
 
+/**
+ * Lo que falta para seguir. Si falta el lugar, además de los botones hay un campo para escribir otro: la consulta se
+ * relanza ahí mismo, sin volver a la caja (#176).
+ */
 export function AclaracionVista({ a, onElegir, deshabilitado }: {
   a: Aclaracion; onElegir: (valor: string) => void; deshabilitado: boolean;
 }) {
+  const [lugar, setLugar] = useState("");
+  const enviar = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (lugar.trim() && !deshabilitado) onElegir(lugar.trim());
+  };
   return (
     <div className={a.bloquea ? "aclaracion aclaracion-bloquea" : "aclaracion"} role="group" aria-label={a.pregunta}>
       <span>{a.pregunta}</span>
@@ -51,6 +61,15 @@ export function AclaracionVista({ a, onElegir, deshabilitado }: {
           {o.etiqueta}
         </button>
       ))}
+      {a.campo === "lugar" && (
+        <form className="aclaracion-campo" onSubmit={enviar}>
+          <label className="sr" htmlFor="aclaracion-lugar">Comuna o dirección</label>
+          <input id="aclaracion-lugar" type="text" value={lugar} maxLength={200} disabled={deshabilitado}
+                 placeholder={a.opciones.length ? "Otro lugar" : "Comuna o dirección"}
+                 onChange={(e) => setLugar(e.target.value)} />
+          <button type="submit" className="chip" disabled={deshabilitado || !lugar.trim()}>Buscar</button>
+        </form>
+      )}
     </div>
   );
 }
