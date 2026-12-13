@@ -65,7 +65,7 @@ export function AclaracionVista({ a, onElegir, deshabilitado }: {
         <form className="aclaracion-campo" onSubmit={enviar}>
           <label className="sr" htmlFor="aclaracion-lugar">Comuna o dirección</label>
           <input id="aclaracion-lugar" type="text" value={lugar} maxLength={200} disabled={deshabilitado}
-                 placeholder={a.opciones.length ? "Otro lugar" : "Comuna o dirección"}
+                 placeholder={a.opciones.length ? "Otro lugar" : "Tu comuna"}
                  onChange={(e) => setLugar(e.target.value)} />
           <button type="submit" className="chip" disabled={deshabilitado || !lugar.trim()}>Buscar</button>
         </form>
