@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-import { investigar } from "./api";
+import { ErrorApi, investigar, pasajero } from "./api";
 import { INICIAL, reducir, type Accion, type Estado } from "./estado";
-import type { Consulta, Hallazgo } from "./tipos";
+import type { Consulta, Evento, Hallazgo } from "./tipos";
 
 /**
  * Varias investigaciones a la vez, una por lugar (Temuco, Copiapó, Vallenar…). Cada una corre las 4 etapas de siempre
@@ -24,6 +24,14 @@ export const CONJUNTO = "conjunto";
 /** Corriendo a la vez como máximo: el navegador abre hasta 6 conexiones por servidor (3 investigaciones + la
  *  narración + el resumen comparativo caben) y las investigaciones comparten el cupo de Mistral y Firecrawl. */
 export const MAX_EN_CURSO = 3;
+/** Espera antes del reintento automático ante un corte pasajero (un 502 al enviar, #179). */
+export const ESPERA_REINTENTO_MS = 1500;
+
+/** Espera `ms`, o menos si se aborta. */
+const esperar = (ms: number, senal: AbortSignal) => new Promise<void>((listo) => {
+  const t = window.setTimeout(listo, ms);
+  senal.addEventListener("abort", () => { window.clearTimeout(t); listo(); }, { once: true });
+});
 
 export const normal = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -89,9 +97,21 @@ export function useInvestigaciones(alTerminar: (x: Investigacion, final: Estado)
       cambiar((xs) => xs.map((x) => (x.id === id ? { ...x, s, enEspera: false } : x)));
     };
     aplicar({ tipo: "empezar" });
-    void investigar(inv.consulta, (e) => aplicar({ tipo: "evento", e }), control.signal)
+    // Un corte pasajero antes de que llegue nada (un 502 de la API, la red que se cayó) se reintenta una vez solo,
+    // tras una espera corta (#179). Si ya llegaron eventos, no: se repetirían en pantalla.
+    let llegaron = false;
+    const alEvento = (e: Evento) => { llegaron = true; aplicar({ tipo: "evento", e }); };
+    void investigar(inv.consulta, alEvento, control.signal)
+      .catch(async (err) => {
+        if (llegaron || !pasajero(err) || control.signal.aborted) throw err;
+        await esperar(ESPERA_REINTENTO_MS, control.signal);
+        if (control.signal.aborted) throw err;
+        return investigar(inv.consulta, alEvento, control.signal);
+      })
       .catch((err) => {
-        if ((err as Error).name !== "AbortError") aplicar({ tipo: "fallo", mensaje: (err as Error).message });
+        if ((err as Error).name === "AbortError") return;
+        const reintentable = !(err instanceof ErrorApi) || ![400, 429].includes(err.estado);
+        aplicar({ tipo: "fallo", mensaje: (err as Error).message, reintentable });
       })
       .finally(() => {
         controles.current.delete(id);
