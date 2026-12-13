@@ -10,7 +10,7 @@ import { BarraConsulta } from "./componentes/BarraConsulta";
 import { ControlAfectacion } from "./componentes/ControlAfectacion";
 import { ControlCapas, LeyendaCapas } from "./componentes/ControlCapas";
 import { ControlClima } from "./componentes/ControlClima";
-import { quitarCarga } from "./carga";
+import { portadaLista, quitarCarga } from "./carga";
 import { ControlComunas, type PedidoComunas } from "./componentes/ControlComunas";
 import { Conversacion } from "./componentes/Conversacion";
 import { FichaVista } from "./componentes/FichaVista";
@@ -133,6 +133,11 @@ export function App() {
   const [pedidoAccion, setPedidoAccion] = useState<PedidoAccion>();
   // los plazos de «Mis trámites» que la persona pidió que le avisemos (con la app abierta)
   useEffect(() => vigilarAvisos(), []);
+
+  // La portada está lista cuando sabe si va con AnIA o sin ella (respondió /api/salud, o no): desde ahí la pantalla
+  // de carga no tapa la caja aunque el globo siga cargando (#170). Un enlace al mapa (#v=…) sí espera al globo.
+  const [mapaInicial] = useState(verMapa);
+  useEffect(() => { if ((salud || sinApi) && !mapaInicial) portadaLista(); }, [salud, sinApi, mapaInicial]);
 
   useEffect(() => {
     pedirSalud().then(setSalud).catch(() => setSinApi(true));
