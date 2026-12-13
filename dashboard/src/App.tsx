@@ -412,7 +412,9 @@ export function App() {
         )}
         {sinGlobo && (
           <div className="globo-respaldo">
-            <p className="aviso">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>
+            <p className="aviso">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.
+              {/* «Tu cuadra» (también la de un enlace #p= o la de un caso de la portada) se marca en el globo */}
+              {" "}«Tu cuadra» necesita el globo: en este mapa no se puede marcar un punto.</p>
             <Mapa lugar={s.lugar} ficha={s.ficha} proyectos={s.proyectos} marca={marca} />
           </div>
         )}

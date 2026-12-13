@@ -148,9 +148,18 @@ pub async fn consultorio(lat: f64, lon: f64) -> Result<Option<Map<String, Value>
     Ok(Some(salida).filter(|m| !m.is_empty()))
 }
 
-/// La fila de «Tu cuadra» con las personas inscritas en el consultorio del punto. (None, None) si no se sabe.
+/// La fila de «Tu cuadra» con las personas inscritas en el consultorio del punto. (None, None) si el punto no cae en
+/// ningún territorio publicado. Si el MINSAL no responde, la fila lo dice (sin dato ahora) en vez de desaparecer.
 pub async fn dato_consultorio(lat: f64, lon: f64) -> (Option<Value>, Option<Map<String, Value>>) {
-    let Ok(Some(c)) = consultorio(lat, lon).await else { return (None, None) };
+    let c = match consultorio(lat, lon).await {
+        Ok(Some(c)) => c,
+        Ok(None) => return (None, None),
+        Err(_) => {
+            let fila = dato("consultorio", "Personas inscritas en tu consultorio", "Sin dato ahora",
+                "El servicio de territorios del MINSAL no respondió. Prueba de nuevo en un rato.", "sin_dato", Some(&minsal()), "");
+            return (Some(fila), None);
+        }
+    };
     let fila = dato("consultorio", "Personas inscritas en tu consultorio", &miles(c["inscritos"].as_f64().unwrap_or(0.0), 0),
         &format!("{}: este punto está dentro de su territorio", py::texto_de(&c["nombre"])), "oficial", Some(&minsal()),
         "Son las personas inscritas, no las que caben: la capacidad de un consultorio no es un dato abierto.");

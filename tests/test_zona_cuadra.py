@@ -215,7 +215,7 @@ def _via(id_, tags):
 def test_edificios_altura_solo_cuando_esta_anotada(ine, monkeypatch):
     llamadas = []
 
-    def falso(url, consulta):
+    def falso(url, consulta, espera_s=None):
         llamadas.append(url)
         if len(llamadas) == 1:
             raise RuntimeError("504")  # el primer servidor está caído: se prueba el siguiente
@@ -239,7 +239,7 @@ def test_edificios_altura_solo_cuando_esta_anotada(ine, monkeypatch):
 def test_edificios_sin_servicio(ine, monkeypatch):
     llamadas = []
 
-    def caido(url, consulta):
+    def caido(url, consulta, espera_s=None):
         llamadas.append(url)
         raise RuntimeError("caído")
 
@@ -249,15 +249,33 @@ def test_edificios_sin_servicio(ine, monkeypatch):
     assert len(llamadas) == edificios.VUELTAS * len(edificios.SERVIDORES)  # insiste antes de rendirse
 
 
+def test_edificios_tiene_un_tope_total(ine, monkeypatch):
+    """Cada servidor colgado gasta su espera: al llegar al tope total se rinde, sin recorrer los diez intentos."""
+    reloj = {"t": 0.0}
+    esperas = []
+
+    def colgado(url, consulta, espera_s=None):
+        esperas.append(espera_s)
+        reloj["t"] += espera_s  # el servidor no contesta hasta que se acaba su espera
+        raise RuntimeError("timeout")
+
+    monkeypatch.setattr(edificios, "_ahora", lambda: reloj["t"])
+    monkeypatch.setattr(edificios, "_post", colgado)
+    with pytest.raises(edificios.SinServicio, match="no se prueban más servidores"):
+        edificios.edificios(LAT, LON, 300)
+    assert esperas == [edificios.ESPERA_S, edificios.TOPE_S - edificios.ESPERA_S]
+    assert reloj["t"] <= edificios.TOPE_S
+
+
 def test_edificios_usa_la_copia_vencida_si_no_hay_servicio(ine, monkeypatch):
     import os
-    monkeypatch.setattr(edificios, "_post", lambda url, consulta: {"elements": [_via(1, {"building:levels": "4"})]})
+    monkeypatch.setattr(edificios, "_post", lambda url, consulta, espera_s=None: {"elements": [_via(1, {"building:levels": "4"})]})
     edificios.edificios(LAT, LON, 300)
     archivo = next((edificios.CACHE).glob("*.json"))
     viejo = archivo.stat().st_mtime - edificios.VIGENCIA_S - 10
     os.utime(archivo, (viejo, viejo))
 
-    def caido(url, consulta):
+    def caido(url, consulta, espera_s=None):
         raise RuntimeError("caído")
 
     monkeypatch.setattr(edificios, "_post", caido)
@@ -268,7 +286,7 @@ def test_edificios_usa_la_copia_vencida_si_no_hay_servicio(ine, monkeypatch):
 
 def test_rutas_de_cuadra(ine, monkeypatch):
     ine["features"] = [_manzana(1, 0, -90)]
-    monkeypatch.setattr(edificios, "_post", lambda url, consulta: {"elements": [_via(1, {"building:levels": "3"})]})
+    monkeypatch.setattr(edificios, "_post", lambda url, consulta, espera_s=None: {"elements": [_via(1, {"building:levels": "3"})]})
     cliente = TestClient(api.app)
     r = cliente.get("/api/cuadra", params={"lat": LAT, "lon": LON, "radio": 300})
     assert r.status_code == 200 and r.json()["poblacion"]["totales"]["personas"] == 100
@@ -295,7 +313,7 @@ def test_herramientas_del_mcp(ine):
 
 
 def test_edificios_caido_responde_502(ine, monkeypatch):
-    def caido(url, consulta):
+    def caido(url, consulta, espera_s=None):
         raise RuntimeError("caído")
 
     monkeypatch.setattr(edificios, "_post", caido)
@@ -433,6 +451,23 @@ def test_consultorio_del_territorio(ine):
     assert capacidad.dato_consultorio(LAT + 0.01, LON) == (None, None)  # un punto sin territorio publicado
 
 
+def test_consultorio_caido_se_avisa(ine, monkeypatch):
+    """Si el MINSAL no responde, la fila dice «sin dato ahora» en vez de desaparecer, y no se guarda en la caché."""
+    def caido(url, params):
+        raise RuntimeError("timeout")
+
+    monkeypatch.setattr(capacidad, "_get", caido)
+    d, c = capacidad.dato_consultorio(LAT, LON)
+    assert c is None and d["clave"] == "consultorio" and d["certeza"] == "sin_dato" and d["valor"] == "Sin dato ahora"
+    assert "MINSAL no respondió" in d["detalle"] and d["fuente"].startswith("MINSAL")
+    ine["features"] = [_manzana(1, 0, -90)]
+    filas = {f["clave"]: f for f in cuadra.resumen(LAT, LON, 300)["datos"]}
+    assert filas["consultorio"]["certeza"] == "sin_dato"
+    ine["territorio"] = {"features": [{"attributes": {"Nombre_Ofi": "CESFAM Prueba", "Inscritos": 20000}}]}
+    monkeypatch.setattr(capacidad, "_get", lambda url, params: ine["territorio"])
+    assert capacidad.dato_consultorio(LAT, LON)[1]["inscritos"] == 20000  # la falla no quedó guardada
+
+
 def test_resumen_y_simulacion_usan_colegios_consultorio_y_norma(ine, monkeypatch):
     ine["features"] = [_manzana(1, 0, -90), _manzana(2, 150, 0)]
     ine["territorio"] = {"features": [{"attributes": {"Código_Vi": 1, "Nombre_Ofi": "CESFAM Prueba", "Inscritos": 20000}}]}
@@ -475,7 +510,7 @@ def test_alturas_sin_el_lector_de_imagenes(ine, monkeypatch):
 def test_alturas_estima_y_fecha_cada_edificio(ine, monkeypatch):
     np = pytest.importorskip("numpy")
     rasterio = pytest.importorskip("rasterio")
-    monkeypatch.setattr(edificios, "_post", lambda url, consulta: {"elements": [_via(1, {}), {**_via(2, {}), "geometry": [
+    monkeypatch.setattr(edificios, "_post", lambda url, consulta, espera_s=None: {"elements": [_via(1, {}), {**_via(2, {}), "geometry": [
         {"lat": LAT + 0.001, "lon": LON}, {"lat": LAT + 0.001, "lon": LON + 0.0002}, {"lat": LAT + 0.0012, "lon": LON + 0.0002},
         {"lat": LAT + 0.001, "lon": LON}]}]})
     (este,), (norte,) = alturas._proyectar(32719, [LON], [LAT])
