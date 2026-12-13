@@ -92,8 +92,32 @@ def test_geocodificar_comuna_y_sector(sin_red):
 
 
 def test_lugar_que_no_existe(sin_red):
-    with pytest.raises(recolectar.SinLugar):
+    with pytest.raises(recolectar.SinLugar) as exc:
         recolectar.geocodificar("Narnia")
+    assert exc.value.aclarar and exc.value.opciones == []  # nada parecido: queda el campo para escribir otro
+
+
+@pytest.mark.parametrize("texto, comunas", [
+    ("Providenca", ["Providencia"]),
+    ("Avenida Siempreviva 742, Ñuñoa", ["Ñuñoa"]),
+    ("Calle Falsa 123, Nunoa", ["Ñuñoa"]),  # sin tildes también, y no «Calle Larga» por «Calle Falsa»
+    ("Pasaje Los Aromos, Puente Alto", ["Puente Alto"]),
+    ("Narnia", []),
+])
+def test_parecidos_cuando_no_se_encuentra_el_lugar(texto, comunas):
+    """#174: las comunas que se ofrecen como botones, sin red."""
+    assert [o["valor"] for o in recolectar.parecidos(texto)] == comunas
+
+
+def test_lugar_no_encontrado_ofrece_comunas_parecidas_en_vez_de_fallar(monkeypatch):
+    """#174: «No encontramos…» ya no termina en error: es una aclaración con las comunas parecidas."""
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    monkeypatch.setattr(recolectar, "_osm", lambda *_a, **_k: [])
+    eventos = list(investigar.investigar("¿Qué van a construir?", "Providenca", "vivo_aqui"))
+    assert [e["evento"] for e in eventos][-2:] == ["aclaracion", "fin"] and "error" not in [e["evento"] for e in eventos]
+    a = next(e for e in eventos if e["evento"] == "aclaracion")
+    assert a["campo"] == "lugar" and a["bloquea"] and [o["valor"] for o in a["opciones"]] == ["Providencia"]
+    assert a["pregunta"].startswith("No encontramos «Providenca» en Chile.")
 
 
 def test_plan_intercomunal_buin(buin):
