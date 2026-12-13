@@ -72,7 +72,7 @@ interface Props {
   agente: Agente;
   /** En el panel del mapa el hilo es más bajo y la caja más compacta. */
   compacta?: boolean;
-  /** Si el agente no responde: investigar directo con lo que la persona escribió (el motor saca el lugar del texto). */
+  /** Si el agente no responde: seguir sin él, en la portada con la caja y el lugar, con lo que la persona escribió. */
   onDirecto?: (texto: string) => void;
   /** Tocar «Revisando Temuco…» o «✓ Temuco listo» lleva el globo y el panel a ese lugar. */
   onLugar?: (id: string) => void;
@@ -149,7 +149,7 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
 
       {estado === "error" && onDirecto && ultimaPersona && (
         <button type="button" className="boton-secundario directo" onClick={() => onDirecto(ultimaPersona)}>
-          Buscar sin el agente, con lo que escribiste
+          Seguir sin el agente, con lo que escribiste
         </button>
       )}
 
