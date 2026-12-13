@@ -72,6 +72,8 @@ interface Props {
   agente: Agente;
   /** En el panel del mapa el hilo es más bajo y la caja más compacta. */
   compacta?: boolean;
+  /** Lo que la persona envía desde la caja. Sin esto, va tal cual a AnIA. */
+  onEnviar?: (texto: string) => void;
   /** Si el agente no responde: investigar directo con lo que la persona escribió (el motor saca el lugar del texto). */
   onDirecto?: (texto: string) => void;
   /** Tocar «Revisando Temuco…» o «✓ Temuco listo» lleva el globo y el panel a ese lugar. */
@@ -79,7 +81,7 @@ interface Props {
 }
 
 /** La conversación con el agente de ElevenLabs: por texto, o por voz si la persona toca el micrófono. */
-export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
+export function Conversacion({ agente, compacta, onEnviar, onDirecto, onLugar }: Props) {
   const [texto, setTexto] = useState("");
   // En el panel, la conversación parte plegada: se ve lo último que se dijo y el resto se abre a pedido.
   const [plegado, setPlegado] = useState(true);
@@ -110,7 +112,8 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!texto.trim()) return;
-    agente.enviar(texto);
+    if (onEnviar) onEnviar(texto);
+    else agente.enviar(texto);
     setTexto("");
   };
 

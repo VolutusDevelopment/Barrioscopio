@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useAgente, type Agente } from "./agente";
+import { pareceConsulta, useAgente, type Agente } from "./agente";
 import { comparar, interpretarCuadra, mapaConfig, salud as pedirSalud } from "./api";
 import { AclaracionVista } from "./componentes/Acciones";
 import { Actuar, type PedidoAccion } from "./componentes/Actuar";
@@ -229,7 +229,7 @@ export function App() {
   const conAgente = !!salud?.voz;
   const agente = useAgente({
     onInvestigar: (c) => {
-      const r = inv.lanzar({ ...c, origen: "agente" });
+      const r = inv.lanzar({ origen: "agente", ...c });
       setPanel(true);
       return { ...r, listo: !r.nueva && terminada(r.inv.s) ? digest(r.inv) : undefined };
     },
@@ -310,6 +310,21 @@ export function App() {
   const buscar = (c: Consulta) => {
     setPanel(true);
     inv.lanzar({ origen: "pantalla", ...c }, { enfocar: true });
+  };
+
+  /**
+   * La caja de la portada con AnIA (#169): si lo que la persona lleva escrito es una consulta, se investiga al tiro y
+   * AnIA acompaña el reporte; antes el reporte llegaba solo si AnIA decidía llamar a su herramienta. Un saludo o una
+   * pregunta sobre AnIA siguen siendo conversación. Se juntan los mensajes anteriores: «Hola» + «Vivo en Buin y…».
+   */
+  const enviarPortada = (texto: string) => {
+    const t = texto.trim();
+    const dicho = [...agente.items.filter((x) => x.tipo === "persona").map((x) => x.texto), t].slice(-3).join(". ");
+    if (!t.startsWith("/") && pareceConsulta(dicho)) {
+      agente.consultar(t, { pregunta: dicho.slice(-500), lugar: "", perfil, lente: "", origen: "pantalla" });
+    } else {
+      agente.enviar(t);
+    }
   };
 
   const autoCorrida = useRef(false);
@@ -454,12 +469,15 @@ export function App() {
                   <p className="inicio-bajada">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>
                 </>
               )}
-              <Conversacion agente={agente}
+              <Conversacion agente={agente} onEnviar={enviarPortada}
                             onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: "", perfil, lente: "" })} />
               {!agente.items.length && (
                 <>
                   <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
-                  <Sugerencias salud={salud} onConsulta={(x) => agente.enviar(`Estoy en ${x.lugar}. ${x.pregunta}`)}
+                  {/* una tarjeta es una consulta completa: se investiga al tiro y AnIA la acompaña (#169) */}
+                  <Sugerencias salud={salud}
+                               onConsulta={(x) => agente.consultar(`Estoy en ${x.lugar}. ${x.pregunta}`,
+                                                                   { ...x, perfil: x.perfil || perfil, origen: "pantalla" })}
                                onMapa={abrirCasoMapa} />
                   <Donar salud={salud} />
                 </>
