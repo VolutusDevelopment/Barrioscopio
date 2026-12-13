@@ -358,7 +358,10 @@ export function App() {
 
   const aclarar = (valor: string) => {
     if (!s.aclaracion || !actual) return;
-    inv.relanzar(actual.id, { [s.aclaracion.campo]: valor });
+    // «cerca del aeropuerto» + «Pudahuel» ▶ «cerca del aeropuerto, Pudahuel» (salvo que ya lo haya escrito entero)
+    const { completar } = s.aclaracion;
+    const junto = completar && !valor.toLowerCase().includes(completar.toLowerCase()) ? `${completar}, ${valor}` : valor;
+    inv.relanzar(actual.id, { [s.aclaracion.campo]: junto });
   };
   const marcar = useCallback((m: Marca) => setMarca({ ...m, id: `${m.id}:${Date.now()}` }), []);
 

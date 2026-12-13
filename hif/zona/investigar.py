@@ -326,6 +326,11 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
     try:
         ubicado = recolectar.geocodificar(c.lugar)
     except recolectar.SinLugar as exc:
+        if exc.aclarar:  # «cerca del aeropuerto»: se pide la comuna ahí mismo, en vez de terminar en error (#173)
+            yield _evento("aclaracion", campo="lugar", bloquea=True, pregunta=str(exc), opciones=exc.opciones,
+                          completar=exc.completar)
+            yield _evento("fin", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))
+            return
         yield _evento("error", mensaje=str(exc))
         return
     except ServiceError as exc:
