@@ -22,6 +22,7 @@ import { Mapa } from "./componentes/Mapa";
 import { PromesaVista, ProyectosVista } from "./componentes/Proyectos";
 import { Desplegable, Recorrido } from "./componentes/Recorrido";
 import { Reporte } from "./componentes/Reporte";
+import { Resguardo } from "./componentes/Resguardo";
 import { ReporteConjunto, type ResumenConjunto } from "./componentes/ReporteConjunto";
 import { Simple } from "./componentes/Simple";
 import { Marca as Logo } from "./componentes/Marca";
@@ -42,8 +43,9 @@ import { leerEnlace } from "./globo/enlace";
 import type { CapaComunas, Consulta, EscenarioId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
 import { encolar } from "./voces";
 
-// CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla.
-const Globo = lazy(() => import("./globo/Globo"));
+// CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla. Si su código no baja (red, bloqueador),
+// el Resguardo de abajo lo atrapa y queda el mapa plano (#206).
+const Globo = lazy(() => import("./globo/Globo").catch(() => { throw new Error("no se pudo descargar su código"); }));
 /** `VITE_SOLO_RESPUESTA=1`: versión solo con la respuesta y el contraste (lo prometido vs. el historial), sin «Toma acción». */
 const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === "1";
 
@@ -401,6 +403,7 @@ export function App() {
     <div ref={raiz} className={`${enInicio ? (verMapa ? "app-globo en-inicio viendo-mapa" : "app-globo en-inicio") : "app-globo"} hoja-${altoHoja}`}>
       <div className="globo">
         {config && !sinGlobo && (
+          <Resguardo respaldo={null} alFallar={(err) => setSinGlobo(err.message || "falló al dibujarse")}>
           <Suspense fallback={<div className="globo-cargando">Cargando el globo…</div>}>
             <Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}
                    escenario={escenario} hora={hora} marca={marca} precargas={precargas} onPrecarga={elegirPrecarga}
@@ -409,6 +412,7 @@ export function App() {
                    apagadas={apagadas} comunas={capaPintada}
                    ranura={ranura} panel={panelGlobo} onPanel={setPanelGlobo} pedidoCuadra={pedidoCuadra} />
           </Suspense>
+          </Resguardo>
         )}
         {sinGlobo && (
           <div className="globo-respaldo">
