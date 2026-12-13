@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Consulta, Salud } from "../tipos";
+import type { Consulta, LenteId, Salud } from "../tipos";
 import { Donar } from "./Donar";
 import { Marca } from "./Marca";
 
@@ -113,10 +113,15 @@ export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
   const [lente, setLente] = useState(inicial.lente ?? "");
 
-  const listo = !!pregunta.trim() && !sinApi;
+  // Solo el lugar también sirve (#175): va la pregunta del lente, si vino uno, o el panorama general del lugar,
+  // igual que un enlace con solo ?lugar=.
+  const soloLugar = !pregunta.trim() && !!lugar.trim();
+  const consulta = pregunta.trim()
+    || (soloLugar ? salud?.lentes[lente as LenteId]?.pregunta || `¿Qué pasa en ${lugar.trim()}?` : "");
+  const listo = !!consulta && !sinApi;
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (listo) onBuscar({ pregunta: pregunta.trim(), lugar: lugar.trim(), perfil, lente });
+    if (listo) onBuscar({ pregunta: consulta.slice(0, 500), lugar: lugar.trim(), perfil, lente });
   };
 
   return (
@@ -150,6 +155,7 @@ export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
           </button>
         </div>
       </form>
+      {soloLugar && <p className="caja-ayuda" aria-live="polite">Sin pregunta, buscamos qué pasa en {lugar.trim()}.</p>}
 
       {sinApi && (
         <p className="aviso inicio-aviso">
