@@ -7,7 +7,8 @@ const PERFIL_INICIAL = "vivo_aqui";
 
 interface Props {
   salud?: Salud;
-  sinApi: boolean;
+  /** /api/salud no responde por ahora (se reintenta sola): el aviso para la persona. Se puede consultar igual. */
+  reconectando: string;
   /** Lo que trae la URL (?lugar=…&perfil=…&lente=…), por si la persona vuelve al inicio. */
   inicial: Consulta;
   onBuscar: (c: Consulta) => void;
@@ -107,13 +108,13 @@ export function Sugerencias({ salud, onConsulta, onMapa }:
 }
 
 /** Primera pantalla sin agente: qué te preocupa (el problema) y quién pregunta (la persona). */
-export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
+export function Inicio({ salud, reconectando, inicial, onBuscar, onMapa }: Props) {
   const [pregunta, setPregunta] = useState(inicial.pregunta);
   const [lugar, setLugar] = useState(inicial.lugar);
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
   const [lente, setLente] = useState(inicial.lente ?? "");
 
-  const listo = !!pregunta.trim() && !sinApi;
+  const listo = !!pregunta.trim();
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (listo) onBuscar({ pregunta: pregunta.trim(), lugar: lugar.trim(), perfil, lente });
@@ -151,16 +152,12 @@ export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
         </div>
       </form>
 
-      {sinApi && (
-        <p className="aviso inicio-aviso">
-          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.
-        </p>
-      )}
+      {reconectando && <p className="aviso inicio-aviso" role="status">{reconectando}</p>}
 
       <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
       {/* un toque y se investiga: son casos ya probados, no hay nada que completar */}
       <Sugerencias salud={salud} onMapa={onMapa}
-                   onConsulta={(x) => { if (!sinApi) onBuscar({ ...x, perfil: x.perfil || perfil }); }} />
+                   onConsulta={(x) => onBuscar({ ...x, perfil: x.perfil || perfil })} />
       <Donar salud={salud} />
     </section>
   );
