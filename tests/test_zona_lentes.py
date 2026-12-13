@@ -62,6 +62,23 @@ def test_elegir_lente_por_pregunta_precarga_o_defecto():
     assert lentes.elegir("", "Buin") == ("ciudad", "por defecto")
 
 
+@pytest.mark.skipif(not (lentes.DATOS / "aysen" / "resumen.json").is_file(), reason="Aysén no está precargada")
+def test_la_comuna_se_resuelve_por_su_poligono_si_el_nombre_no_calza():
+    # #204: un punto rural de Aysén, a ~70 km del centroide de la precarga, con un nombre que no es el de la carpeta
+    assert lentes.precarga_para("Puerto Aysén", -45.40, -72.70)["slug"] == "aysen"
+    # los límites oficiales escriben «Aisén», «Coihaique», «Paiguano» y «Treguaco»: el alias lleva a la carpeta
+    assert lentes.precarga_para("Aisén")["slug"] == "aysen"
+    assert lentes.precarga_para("O’Higgins")["slug"] == "ohiggins"  # con apóstrofo tipográfico
+    # el polígono manda sobre el centroide más cercano: el punto cae en Huechuraba, aunque Vitacura quede más cerca
+    assert lentes.precarga_para("", -33.35, -70.60)["slug"] == "huechuraba"
+
+
+def test_los_alias_llevan_a_carpetas_que_existen():
+    todas = lentes.precargas()
+    assert not set(lentes.ALIAS) & set(todas)  # un alias no puede tapar una carpeta
+    assert set(lentes.ALIAS.values()) <= set(todas)
+
+
 @pytest.mark.usefixtures("solo_precargas_base")
 def test_precargas_se_descubren_desde_disco():
     p = lentes.precargas()
