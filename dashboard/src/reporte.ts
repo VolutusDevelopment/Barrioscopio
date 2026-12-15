@@ -1,6 +1,6 @@
 import { fechaCorta } from "./componentes/comun";
 import type { Estado } from "./estado";
-import type { Cita, Frase, Hallazgo, Prensa } from "./tipos";
+import type { Cita, Dato, Frase, Hallazgo, LenteId, Prensa } from "./tipos";
 
 /**
  * El reporte corto: la pregunta de la persona, la respuesta directa y lo que encontramos, en un minuto.
@@ -33,6 +33,8 @@ export interface Condensado {
   oficial: boolean; // ¿hay explicación con citas verificadas? (sin IA quedan solo los datos)
   /** Sin respuesta escrita: la frase de una noticia que responde la pregunta, textual. No es dato oficial. */
   prensa?: Prensa;
+  /** La respuesta y los puntos se armaron sin IA, con plantilla, copiando datos de la ficha tal cual (#181). */
+  plantilla: boolean;
 }
 
 const MAX_CIFRAS = 3;
@@ -116,12 +118,93 @@ function noticias(s: Estado): Condensado["noticias"] {
     .map((h) => ({ texto: h.texto, fecha: h.fecha, medio: h.referencias[0].medio || h.referencias[0].titulo, url: h.referencias[0].url }));
 }
 
+// ---------- sin IA: la respuesta armada con plantilla desde la ficha (#181) ----------
+
+/** De qué trata la pregunta, para la frase de la plantilla. «Qué viene» depende de la lente: en Mejillones son
+ *  proyectos industriales; en Calbuco, del mar. */
+const TEMA_TIPO: Record<string, string> = {
+  que_se_puede_construir: "lo que se puede construir",
+  impacto_entorno: "el impacto en el entorno",
+  legalidad_y_reclamo: "la fiscalización y los reclamos",
+  participacion: "los proyectos en evaluación",
+  riesgos_y_alertas: "los riesgos",
+  patrimonio: "el patrimonio",
+  tramite: "los trámites y la norma",
+};
+const TEMA_QUE_VIENE: Record<LenteId, string> = {
+  ciudad: "lo que se va a construir",
+  industria: "los proyectos industriales y mineros",
+  mar: "los proyectos en el mar y el borde costero",
+};
+const TEMA_LENTE: Record<LenteId, string> = {
+  ciudad: "lo que se construye y los servicios",
+  industria: "los proyectos industriales y mineros",
+  mar: "la acuicultura y el mar",
+};
+
+/** Los datos de la ficha que mejor responden cada tipo de pregunta, en orden (prefijos de su clave). */
+const CLAVES_TIPO: Record<string, string[]> = {
+  que_viene: ["seia.resumen", "seia.en_calificacion", "permisos_radio", "permisos_comuna", "sma.resumen"],
+  que_se_puede_construir: ["plan_comunal.zona", "plan_intercomunal", "plan_comunal.limite", "riesgo.area_1", "permisos_radio"],
+  impacto_entorno: ["sma.resumen", "seia.resumen", "relaves", "sma.sancion", "seia.en_calificacion"],
+  legalidad_y_reclamo: ["sma.resumen", "sma.sancion", "seia.resumen", "plan_comunal.zona"],
+  participacion: ["seia.en_calificacion", "seia.resumen", "sma.resumen"],
+  riesgos_y_alertas: ["riesgo.area_1", "tsunami.zona", "riesgo.area", "volcan", "relaves", "agua.escasez"],
+  patrimonio: ["patrimonio", "plan_comunal.zona"],
+  tramite: ["plan_comunal.zona", "plan_intercomunal", "permisos_radio"],
+  general: ["seia.resumen", "riesgo.area_1", "tsunami.zona", "plan_comunal.zona", "sma.resumen"],
+};
+
+/** Un dato de la ficha como cita. «Aproximado» sigue siendo de una fuente oficial (no es prensa): se marca, no se
+ *  rebaja a «no oficial». */
+function citaDeDato(d: Dato): Cita {
+  return { fuente_id: d.clave, articulo: "", titulo: d.certeza === "aproximado" ? `aprox. · ${d.fuente}` : d.fuente,
+    texto_citado: d.valor, url: d.url, oficial: true, fecha: d.fecha, advertencias: d.advertencia ? [d.advertencia] : [] };
+}
+
+/** «El SEIA registra…» → «el SEIA registra…», para seguir la frase; una sigla («SMA…») o una comilla quedan igual. */
+function seguir(t: string): string {
+  return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+}
+
+/** Sin explicación con IA ni frase de la prensa: el dato oficial que mejor responde el tipo de pregunta, copiado tal
+ *  cual con su fuente, y los que le siguen como puntos. Nada se redacta: la plantilla solo dice de qué trata. */
+function plantilla(s: Estado): { respuesta: string; citas: Cita[]; puntos: Condensado["puntos"] } | undefined {
+  const datos = (s.ficha?.datos ?? []).filter((d) => d.certeza !== "sin_dato" && d.valor.trim());
+  if (!datos.length) return undefined;
+  const tipo = s.clasificacion?.tipo ?? "general";
+  const lente = s.lente?.lente;
+  const claves = CLAVES_TIPO[tipo] ?? CLAVES_TIPO.general;
+  const foco = s.ficha?.foco ?? [];
+  const rango = (d: Dato) => {
+    const i = claves.findIndex((k) => d.clave.startsWith(k));
+    const capa = foco.indexOf(d.capa);
+    // primero lo que responde el tipo; después lo oficial de las capas del foco; lo aproximado al final
+    return (i >= 0 ? i : claves.length + (capa >= 0 ? capa : foco.length)) * 2 + (d.certeza === "oficial" ? 0 : 1);
+  };
+  const vistas = new Set<string>();
+  const elegidos = [...datos].sort((a, b) => rango(a) - rango(b))
+    .filter((d) => !vistas.has(d.clave) && !!vistas.add(d.clave))
+    .slice(0, MAX_PUNTOS + 1);
+  const [primero, ...resto] = elegidos;
+  const tema = tipo === "que_viene" && lente ? TEMA_QUE_VIENE[lente]
+    : TEMA_TIPO[tipo] ?? (lente ? TEMA_LENTE[lente] : "el lugar");
+  const lugar = s.lugar?.nombre ?? s.clasificacion?.lugar ?? "";
+  return {
+    respuesta: acotar(`${lugar ? `En ${lugar}, sobre` : "Sobre"} ${tema}: ${seguir(primero.valor)}`),
+    citas: [citaDeDato(primero)],
+    puntos: resto.map((d) => ({ texto: corta(d.valor), citas: [citaDeDato(d)] })),
+  };
+}
+
 export function condensar(s: Estado, hallazgos: Hallazgo[] = [], pregunta = ""): Condensado {
   const r = s.respuesta;
   const oficial = !!r?.disponible;
-  const respuesta = oficial ? acotar(r?.respuesta || r?.puntos?.[0]?.texto || "") : "";
+  // sin IA (o sin explicación) y sin frase de la prensa: la plantilla, para que el reporte no quede sin respuesta
+  const armada = !oficial && r && !r.prensa ? plantilla(s) : undefined;
+  const respuesta = oficial ? acotar(r?.respuesta || r?.puntos?.[0]?.texto || "") : armada?.respuesta ?? "";
   // si el motor cambió el titular por el primer punto, ese punto no se repite: la respuesta se queda con sus citas
-  const todos = oficial ? r?.puntos ?? [] : [];
+  const todos = oficial ? r?.puntos ?? [] : armada?.puntos ?? [];
   const igual = todos.find((p) => p.texto.trim() === respuesta);
   const puntos = todos.filter((p) => p !== igual).slice(0, MAX_PUNTOS);
   const lista = cifras(s);
@@ -137,10 +220,10 @@ export function condensar(s: Estado, hallazgos: Hallazgo[] = [], pregunta = ""):
     tablero, tableroSinDato: sinDato, documentos, noticias: noticias(s),
     lugar: s.lugar?.nombre ?? s.clasificacion?.lugar ?? "",
     pregunta: (pregunta || s.clasificacion?.pregunta || "").trim(),
-    respuesta, respuestaCitas: igual?.citas ?? [], cifras: lista, fuenteCifras: lista.length ? fuenteCifras(s) : "",
+    respuesta, respuestaCitas: armada?.citas ?? igual?.citas ?? [], cifras: lista, fuenteCifras: lista.length ? fuenteCifras(s) : "",
     puntos, accion, hallazgos,
     noSabemos: (oficial ? r?.no_sabemos ?? [] : []).slice(0, 3), oficial,
-    prensa: oficial ? undefined : r?.prensa,
+    prensa: oficial ? undefined : r?.prensa, plantilla: !!armada,
   };
 }
 
@@ -151,7 +234,10 @@ export function textoAgente(c: Condensado, s: Estado): string {
   if (s.fuera) return [...lineas, `Fuera de alcance: ${s.fuera}`].join("\n");
   if (s.aclaracion) lineas.push(`Falta un dato para investigar: ${s.aclaracion.pregunta}`);
   if (s.error) lineas.push(`Hubo un error: ${s.error}`);
-  lineas.push(c.respuesta
+  lineas.push(c.plantilla
+    ? "No hay respuesta redactada con IA. Lo más cercano a la pregunta, armado sin IA con datos oficiales copiados tal "
+      + `cual (dilo así y no agregues nada): ${c.respuesta}`
+    : c.respuesta
     ? `Respuesta directa a su pregunta (fuentes oficiales, citas verificadas): ${c.respuesta}`
     : c.prensa
     ? `Respuesta desde la prensa (NO es dato oficial; es la frase textual de la noticia, di el medio y la fecha): `
