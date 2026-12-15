@@ -61,6 +61,15 @@ function enPantalla(l: Label, escena: Viewer["scene"]): Cartesian2 | undefined {
   return punto;
 }
 
+let avisado = false;
+/** Si Cesium deja de tener `_labelCollection` (un campo privado), lo dice una vez en la consola en vez de callar (#219).
+ *  Recién creada una fuente puede no tenerla todavía: solo avisa si alguna de sus entidades tiene etiqueta. */
+function avisarSinColeccion(ds?: DataSource): void {
+  if (avisado || !ds?.entities.values.some((e) => e.label)) return;
+  avisado = true;
+  console.warn("Cesium no expone EntityCluster._labelCollection: los nombres del globo no se dibujan (globo/etiquetas.ts).");
+}
+
 export class CapaEtiquetas {
   private items = new Map<Entity, Item>();
   /** Las que se ven en el último cuadro, en el orden en que se pusieron: para saber qué etiqueta se tocó. */
@@ -89,7 +98,8 @@ export class CapaEtiquetas {
       const prioridad = PRIORIDAD[nombre] ?? (nombre.startsWith("capa:") ? 1 : SIEMPRE);
       // Cesium guarda las etiquetas de las entidades en la colección de su agrupador (no tiene un acceso público)
       const coleccion = (ds.clustering as unknown as { _labelCollection?: LabelCollection })._labelCollection;
-      if (!coleccion || coleccion.isDestroyed()) continue;
+      if (!coleccion) { avisarSinColeccion(ds); continue; }
+      if (coleccion.isDestroyed()) continue;
       for (let i = 0; i < coleccion.length; i++) {
         const l = coleccion.get(i);
         const ent = l.id;
