@@ -8,6 +8,7 @@ import {
 import type { Estado } from "../estado";
 import type { Hallazgo } from "../tipos";
 import "./actuar.css";
+import { alPortapapeles, NO_SE_COPIO } from "./comun";
 import { Desplegable } from "./Recorrido";
 
 const TIPO: Record<TipoPaso, string> = {
@@ -30,6 +31,7 @@ interface Props {
 export function Actuar({ s, hallazgos, pregunta, pedido }: Props) {
   const [plan, setPlan] = useState<PlanAccion>();
   const [error, setError] = useState("");
+  const [intento, setIntento] = useState(0);
   const [todos, setTodos] = useState(false);
   const [datos, setDatos] = useState<DatosPersonales>(leerDatos);
   const [recordar, setRecordar] = useState(hayDatosGuardados);
@@ -43,7 +45,7 @@ export function Actuar({ s, hallazgos, pregunta, pedido }: Props) {
       if (!control.signal.aborted) setError((e as Error).message);
     });
     return () => control.abort();
-  }, [clave]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clave, intento]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cambiarDatos = (d: DatosPersonales) => {
     setDatos(d);
@@ -79,7 +81,12 @@ export function Actuar({ s, hallazgos, pregunta, pedido }: Props) {
 
       <MisTramites />
 
-      {error && <p className="aviso aviso-error">No pudimos armar los pasos: {error}</p>}
+      {error && (
+        <p className="aviso aviso-error">
+          No pudimos armar los pasos: {error}{" "}
+          <button type="button" className="enlace" onClick={() => setIntento((n) => n + 1)}>Reintentar</button>
+        </p>
+      )}
       {!plan && !error && <><p className="esqueleto" /><p className="esqueleto corto" /></>}
 
       {plan && (
@@ -186,6 +193,7 @@ function PasoVista({ p, n, datos, onDatos, comuna, sector, lugar, pregunta, abie
   }, [pedido?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const [editado, setEditado] = useState<string>();
   const [copiado, setCopiado] = useState(false);
+  const [fallo, setFallo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [anotado, setAnotado] = useState<Tramite>();
   const [fecha, setFecha] = useState(hoyIso);
@@ -196,7 +204,9 @@ function PasoVista({ p, n, datos, onDatos, comuna, sector, lugar, pregunta, abie
   const faltan = pendientes(texto);
 
   const copiar = async () => {
-    await navigator.clipboard.writeText(texto);
+    const ok = await alPortapapeles(texto);
+    setFallo(!ok);
+    if (!ok) return;
     irAEnviar();
     setCopiado(true);
     setTimeout(() => setCopiado(false), 1800);
@@ -360,6 +370,7 @@ function PasoVista({ p, n, datos, onDatos, comuna, sector, lugar, pregunta, abie
                   <button type="button" className="enlace" onClick={() => setEditado(undefined)}>Volver a la carta original</button>
                 )}
               </div>
+              {fallo && <p className="nota" role="alert">{NO_SE_COPIO}</p>}
             </div>
           )}
 
@@ -502,10 +513,13 @@ function MisTramites() {
 
 function Compartir({ lugar, pregunta }: { lugar: string; pregunta: string }) {
   const [copiado, setCopiado] = useState(false);
+  const [fallo, setFallo] = useState(false);
   const enlace = enlaceReporte(lugar, pregunta);
   const texto = `Revisé con datos oficiales qué pasa en ${lugar || "mi barrio"}: «${pregunta}». Míralo y veamos qué hacemos juntos: ${enlace}`;
   const copiar = async () => {
-    await navigator.clipboard.writeText(enlace);
+    const ok = await alPortapapeles(enlace);
+    setFallo(!ok);
+    if (!ok) return;
     setCopiado(true);
     setTimeout(() => setCopiado(false), 1800);
   };
@@ -520,6 +534,7 @@ function Compartir({ lugar, pregunta }: { lugar: string; pregunta: string }) {
         <button type="button" className="boton-secundario" onClick={copiar}>{copiado ? "Enlace copiado ✔" : "Copiar el enlace"}</button>
         {compartir && <button type="button" className="boton-secundario" onClick={compartir}>Compartir…</button>}
       </div>
+      {fallo && <p className="nota" role="alert">Tu navegador no dejó copiar: selecciona el enlace y cópialo tú. <code style={{ userSelect: "all", wordBreak: "break-all" }}>{enlace}</code></p>}
     </div>
   );
 }

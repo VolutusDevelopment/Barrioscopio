@@ -71,12 +71,28 @@ export function FuenteFecha({ fuente, url, fecha }: { fuente: string; url?: stri
   );
 }
 
+/** Copia al portapapeles sin lanzar: el navegador de una app o un sitio sin https lo rechazan (o no traen `clipboard`). */
+export async function alPortapapeles(texto: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Aviso cuando copiar falla: el texto queda a la vista para seleccionarlo a mano. */
+export const NO_SE_COPIO = "Tu navegador no dejó copiar: selecciona el texto y cópialo tú.";
+
 /** Un borrador que la persona revisa y envía ella: se puede editar, copiar y abrir el canal. */
 export function Borrador({ texto, url, etiqueta = "Copiar borrador" }: { texto: string; url?: string; etiqueta?: string }) {
   const [valor, setValor] = useState(texto);
   const [copiado, setCopiado] = useState(false);
+  const [fallo, setFallo] = useState(false);
   const copiar = async () => {
-    await navigator.clipboard.writeText(valor);
+    const ok = await alPortapapeles(valor);
+    setFallo(!ok);
+    if (!ok) return;
     setCopiado(true);
     setTimeout(() => setCopiado(false), 1800);
   };
@@ -87,6 +103,7 @@ export function Borrador({ texto, url, etiqueta = "Copiar borrador" }: { texto: 
         <button type="button" className="boton-secundario" onClick={copiar}>{copiado ? "Copiado ✔" : etiqueta}</button>
         {url && <a href={url} target="_blank" rel="noreferrer">Abrir el canal ↗</a>}
       </div>
+      {fallo && <p className="nota" role="alert">{NO_SE_COPIO}</p>}
     </div>
   );
 }
