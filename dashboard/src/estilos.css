@@ -101,6 +101,7 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .aviso-error { background: var(--serio-suave); color: var(--serio); }
 .aviso-con-accion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .aviso-con-accion p { margin: 0; flex: 1 1 200px; }
+.aviso-repetido { max-width: min(100%, 420px); }
 
 /* botones y chips: presión a 0.96 */
 .chip, .boton-secundario, .boton-nueva, .enviar, .sugerencia, .panel-asa, .boton-icono, .segmento {

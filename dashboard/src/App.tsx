@@ -34,7 +34,7 @@ import { textoCuadraAgente } from "./cuadra";
 import { INICIAL, type Estado } from "./estado";
 import { useArrastreHoja, type AltoHoja } from "./hoja";
 import {
-  CONJUNTO, conReporte, etiquetaLugar, hallazgosDe, MAX_EN_CURSO, mismoLugar, terminada, useInvestigaciones,
+  CONJUNTO, conReporte, etiquetaLugar, hallazgosDe, MAX_EN_CURSO, mismoLugar, puestoEnFila, terminada, useInvestigaciones,
   type Investigacion, type Investigaciones,
 } from "./investigaciones";
 import { condensar, frasesNarracion, textoAgente } from "./reporte";
@@ -83,8 +83,8 @@ function textoBorrador(c: Consulta): string {
   return lugar ? (pregunta ? `Estoy en ${lugar}. ${pregunta}` : `Estoy en ${lugar}.`) : pregunta;
 }
 
-function estadoLugar(x: Investigacion): string {
-  if (x.enEspera) return "en fila";
+function estadoLugar(x: Investigacion, todas: Investigacion[]): string {
+  if (x.enEspera) return `en fila (puesto ${puestoEnFila(x, todas)})`;
   if (x.s.fase === "corriendo") return `revisando, paso ${Math.min(Math.max(x.s.etapa, 1), 4)} de 4`;
   if (conReporte(x.s)) return "lista";
   if (x.s.aclaracion?.bloquea) return `falta un dato: ${x.s.aclaracion.pregunta}`;
@@ -222,7 +222,7 @@ export function App() {
   const enInicio = inv.lista.length === 0;
   const enConjunto = inv.foco === CONJUNTO;
 
-  const resumenLugares = () => inv.actual().map((x) => `#${x.n} ${etiquetaLugar(x)} (${estadoLugar(x)})`).join("; ");
+  const resumenLugares = () => inv.actual().map((x) => `#${x.n} ${etiquetaLugar(x)} (${estadoLugar(x, inv.actual())})`).join("; ");
 
   /** El reporte corto de un lugar, como lo recibe AnIA. */
   const digest = (x: Investigacion) => {
@@ -307,7 +307,7 @@ export function App() {
       const x = inv.actual().find((y) => mismoLugar(texto, y));
       if (!x) return `No encuentro «${texto}» entre los lugares de esta conversación (${resumenLugares() || "todavía ninguno"}). Para revisarlo, usa investigar.`;
       enfocarLugar(x.id);
-      return `Listo: el mapa y el panel muestran ${etiquetaLugar(x)} (#${x.n}, ${estadoLugar(x)}).`;
+      return `Listo: el mapa y el panel muestran ${etiquetaLugar(x)} (#${x.n}, ${estadoLugar(x, inv.actual())}).`;
     },
     onAccion: async ({ lugar, paso, detalles }) => {
       const lista = inv.actual();
@@ -431,13 +431,14 @@ export function App() {
   /** «+ Otro lugar»: la misma pregunta en otro lugar, en paralelo. AnIA se entera y lo contará al terminar. */
   const agregarLugar = (lugar: string) => {
     const base = consulta ?? inv.actual()[inv.actual().length - 1]?.consulta;
-    if (!base) return;
+    if (!base) return true;
     const r = inv.lanzar({ ...base, lugar, lente: "", origen: "pantalla" }, { enfocar: true });
     setPanel(true);
     if (r.nueva) {
       agente.contar(`La persona agregó desde la pantalla otro lugar: ${lugar} (investigación #${r.inv.n}, con la pregunta `
         + `«${base.pregunta}»). Su resultado te llegará como «[Aviso de la app]».`);
     }
+    return r.nueva;
   };
 
   const aclarar = (valor: string) => {
@@ -610,7 +611,11 @@ export function App() {
               ) : (
                 <>
                   {actual?.enEspera && (
-                    <p className="aviso">En fila: empieza apenas termine uno de los {MAX_EN_CURSO} lugares que se están revisando.</p>
+                    <p className="aviso">
+                      En fila, puesto {puestoEnFila(actual, inv.lista)}
+                      {puestoEnFila(actual, inv.lista) > 1 ? ` (antes van ${puestoEnFila(actual, inv.lista) - 1})` : " (es la próxima)"}:
+                      empieza apenas termine uno de los {MAX_EN_CURSO} lugares que se están revisando.
+                    </p>
                   )}
                   <Recorrido s={s} aclaracion={s.aclaracion &&
                     <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />
