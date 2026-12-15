@@ -7,7 +7,8 @@ const PERFIL_INICIAL = "vivo_aqui";
 
 interface Props {
   salud?: Salud;
-  sinApi: boolean;
+  /** /api/salud no responde por ahora (se reintenta sola): el aviso para la persona. Se puede consultar igual. */
+  reconectando: string;
   /** Lo que trae la URL (?lugar=…&perfil=…&lente=…), por si la persona vuelve al inicio. */
   inicial: Consulta;
   /** AnIA no abrió y la persona siguió sin ella: su mensaje ya está en la caja y falta el lugar (#184). */
@@ -110,18 +111,18 @@ export function Sugerencias({ salud, onConsulta, onMapa }:
 }
 
 /** Primera pantalla sin agente: qué te preocupa (el problema) y quién pregunta (la persona). */
-export function Inicio({ salud, sinApi, inicial, sinAgente, onBuscar, onMapa }: Props) {
+export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMapa }: Props) {
   const [pregunta, setPregunta] = useState(inicial.pregunta);
   const [lugar, setLugar] = useState(inicial.lugar);
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
   const [lente, setLente] = useState(inicial.lente ?? "");
 
   // Solo el lugar también sirve (#175): va la pregunta del lente, si vino uno, o el panorama general del lugar,
-  // igual que un enlace con solo ?lugar=.
+  // igual que un enlace con solo ?lugar=. Sin /api/salud se puede consultar igual (#177).
   const soloLugar = !pregunta.trim() && !!lugar.trim();
   const consulta = pregunta.trim()
     || (soloLugar ? salud?.lentes[lente as LenteId]?.pregunta || `¿Qué pasa en ${lugar.trim()}?` : "");
-  const listo = !!consulta && !sinApi;
+  const listo = !!consulta;
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (listo) onBuscar({ pregunta: consulta.slice(0, 500), lugar: lugar.trim(), perfil, lente });
@@ -166,16 +167,12 @@ export function Inicio({ salud, sinApi, inicial, sinAgente, onBuscar, onMapa }: 
       </form>
       {soloLugar && <p className="caja-ayuda" aria-live="polite">Sin pregunta, buscamos qué pasa en {lugar.trim()}.</p>}
 
-      {sinApi && (
-        <p className="aviso inicio-aviso">
-          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.
-        </p>
-      )}
+      {reconectando && <p className="aviso inicio-aviso" role="status">{reconectando}</p>}
 
       <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
       {/* un toque y se investiga: son casos ya probados, no hay nada que completar */}
       <Sugerencias salud={salud} onMapa={onMapa}
-                   onConsulta={(x) => { if (!sinApi) onBuscar({ ...x, perfil: x.perfil || perfil }); }} />
+                   onConsulta={(x) => onBuscar({ ...x, perfil: x.perfil || perfil })} />
       <Donar salud={salud} />
     </section>
   );

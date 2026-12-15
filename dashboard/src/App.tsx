@@ -74,9 +74,17 @@ function estadoLugar(x: Investigacion): string {
   return "con error";
 }
 
+/** Esperas entre reintentos de /api/salud (ms): un corte pasajero no deja la portada sin servidor hasta recargar (#177). */
+const REINTENTOS_SALUD = [2000, 5000, 10000, 30000];
+/** Lo que ve la persona mientras /api/salud no responde. */
+const RECONECTANDO = "Estamos reconectando con el servidor y puedes escribir igual. Recarga la página si esto no se arregla en un momento.";
+
 export function App() {
   const [salud, setSalud] = useState<Salud>();
+  // /api/salud no responde por ahora: se reintenta sola y, mientras tanto, se puede consultar igual (#177)
   const [sinApi, setSinApi] = useState(false);
+  // la salud llegó en un reintento: la portada se queda sin AnIA, para no cambiarle la pantalla a quien ya escribe
+  const [saludTardia, setSaludTardia] = useState(false);
   const [config, setConfig] = useState<MapaConfig>();
   const [modo, setModo] = useState<MapaConfig["proveedor"]>();
   const [sinGlobo, setSinGlobo] = useState("");
@@ -144,8 +152,24 @@ export function App() {
   useEffect(() => { if ((salud || sinApi) && !mapaInicial) portadaLista(); }, [salud, sinApi, mapaInicial]);
 
   useEffect(() => {
-    pedirSalud().then(setSalud).catch(() => setSinApi(true));
+    let vigente = true;
+    let reloj = 0;
+    const pedir = (intento: number) => {
+      pedirSalud().then((x) => {
+        if (!vigente) return;
+        setSalud(x);
+        setSinApi(false);
+        if (intento > 0) setSaludTardia(true);
+      }).catch((e) => {
+        if (!vigente) return;
+        setSinApi(true);
+        if (import.meta.env.DEV) console.warn(`/api/salud no responde (${(e as Error).message}): ¿corre «pnpm dev» en dashboard/?`);
+        reloj = window.setTimeout(() => pedir(intento + 1), REINTENTOS_SALUD[Math.min(intento, REINTENTOS_SALUD.length - 1)]);
+      });
+    };
+    pedir(0);
     mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: "osm", google_key: null, cesium_token: null }));
+    return () => { vigente = false; window.clearTimeout(reloj); };
   }, []);
 
   // lo último de cada cosa, para lo que corre fuera del render (el fin de una investigación, el resumen comparativo)
@@ -236,7 +260,7 @@ export function App() {
     return filas;
   };
 
-  const conAgente = !!salud?.voz && !sinAgente;
+  const conAgente = !!salud?.voz && !saludTardia && !sinAgente;
   const agente = useAgente({
     onInvestigar: (c) => {
       const r = inv.lanzar({ origen: "agente", ...c });
@@ -509,7 +533,7 @@ export function App() {
               )}
             </section>
           ) : (
-            <Inicio salud={salud} sinApi={sinApi} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa} />
+            <Inicio salud={salud} reconectando={sinApi ? RECONECTANDO : ""} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa} />
           )}
         </main>
       ) : (
@@ -540,7 +564,7 @@ export function App() {
               </button>
             )}
             <div className="panel-contenido" hidden={!panel}>
-              {sinApi && <p className="aviso">No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.</p>}
+              {sinApi && <p className="aviso" role="status">{RECONECTANDO}</p>}
               {conAgente && <Conversacion agente={agente} compacta onLugar={enfocarLugar} />}
               {enConjunto ? (
                 filas.length >= 2 ? (
