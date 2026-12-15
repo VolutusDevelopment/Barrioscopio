@@ -105,6 +105,20 @@ async function pedirMicrofono(): Promise<string> {
   }
 }
 
+const SALUDOS = /\b(hola|holi|buen[oa]s?|d[ií]as|tardes|noches|qu[eé] tal|c[oó]mo est[aá]s|an[ií]a|gracias)\b/gi;
+const SOBRE_ANIA = /qui[eé]n eres|qu[eé] (puedes|sabes) hacer|c[oó]mo funciona|para qu[eé] sirves|eres (un )?(bot|robot|humano|persona)/i;
+
+/**
+ * ¿Lo que escribió la persona en la portada es una consulta que se puede investigar ya? Un saludo («Hola, AnIA»), una
+ * pregunta sobre AnIA o una frase muy corta no lo son: esas siguen siendo conversación (#169).
+ */
+export function pareceConsulta(texto: string): boolean {
+  const t = texto.trim();
+  if (!t || t.startsWith("/") || SOBRE_ANIA.test(t)) return false;
+  const palabras = t.replace(SALUDOS, " ").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return palabras.length >= 4;
+}
+
 export function useAgente(opciones: Opciones) {
   const { saludo = SALUDO_POR_DEFECTO } = opciones;
   const [items, setItems] = useState<Item[]>([]);
@@ -123,6 +137,8 @@ export function useAgente(opciones: Opciones) {
   const ref = useRef({ ...opciones, saludo, hallazgos, items, voz, estado });
   ref.current = { ...opciones, saludo, hallazgos, items, voz, estado };
   const pendientes = useRef<string[]>([]);
+  // contexto para AnIA que espera a que abra la sesión (va antes que los mensajes pendientes)
+  const contextos = useRef<string[]>([]);
   const ultimoEscrito = useRef("");
   const agregar = useCallback((it: Item) => setItems((xs) => {
     const nuevos = [...xs, it];
@@ -168,6 +184,7 @@ export function useAgente(opciones: Opciones) {
         const lugares = ref.current.resumenLugares();
         if (lugares) c?.sendContextualUpdate(`Lugares de esta conversación: ${lugares}`);
       }
+      for (const t of contextos.current.splice(0)) c?.sendContextualUpdate(t);
       for (const t of pendientes.current.splice(0)) {
         esperandoDesde.current = Date.now();
         c?.sendUserMessage(t);
@@ -277,6 +294,20 @@ export function useAgente(opciones: Opciones) {
     return () => clearInterval(t);
   }, [narrando, voz, conectado]);
 
+  /** Empieza (o encuentra) la investigación, la anota en el hilo y devuelve lo que se le dice a AnIA. */
+  const lanzar = (consulta: Consulta): string => {
+    const { inv, nueva, listo } = ref.current.onInvestigar(consulta);
+    const lugar = etiquetaLugar(inv);
+    // sin lugar todavía (lo saca el motor de la pregunta, o lo pide): «Revisando fuentes oficiales…», sin «de Sin lugar»
+    if (nueva) agregar({ id: id(), tipo: "investigando", inv: inv.id, lugar: lugar === "Sin lugar" ? "" : lugar, pregunta: consulta.pregunta });
+    const que = listo ? `La investigación #${inv.n} (${lugar}) ya había terminado. Cuéntale el resultado ahora:\n${listo}`
+      : !nueva ? `Ya estaba revisando ${lugar} (#${inv.n}); sigue en curso.`
+      : inv.enEspera ? `${lugar} (#${inv.n}) quedó en fila: ya hay ${MAX_EN_CURSO} lugares revisándose a la vez y empieza apenas termine uno.`
+      : `Empecé a revisar ${lugar} (investigación #${inv.n}).`;
+    return listo ? que : `${que} El resultado te llegará como «[Aviso de la app]»: no lo adelantes. `
+      + `Confirma en una frase y sigue conversando.\nLugares de esta conversación: ${ref.current.resumenLugares()}`;
+  };
+
   // ---------- las herramientas: responden al tiro; lo largo llega después como aviso ----------
   const herramientas = useRef({
     anotar_hallazgo: async (p: Record<string, unknown>) => {
@@ -294,15 +325,7 @@ export function useAgente(opciones: Opciones) {
       const consulta: Consulta = { lugar: String(p.lugar ?? "").trim(), pregunta: String(p.pregunta ?? "").trim(),
                                    perfil: String(p.perfil ?? "") || ref.current.perfil, lente: "" };
       if (!consulta.pregunta) return "Falta la pregunta: pregúntale a la persona qué quiere saber.";
-      const { inv, nueva, listo } = ref.current.onInvestigar(consulta);
-      const lugar = etiquetaLugar(inv);
-      if (nueva) agregar({ id: id(), tipo: "investigando", inv: inv.id, lugar, pregunta: consulta.pregunta });
-      const que = listo ? `La investigación #${inv.n} (${lugar}) ya había terminado. Cuéntale el resultado ahora:\n${listo}`
-        : !nueva ? `Ya estaba revisando ${lugar} (#${inv.n}); sigue en curso.`
-        : inv.enEspera ? `${lugar} (#${inv.n}) quedó en fila: ya hay ${MAX_EN_CURSO} lugares revisándose a la vez y empieza apenas termine uno.`
-        : `Empecé a revisar ${lugar} (investigación #${inv.n}).`;
-      return listo ? que : `${que} El resultado te llegará como «[Aviso de la app]»: no lo adelantes. `
-        + `Confirma en una frase y sigue conversando.\nLugares de esta conversación: ${ref.current.resumenLugares()}`;
+      return lanzar(consulta);
     },
     reporte_conjunto: async (p: Record<string, unknown>) =>
       ref.current.onConjunto(Array.isArray(p.lugares) ? p.lugares.map(String).filter((x) => x.trim()) : []),
@@ -431,6 +454,31 @@ export function useAgente(opciones: Opciones) {
     }
   }, [abrir, agregar, estado, saludoEnHilo]);
 
+  /**
+   * Una consulta desde la portada (lo que escribió la persona, o una tarjeta): la investigación parte al tiro, sin
+   * esperar a que AnIA decida llamar a su herramienta, y AnIA recibe el mensaje sabiendo que ya está en curso (#169).
+   */
+  const consultar = useCallback((texto: string, consulta: Consulta) => {
+    const t = texto.trim();
+    if (!t) return;
+    saludoEnHilo();
+    agregar({ id: id(), tipo: "persona", texto: t });
+    const nota = "La app ya empezó a investigar con lo que escribió la persona: no llames a investigar para esta misma "
+      + `consulta. ${lanzar(consulta)}\nSi el resultado dice que falta el lugar, pregúntaselo.`;
+    ultimoEscrito.current = normal(t);
+    setPensando(true);
+    detenerNarracion();
+    if (conversacionRef.current.status === "connected") {
+      conversacionRef.current.sendContextualUpdate(nota);
+      esperandoDesde.current = Date.now();
+      conversacionRef.current.sendUserMessage(t);
+    } else {
+      contextos.current.push(nota);
+      pendientes.current.push(t);
+      if (estado === "apagado" || estado === "error") void abrir(ref.current.voz);
+    }
+  }, [abrir, agregar, estado, saludoEnHilo]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /** La persona escribe: la narración se corta y AnIA no toma el turno mientras tanto. */
   const escribiendo = useCallback(() => {
     ultimaTecla.current = Date.now();
@@ -465,6 +513,7 @@ export function useAgente(opciones: Opciones) {
     avisos.current = []; // sin esto, un aviso pendiente reabriría la sesión
     setHayAvisos(0);
     pendientes.current = [];
+    contextos.current = [];
     esperandoDesde.current = 0;
     setPensando(false);
     setMicrofono(false);
@@ -477,6 +526,7 @@ export function useAgente(opciones: Opciones) {
   const reiniciar = useCallback(() => {
     if (conversacionRef.current.status === "connected") conversacionRef.current.endSession();
     pendientes.current = [];
+    contextos.current = [];
     avisos.current = [];
     esperandoDesde.current = 0;
     setHayAvisos(0);
@@ -503,7 +553,7 @@ export function useAgente(opciones: Opciones) {
     enVoz: voz && conectado,
     /** El estado real del micrófono según el SDK (para depurar y para las pruebas). */
     mudo: conversacion.isMuted,
-    enviar, escribiendo, alternarMicrofono, reiniciar, terminar, callar, avisar,
+    enviar, consultar, escribiendo, alternarMicrofono, reiniciar, terminar, callar, avisar,
     /** Contexto para AnIA sin que responda (p. ej. la persona agregó un lugar desde la pantalla). */
     contar: (texto: string) => { if (conversacionRef.current.status === "connected") conversacionRef.current.sendContextualUpdate(texto); },
   };
