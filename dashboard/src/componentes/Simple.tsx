@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Cita, Respuesta } from "../tipos";
+import { alPortapapeles, NO_SE_COPIO } from "./comun";
 
 function fecha(iso: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
@@ -23,6 +24,7 @@ function CitaVista({ c }: { c: Cita }) {
 
 export function Simple({ r }: { r?: Respuesta }) {
   const [copiado, setCopiado] = useState(false);
+  const [fallo, setFallo] = useState(false);
   if (!r) {
     return (
       <section className="tarjeta simple simple-esperando" aria-busy>
@@ -43,7 +45,9 @@ export function Simple({ r }: { r?: Respuesta }) {
   const paso = r.siguiente_paso;
   const copiar = async () => {
     if (!paso?.borrador) return;
-    await navigator.clipboard.writeText(paso.borrador);
+    const ok = await alPortapapeles(paso.borrador);
+    setFallo(!ok);
+    if (!ok) return;
     setCopiado(true);
     setTimeout(() => setCopiado(false), 1800);
   };
@@ -81,6 +85,7 @@ export function Simple({ r }: { r?: Respuesta }) {
               <button type="button" className="boton-secundario" onClick={copiar}>
                 {copiado ? "Copiado ✓" : "Copiar borrador"}
               </button>
+              {fallo && <p className="nota" role="alert">{NO_SE_COPIO}</p>}
             </>
           )}
         </div>
