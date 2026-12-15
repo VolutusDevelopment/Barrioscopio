@@ -1,7 +1,11 @@
 <!doctype html>
-<html lang="es" class="cargando">
+<html lang="es" class="cargando sin-js">
   <head>
     <meta charset="UTF-8" />
+    <!-- Sin JavaScript (issue #185) la app no arranca: queda la clase sin-js, que esconde la pantalla de carga y muestra
+         el aviso .sin-js-aviso del cuerpo. Con JavaScript esta línea la quita antes de pintar nada. El aviso no va en
+         <noscript> porque así también lo leen las herramientas que recorren la página con el JavaScript apagado. -->
+    <script>document.documentElement.classList.remove("sin-js");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Barrioscopio · ¿Qué pasa en tu zona?</title>
     <meta name="description" content="Barrioscopio: qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente." />
@@ -70,6 +74,20 @@
         .carga-ojo, .carga-iris, .carga-pupila { animation: none; }
         .carga-barra::before { animation-duration: 3s; }
       }
+      /* El aviso sin JavaScript (issue #185). */
+      .sin-js-aviso { display: none; }
+      .sin-js #carga { display: none; }
+      .sin-js .sin-js-aviso { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; box-sizing: border-box;
+                              padding: 32px 24px; background: #141414; color: #d9d9d2;
+                              font: 400 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .sin-js-caja { max-width: 34rem; }
+      .sin-js-aviso h1 { margin: 0 0 12px; color: #fff; font-size: 1.5rem; line-height: 1.25; }
+      .sin-js-aviso p { margin: 0 0 14px; }
+      .sin-js-aviso ul { margin: 0 0 14px; padding-left: 1.2em; }
+      .sin-js-aviso li { margin-bottom: 8px; }
+      .sin-js-aviso a { color: #ffd60a; }
+      .sin-js-aviso code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; color: #fff;
+                           background: #2e2e2b; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
     </style>
   </head>
   <body>
@@ -88,6 +106,20 @@
         <div class="carga-barra" aria-hidden="true"></div>
       </div>
     </div>
+    <main class="sin-js-aviso">
+      <div class="sin-js-caja">
+        <h1>Barrioscopio necesita JavaScript</h1>
+        <p>El mapa y la búsqueda funcionan con JavaScript, y tu navegador lo tiene desactivado. Actívalo y vuelve a cargar
+          la página para preguntar qué proyectos vienen cerca de tu casa.</p>
+        <p>Los mismos datos, con su fuente, también se pueden consultar sin la página:</p>
+        <ul>
+          <li><strong>La API:</strong> por comuna y recurso, por ejemplo
+            <a href="/v1/comunas/%C3%B1u%C3%B1oa/proyectos"><code>/v1/comunas/ñuñoa/proyectos</code></a>.
+            Todas las rutas están descritas en <a href="/api/openapi.json"><code>/api/openapi.json</code></a>.</li>
+          <li><strong>El MCP</strong>, para Claude u otro agente de IA: <code>https://barrioscopio.volutus.cl/mcp</code></li>
+        </ul>
+      </div>
+    </main>
     <div id="raiz"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
