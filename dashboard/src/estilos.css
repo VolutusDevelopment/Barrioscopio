@@ -191,6 +191,7 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .caja-lugar:focus-within { box-shadow: 0 0 0 2px var(--acento-borde); color: var(--texto); }
 .caja-lugar svg { flex: none; }
 .caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }
+@media (pointer: coarse) { .caja-lugar input { font-size: 16px; } } /* 16 px o más: Safari de iPhone no amplía la página al tocarlo */
 .enviar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--texto); color: var(--superficie); cursor: pointer; }
 .enviar:disabled { background: var(--neutro-suave); color: var(--texto-2); cursor: default; }
 @media (hover: hover) { .enviar:not(:disabled):hover { background: var(--acento); color: var(--sobre-acento); } }
