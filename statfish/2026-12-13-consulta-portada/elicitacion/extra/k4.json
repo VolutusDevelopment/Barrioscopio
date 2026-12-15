@@ -1,0 +1,6 @@
+{
+  "parametros": {
+    "ve_flecha_junto": {"p10": 0.48, "p50": 0.70, "p90": 0.86, "razon": "La flecha dentro de la caja imita el patrón de ChatGPT y otros chats, que mucha gente ya conoce (sobre todo en celular, donde no se usa Enter), y se oscurece justo cuando hay texto, pero mide solo 32 px, no tiene rótulo y queda junto al campo de comuna; además, abajo hay perfiles y tarjetas grandes que atraen la mirada. Por eso una parte del público chileno general, menos acostumbrado a los chats, no la reconoce como el botón de enviar. El rango es ancho porque no hay datos de esta página."}
+  },
+  "distribuciones": {}
+}

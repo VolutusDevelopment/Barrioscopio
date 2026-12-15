@@ -1,0 +1,290 @@
+{
+ "formato": 1,
+ "pantalla": "inicio",
+ "url": "http://localhost:5173/",
+ "ventana": {
+  "ancho": 1366,
+  "alto": 768,
+  "dispositivo": "escritorio",
+  "tactil": false
+ },
+ "pagina": {
+  "ancho": 1366,
+  "alto": 768
+ },
+ "captura": "1366x768.png",
+ "elementos": [
+  {
+   "id": null,
+   "selector": "a.cesium-credit-lightbox-close",
+   "etiqueta": "a",
+   "rol": "button",
+   "texto": "×",
+   "caja": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "visible": false,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": null,
+   "selector": "a",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "",
+   "caja": [
+    5,
+    748,
+    138,
+    12
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": null,
+   "selector": "a.cesium-credit-expand-link",
+   "etiqueta": "a",
+   "rol": "button",
+   "texto": "Data attribution",
+   "caja": [
+    143,
+    748,
+    73,
+    12
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 19.43
+  },
+  {
+   "id": null,
+   "selector": "button.alternar-mapa-boton",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "Ver el mapa",
+   "caja": [
+    613,
+    698,
+    140,
+    42
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 17.62
+  },
+  {
+   "id": "pregunta",
+   "selector": "#pregunta",
+   "etiqueta": "textarea",
+   "rol": "textbox",
+   "texto": "¿Qué van a construir cerca de mi casa?",
+   "caja": [
+    334,
+    176,
+    698,
+    54
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 18.42
+  },
+  {
+   "id": "lugar",
+   "selector": ".caja-lugar input",
+   "etiqueta": "input",
+   "rol": "text",
+   "texto": "",
+   "caja": [
+    366,
+    240,
+    246,
+    23
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": "investigar",
+   "selector": "button.enviar[aria-label='Investigar']",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "Investigar",
+   "caja": [
+    996,
+    234,
+    36,
+    36
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 18.42
+  },
+  {
+   "id": null,
+   "selector": "button.chip",
+   "etiqueta": "button",
+   "rol": "radio",
+   "texto": "Busco dónde vivir",
+   "caja": [
+    323,
+    326,
+    147,
+    34
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 18.42
+  },
+  {
+   "id": null,
+   "selector": "button.chip",
+   "etiqueta": "button",
+   "rol": "radio",
+   "texto": "Vivo aquí",
+   "caja": [
+    477,
+    326,
+    92,
+    34
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 16.14
+  },
+  {
+   "id": null,
+   "selector": "button.chip",
+   "etiqueta": "button",
+   "rol": "radio",
+   "texto": "Trabajo aquí",
+   "caja": [
+    574,
+    326,
+    110,
+    34
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 18.42
+  },
+  {
+   "id": null,
+   "selector": "button.chip",
+   "etiqueta": "button",
+   "rol": "radio",
+   "texto": "Construyo o invierto",
+   "caja": [
+    691,
+    326,
+    165,
+    34
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 18.42
+  },
+  {
+   "id": null,
+   "selector": "button.chip",
+   "etiqueta": "button",
+   "rol": "radio",
+   "texto": "Trabajo en el municipio",
+   "caja": [
+    861,
+    326,
+    181,
+    34
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 18.42
+  },
+  {
+   "id": null,
+   "selector": "button.sugerencia",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "CASO REAL Mejillones ¿Qué proyectos industriales vienen y qué han cumplido los q",
+   "caja": [
+    323,
+    384,
+    720,
+    89
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 17.62
+  },
+  {
+   "id": null,
+   "selector": "button.sugerencia",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "ALTURA PERMITIDA La Dehesa, Lo Barnechea ¿Qué altura se puede construir en Av. L",
+   "caja": [
+    323,
+    484,
+    355,
+    107
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 17.62
+  },
+  {
+   "id": null,
+   "selector": "button.sugerencia",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "ANTES Y DESPUÉS Estación Central ¿Cómo cambió el barrio con los edificios nuevos",
+   "caja": [
+    688,
+    484,
+    355,
+    107
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 17.62
+  },
+  {
+   "id": null,
+   "selector": "button.sugerencia",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "SOL Y SOMBRA Plaza Ñuñoa ¿Va a haber sol mañana a las 17:00?",
+   "caja": [
+    323,
+    601,
+    355,
+    89
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 17.62
+  },
+  {
+   "id": null,
+   "selector": "button.sugerencia",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "COMPARAR COMUNAS Santiago ¿Cuáles son las comunas más seguras?",
+   "caja": [
+    688,
+    601,
+    355,
+    89
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 17.62
+  }
+ ]
+}

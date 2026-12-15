@@ -1,0 +1,70 @@
+{
+ "formato": 1,
+ "n": 4000,
+ "cobertura_pedida": 0.9,
+ "cobertura": 1.0,
+ "breakpoints": [
+  521,
+  561,
+  761,
+  961
+ ],
+ "tamanos": [
+  {
+   "ventana": "1366x768",
+   "ancho": 1366,
+   "alto": 768,
+   "dispositivo": "escritorio",
+   "tactil": false,
+   "clase": "≥961",
+   "motivos": [
+    "el más chico"
+   ],
+   "masa": 0.24075
+  },
+  {
+   "ventana": "1920x1080",
+   "ancho": 1920,
+   "alto": 1080,
+   "dispositivo": "escritorio",
+   "tactil": false,
+   "clase": "≥961",
+   "motivos": [
+    "masa"
+   ],
+   "masa": 0.15525
+  },
+  {
+   "ventana": "360x800",
+   "ancho": 360,
+   "alto": 800,
+   "dispositivo": "movil",
+   "tactil": true,
+   "clase": "<521",
+   "motivos": [
+    "el más chico",
+    "masa"
+   ],
+   "masa": 0.59425
+  },
+  {
+   "ventana": "768x1024",
+   "ancho": 768,
+   "alto": 1024,
+   "dispositivo": "tablet",
+   "tactil": true,
+   "clase": "761–960",
+   "motivos": [
+    "el más chico"
+   ],
+   "masa": 0.00975
+  }
+ ],
+ "perfiles": {
+  "null": {
+   "n": 4000,
+   "cubierta": 1.0
+  }
+ },
+ "sin_cubrir": []
+}

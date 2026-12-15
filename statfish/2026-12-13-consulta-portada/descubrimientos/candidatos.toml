@@ -1,0 +1,2930 @@
+# Qué respondió cada explorador por cada candidato.
+# Lo escribe `statfish descubrimientos`; no se edita a mano.
+
+[[candidatos]]
+id = "C1"
+lugar = "dashboard/src/componentes/BarraConsulta.tsx:42"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "el envío vacío de «Otro lugar» no hace nada, pero el botón ya está apagado y la persona no tiene nada que enviar"
+lote = "L1"
+
+[[candidatos]]
+id = "C2"
+lugar = "dashboard/src/componentes/BarraConsulta.tsx:103"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "maxLength 200 en un nombre de lugar: ninguna comuna o dirección real lo alcanza"
+lote = "L1"
+
+[[candidatos]]
+id = "C3"
+lugar = "dashboard/src/componentes/BarraConsulta.tsx:106"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "el botón «Agregar» se apaga solo mientras el campo está vacío, que es lo esperable"
+lote = "L1"
+
+[[candidatos]]
+id = "C4"
+lugar = "dashboard/src/componentes/Conversacion.tsx:53"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "el botón «listo» se apaga solo si el ítem no trae investigación (p. ej. el aviso del conjunto); el texto ya dice el resultado y el lugar sale por la pestaña"
+lote = "L1"
+
+[[candidatos]]
+id = "C5"
+lugar = "dashboard/src/componentes/Conversacion.tsx:91"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "es el scroll automático del hilo de conversación, no toca obtener el reporte"
+lote = "L1"
+
+[[candidatos]]
+id = "C6"
+lugar = "dashboard/src/componentes/Conversacion.tsx:112"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "enviar un mensaje vacío a AnIA no hace nada y el botón de enviar ya está apagado"
+lote = "L1"
+
+[[candidatos]]
+id = "C7"
+lugar = "dashboard/src/componentes/Conversacion.tsx:120"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "si AnIA falla, la persona pierde el intento: en el panel solo dice «Escribe de nuevo para reintentar» y en la portada ofrece «Buscar sin el agente»; con salida pero con pérdida"
+lote = "L1"
+
+[[candidatos]]
+id = "C8"
+lugar = "dashboard/src/componentes/Conversacion.tsx:144"
+tipos = ["aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "es el aria-live del hilo (accesibilidad), no un aviso de fallo"
+lote = "L1"
+
+[[candidatos]]
+id = "C9"
+lugar = "dashboard/src/componentes/Conversacion.tsx:156"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "si no hay micrófono o permiso, solo avisa y la voz no funciona; con salida (seguir por texto) pero quien quería hablar pierde el intento. Falta confirmar en un navegador cuándo sale el aviso (viene de agente.ts, otro lote)"
+lote = "L1"
+
+[[candidatos]]
+id = "C10"
+lugar = "dashboard/src/componentes/Conversacion.tsx:166"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "maxLength 1000 en el mensaje a AnIA: más que suficiente para una pregunta"
+lote = "L1"
+
+[[candidatos]]
+id = "C11"
+lugar = "dashboard/src/componentes/Conversacion.tsx:199"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "el botón de enviar se apaga solo con el mensaje vacío"
+lote = "L1"
+
+[[candidatos]]
+id = "C12"
+lugar = "dashboard/src/componentes/Inicio.tsx:21"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "sin la lista de perfiles el chip «¿Quién pregunta?» no sale, pero la consulta parte igual con el perfil «vivo_aqui» por defecto"
+lote = "L1"
+
+[[candidatos]]
+id = "C13"
+lugar = "dashboard/src/componentes/Inicio.tsx:87"
+tipos = ["si_falta"]
+respuesta = "regla"
+motivo = "sin `salud` (API lenta o caída) no hay casos de ejemplo y nada lo explica; además, cuando salud llega con voz, la portada cambia de Inicio a la conversación con AnIA y lo escrito en la caja se pierde. Falta confirmar en un navegador con la API lenta"
+lote = "L1"
+
+[[candidatos]]
+id = "C14"
+lugar = "dashboard/src/componentes/Inicio.tsx:130"
+tipos = ["validacion"]
+respuesta = "regla"
+motivo = "la pregunta es obligatoria para investigar (la caja de «Investigar» exige texto en esta caja, no en la de lugar); y maxLength 500 corta en silencio. Quien solo escribe una comuna queda sin poder enviar"
+lote = "L1"
+
+[[candidatos]]
+id = "C15"
+lugar = "dashboard/src/componentes/Inicio.tsx:143"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "el campo de lugar es opcional y de 200 caracteres: una comuna o dirección cabe de sobra; el motor ubica el lugar o pide aclarar"
+lote = "L1"
+
+[[candidatos]]
+id = "C16"
+lugar = "dashboard/src/componentes/Inicio.tsx:146"
+tipos = ["bloqueo"]
+respuesta = "regla"
+motivo = "el botón «Investigar» se apaga sin decir por qué cuando la pregunta está vacía o cuando `sinApi` es verdadero (y sinApi no se vuelve a falso hasta recargar)"
+lote = "L1"
+
+[[candidatos]]
+id = "C17"
+lugar = "dashboard/src/componentes/Valoracion.tsx:21"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "falla el guardado de «¿Te sirvió?», que ocurre después de tener el reporte"
+lote = "L1"
+
+[[candidatos]]
+id = "C18"
+lugar = "dashboard/src/componentes/Valoracion.tsx:31"
+tipos = ["aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "aviso post-reporte («No pudimos guardar tu respuesta. Igual, gracias.»): no impide ni retrasa el reporte"
+lote = "L1"
+
+[[candidatos]]
+id = "C19"
+lugar = "dashboard/src/componentes/Valoracion.tsx:36"
+tipos = ["validacion"]
+respuesta = "fuera_del_flujo"
+motivo = "el comentario de la valoración es posterior al reporte"
+lote = "L1"
+
+[[candidatos]]
+id = "C20"
+lugar = "dashboard/src/componentes/Valoracion.tsx:39-40"
+tipos = ["bloqueo"]
+respuesta = "fuera_del_flujo"
+motivo = "botón de la valoración, posterior al reporte"
+lote = "L1"
+
+[[candidatos]]
+id = "C21"
+lugar = "dashboard/src/componentes/Valoracion.tsx:48-49"
+tipos = ["bloqueo"]
+respuesta = "fuera_del_flujo"
+motivo = "botón de la valoración, posterior al reporte"
+lote = "L1"
+
+[[candidatos]]
+id = "C22"
+lugar = "dashboard/src/componentes/actuar.css:19"
+tipos = ["oculto"]
+respuesta = "fuera_del_flujo"
+motivo = "es el triángulo del <details> «Tus datos para firmar las cartas (opcional)» de «Toma acción», que aparece después de tener el reporte; con list-style none el resumen sigue siendo clicable y legible"
+lote = "L2"
+
+[[candidatos]]
+id = "C23"
+lugar = "dashboard/src/App.tsx:48"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "variable de build que oculta «Toma acción» y deja la respuesta y el contraste; no cambia cómo se obtiene el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C24"
+lugar = "dashboard/src/App.tsx:120"
+tipos = ["dependencia", "estado_url"]
+respuesta = "regla"
+motivo = "los parámetros de la URL precargan y auto-ejecutan la consulta solo si vienen lugar y pregunta; con uno solo no corre (y con agente no se precarga)"
+lote = "L5"
+
+[[candidatos]]
+id = "C25"
+lugar = "dashboard/src/App.tsx:131"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "controlador de aborto del resumen comparativo (reporte conjunto de 2 o más lugares), no del reporte de una comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C26"
+lugar = "dashboard/src/App.tsx:138-139"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si /api/salud falla se prende sinApi: la portada apaga el botón y muestra un aviso para desarrolladores; hasta que salud responde no hay agente ni auto-envío"
+lote = "L5"
+
+[[candidatos]]
+id = "C27"
+lugar = "dashboard/src/App.tsx:187"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "abort del resumen comparativo del reporte conjunto"
+lote = "L5"
+
+[[candidatos]]
+id = "C28"
+lugar = "dashboard/src/App.tsx:191"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "descarta la respuesta vieja del resumen comparativo; no toca el reporte de un lugar"
+lote = "L5"
+
+[[candidatos]]
+id = "C29"
+lugar = "dashboard/src/App.tsx:200-202"
+tipos = ["captura", "si_falta", "aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "el error del resumen comparativo se muestra aparte («No pudimos armar el resumen»); es del reporte conjunto, no del de una comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C30"
+lugar = "dashboard/src/App.tsx:344"
+tipos = ["dependencia", "estado_url"]
+respuesta = "sin_friccion"
+motivo = "«Nueva consulta» limpia la URL; no cuesta nada"
+lote = "L5"
+
+[[candidatos]]
+id = "C31"
+lugar = "dashboard/src/App.tsx:350"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "el «+ Otro lugar» sin base no hace nada, pero solo existe cuando ya hay una consulta"
+lote = "L5"
+
+[[candidatos]]
+id = "C32"
+lugar = "dashboard/src/App.tsx:360"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda para aclarar sin una aclaración abierta; los botones solo existen con ella"
+lote = "L5"
+
+[[candidatos]]
+id = "C33"
+lugar = "dashboard/src/App.tsx:369"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "una precarga desconocida no hace nada; los pines solo salen de salud.precargas"
+lote = "L5"
+
+[[candidatos]]
+id = "C34"
+lugar = "dashboard/src/App.tsx:376"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "mueve la cámara a las estaciones de aire; no toca el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C35"
+lugar = "dashboard/src/App.tsx:415"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "si el globo 3D no abre, la persona queda con un mapa plano y un aviso con el motivo técnico (p. ej. «WebGL no disponible»); el reporte sigue pero pierde el 3D que pide el flujo"
+lote = "L5"
+
+[[candidatos]]
+id = "C36"
+lugar = "dashboard/src/actuar.ts:8"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "base de la API de «Toma acción» (/api/actuar), posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C37"
+lugar = "dashboard/src/actuar.ts:61"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C38"
+lugar = "dashboard/src/actuar.ts:65"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C39"
+lugar = "dashboard/src/actuar.ts:69"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C40"
+lugar = "dashboard/src/actuar.ts:78"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C41"
+lugar = "dashboard/src/actuar.ts:141-142"
+tipos = ["dependencia", "captura"]
+respuesta = "fuera_del_flujo"
+motivo = "datos personales de la carta en localStorage; es «Toma acción»"
+lote = "L5"
+
+[[candidatos]]
+id = "C42"
+lugar = "dashboard/src/actuar.ts:148-149"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "datos personales de la carta en localStorage; es «Toma acción»"
+lote = "L5"
+
+[[candidatos]]
+id = "C43"
+lugar = "dashboard/src/actuar.ts:218"
+tipos = ["validacion"]
+respuesta = "fuera_del_flujo"
+motivo = "elige un paso de «Toma acción» por número; posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C44"
+lugar = "dashboard/src/actuar.ts:277"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enviar o imprimir la carta de «Toma acción»; posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C45"
+lugar = "dashboard/src/actuar.ts:280"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enviar o imprimir la carta de «Toma acción»; posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C46"
+lugar = "dashboard/src/actuar.ts:284-285"
+tipos = ["salida", "si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "enviar o imprimir la carta de «Toma acción»; posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C47"
+lugar = "dashboard/src/actuar.ts:298-299"
+tipos = ["estado_url", "dependencia"]
+respuesta = "regla"
+motivo = "el enlace para compartir el reporte lleva lugar y pregunta; si el lugar está vacío el receptor no auto-ejecuta, y no incluye el perfil"
+lote = "L5"
+
+[[candidatos]]
+id = "C48"
+lugar = "dashboard/src/actuar.ts:319"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C49"
+lugar = "dashboard/src/actuar.ts:321"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C50"
+lugar = "dashboard/src/actuar.ts:327"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C51"
+lugar = "dashboard/src/actuar.ts:360"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C52"
+lugar = "dashboard/src/actuar.ts:369-371"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C53"
+lugar = "dashboard/src/actuar.ts:378"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C54"
+lugar = "dashboard/src/actuar.ts:384-386"
+tipos = ["limite"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C55"
+lugar = "dashboard/src/actuar.ts:391"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C56"
+lugar = "dashboard/src/actuar.ts:404"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C57"
+lugar = "dashboard/src/agente.ts:21"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "«/mejoras» es un comando a propósito: va al equipo y no a la investigación; no afecta una consulta normal"
+lote = "L5"
+
+[[candidatos]]
+id = "C58"
+lugar = "dashboard/src/agente.ts:45"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "el turnero espera hasta 10 s la respuesta de AnIA antes de entregar avisos; el reporte ya está en el panel"
+lote = "L5"
+
+[[candidatos]]
+id = "C59"
+lugar = "dashboard/src/agente.ts:55"
+tipos = ["dependencia", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "modo de micrófono por turnos para salas con eco; no es parte de obtener el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C60"
+lugar = "dashboard/src/agente.ts:86"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "sin https o sin getUserMedia la voz no abre y se avisa que hace falta https; con salida: escribirle a AnIA"
+lote = "L5"
+
+[[candidatos]]
+id = "C61"
+lugar = "dashboard/src/agente.ts:90"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "pedir el micrófono puede ser rechazado, bloqueado o no existir; la persona pierde la vía de voz y debe escribir"
+lote = "L5"
+
+[[candidatos]]
+id = "C62"
+lugar = "dashboard/src/agente.ts:93"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "el rechazo del micrófono se traduce en un texto de instrucciones (permiso, sin micrófono, ocupado); con salida: escribir, pero se pierde un intento"
+lote = "L5"
+
+[[candidatos]]
+id = "C63"
+lugar = "dashboard/src/agente.ts:181"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "filtra mensajes vacíos o ecos del saludo y de avisos de la app para no duplicarlos en el hilo; la persona no pierde nada"
+lote = "L5"
+
+[[candidatos]]
+id = "C64"
+lugar = "dashboard/src/agente.ts:187"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "filtra mensajes vacíos o ecos del saludo y de avisos de la app para no duplicarlos en el hilo; la persona no pierde nada"
+lote = "L5"
+
+[[candidatos]]
+id = "C65"
+lugar = "dashboard/src/agente.ts:193-194"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "filtra mensajes vacíos o ecos del saludo y de avisos de la app para no duplicarlos en el hilo; la persona no pierde nada"
+lote = "L5"
+
+[[candidatos]]
+id = "C66"
+lugar = "dashboard/src/agente.ts:241"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C67"
+lugar = "dashboard/src/agente.ts:249-250"
+tipos = ["si_falta", "espera"]
+respuesta = "fuera_del_flujo"
+motivo = "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C68"
+lugar = "dashboard/src/agente.ts:253"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C69"
+lugar = "dashboard/src/agente.ts:258"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C70"
+lugar = "dashboard/src/agente.ts:275-276"
+tipos = ["si_falta", "espera"]
+respuesta = "fuera_del_flujo"
+motivo = "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C71"
+lugar = "dashboard/src/agente.ts:289"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "el catch de «anotar_hallazgo» responde al agente; es una declaración de la persona, no el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C72"
+lugar = "dashboard/src/agente.ts:314-315"
+tipos = ["captura", "aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "«tomar_accion» abre pasos de «Toma acción», posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C73"
+lugar = "dashboard/src/agente.ts:322-323"
+tipos = ["captura", "aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "«revisar_cuadra» es «Tu cuadra», otra herramienta del mapa"
+lote = "L5"
+
+[[candidatos]]
+id = "C74"
+lugar = "dashboard/src/agente.ts:327-329"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "gancho solo en desarrollo para pruebas"
+lote = "L5"
+
+[[candidatos]]
+id = "C75"
+lugar = "dashboard/src/agente.ts:346"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si abrir la sesión con AnIA falla, el estado pasa a «error» y se necesita «Buscar sin el agente»; es la vía en la que cae la caja con agente"
+lote = "L5"
+
+[[candidatos]]
+id = "C76"
+lugar = "dashboard/src/agente.ts:355"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+lote = "L5"
+
+[[candidatos]]
+id = "C77"
+lugar = "dashboard/src/agente.ts:361-362"
+tipos = ["si_falta", "espera"]
+respuesta = "sin_friccion"
+motivo = "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+lote = "L5"
+
+[[candidatos]]
+id = "C78"
+lugar = "dashboard/src/agente.ts:377"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+lote = "L5"
+
+[[candidatos]]
+id = "C79"
+lugar = "dashboard/src/agente.ts:387"
+tipos = ["error_http"]
+respuesta = "sin_friccion"
+motivo = "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+lote = "L5"
+
+[[candidatos]]
+id = "C80"
+lugar = "dashboard/src/agente.ts:394"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "keepalive para que AnIA no hable sola; no toca el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C81"
+lugar = "dashboard/src/agente.ts:396-397"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "keepalive para que AnIA no hable sola; no toca el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C82"
+lugar = "dashboard/src/agente.ts:405"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "un aviso vacío no se manda; sin efecto para la persona"
+lote = "L5"
+
+[[candidatos]]
+id = "C83"
+lugar = "dashboard/src/agente.ts:417"
+tipos = ["captura", "aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "error al guardar una sugerencia «/mejoras»; no es el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C84"
+lugar = "dashboard/src/api.ts:7"
+tipos = ["dependencia"]
+respuesta = "sin_friccion"
+motivo = "base /api que Vite pasa a la API local; si falta, el efecto es el error de salud ya cubierto"
+lote = "L5"
+
+[[candidatos]]
+id = "C85"
+lugar = "dashboard/src/api.ts:12-15"
+tipos = ["dependencia"]
+respuesta = "sin_friccion"
+motivo = "el id de sesión anónimo cae a «» si localStorage falla; la consulta sigue"
+lote = "L5"
+
+[[candidatos]]
+id = "C86"
+lugar = "dashboard/src/api.ts:18"
+tipos = ["captura"]
+respuesta = "sin_friccion"
+motivo = "el id de sesión anónimo cae a «» si localStorage falla; la consulta sigue"
+lote = "L5"
+
+[[candidatos]]
+id = "C87"
+lugar = "dashboard/src/api.ts:25"
+tipos = ["error_http"]
+respuesta = "regla"
+motivo = "si /api/salud responde distinto de 200 se lanza «La API respondió N», cae en sinApi y apaga el botón"
+lote = "L5"
+
+[[candidatos]]
+id = "C88"
+lugar = "dashboard/src/api.ts:32"
+tipos = ["error_http"]
+respuesta = "sin_friccion"
+motivo = "si /api/mapa/config falla, App cae a un globo OSM; el reporte y el mapa siguen"
+lote = "L5"
+
+[[candidatos]]
+id = "C89"
+lugar = "dashboard/src/api.ts:38-39"
+tipos = ["estado_url", "error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "comunas y clima son capas del globo, no el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C90"
+lugar = "dashboard/src/api.ts:46"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "comunas y clima son capas del globo, no el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C91"
+lugar = "dashboard/src/api.ts:54"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "la señal de aborto de investigar solo se usa al quitar la consulta; la persona la pide ella"
+lote = "L5"
+
+[[candidatos]]
+id = "C92"
+lugar = "dashboard/src/api.ts:63-64"
+tipos = ["error_http", "captura"]
+respuesta = "regla"
+motivo = "si POST /api/investigar responde error o sin cuerpo, se muestra «La API respondió N» o el detalle del servidor; no hay reporte y hay que reintentar a mano"
+lote = "L5"
+
+[[candidatos]]
+id = "C93"
+lugar = "dashboard/src/api.ts:84"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "el helper de errores devuelve el detalle del servidor o «La API respondió N»; es el texto que ve la persona cuando falla /api/voz/sesion"
+lote = "L5"
+
+[[candidatos]]
+id = "C94"
+lugar = "dashboard/src/api.ts:91"
+tipos = ["error_http"]
+respuesta = "regla"
+motivo = "si /api/voz/sesion falla no se puede abrir la conversación con AnIA; queda el botón «Buscar sin el agente»"
+lote = "L5"
+
+[[candidatos]]
+id = "C95"
+lugar = "dashboard/src/api.ts:100"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "lectura en voz alta del reporte (/api/voz/leer), posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C96"
+lugar = "dashboard/src/api.ts:110"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "mejoras y hallazgos declarados; no son el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C97"
+lugar = "dashboard/src/api.ts:119"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "mejoras y hallazgos declarados; no son el reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C98"
+lugar = "dashboard/src/api.ts:124"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "resumen comparativo del reporte conjunto"
+lote = "L5"
+
+[[candidatos]]
+id = "C99"
+lugar = "dashboard/src/api.ts:128"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "resumen comparativo del reporte conjunto"
+lote = "L5"
+
+[[candidatos]]
+id = "C100"
+lugar = "dashboard/src/api.ts:133-134"
+tipos = ["espera", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C101"
+lugar = "dashboard/src/api.ts:136"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C102"
+lugar = "dashboard/src/api.ts:141-142"
+tipos = ["espera", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C103"
+lugar = "dashboard/src/api.ts:144"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C104"
+lugar = "dashboard/src/api.ts:149"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C105"
+lugar = "dashboard/src/api.ts:153"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C106"
+lugar = "dashboard/src/api.ts:158"
+tipos = ["estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C107"
+lugar = "dashboard/src/api.ts:161"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C108"
+lugar = "dashboard/src/api.ts:163"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C109"
+lugar = "dashboard/src/api.ts:168"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C110"
+lugar = "dashboard/src/api.ts:170"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C111"
+lugar = "dashboard/src/api.ts:175"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C112"
+lugar = "dashboard/src/api.ts:177"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C113"
+lugar = "dashboard/src/api.ts:184"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C114"
+lugar = "dashboard/src/api.ts:188"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+lote = "L5"
+
+[[candidatos]]
+id = "C115"
+lugar = "dashboard/src/api.ts:199"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "«¿Te sirvió?»: valoración posterior al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C116"
+lugar = "dashboard/src/carga.ts:6-8"
+tipos = ["espera"]
+respuesta = "regla"
+motivo = "la pantalla de carga dura al menos 1,2 s y, en la portada, hasta que el globo trae sus imágenes"
+lote = "L5"
+
+[[candidatos]]
+id = "C117"
+lugar = "dashboard/src/carga.ts:14"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "quitar la pantalla de carga una sola vez; no cuesta nada"
+lote = "L5"
+
+[[candidatos]]
+id = "C118"
+lugar = "dashboard/src/carga.ts:19-22"
+tipos = ["espera"]
+respuesta = "regla"
+motivo = "el fundido de la pantalla de carga espera hasta cumplir el mínimo de 1,2 s"
+lote = "L5"
+
+[[candidatos]]
+id = "C119"
+lugar = "dashboard/src/carga.ts:26"
+tipos = ["espera"]
+respuesta = "regla"
+motivo = "si el globo no avisa, la pantalla de carga se quita a los 15 s; en red lenta la persona mira el logo hasta entonces"
+lote = "L5"
+
+[[candidatos]]
+id = "C120"
+lugar = "dashboard/src/clima.ts:40"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "valor del clima por día; capa del globo"
+lote = "L5"
+
+[[candidatos]]
+id = "C121"
+lugar = "dashboard/src/comunas.ts:36"
+tipos = ["dependencia", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a la página «/indice», no al reporte"
+lote = "L5"
+
+[[candidatos]]
+id = "C122"
+lugar = "dashboard/src/hoja.ts:37"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+lote = "L5"
+
+[[candidatos]]
+id = "C123"
+lugar = "dashboard/src/hoja.ts:41"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+lote = "L5"
+
+[[candidatos]]
+id = "C124"
+lugar = "dashboard/src/hoja.ts:50"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+lote = "L5"
+
+[[candidatos]]
+id = "C125"
+lugar = "dashboard/src/hoja.ts:62"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+lote = "L5"
+
+[[candidatos]]
+id = "C126"
+lugar = "dashboard/src/hoja.ts:68-69"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+lote = "L5"
+
+[[candidatos]]
+id = "C127"
+lugar = "dashboard/src/investigaciones.ts:46"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "un texto vacío no coincide con ningún lugar; solo lo usa el agente al nombrar lugares"
+lote = "L5"
+
+[[candidatos]]
+id = "C128"
+lugar = "dashboard/src/investigaciones.ts:65"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "un AbortController por investigación; se usa al quitar o reemplazar"
+lote = "L5"
+
+[[candidatos]]
+id = "C129"
+lugar = "dashboard/src/investigaciones.ts:81-82"
+tipos = ["si_falta", "espera"]
+respuesta = "sin_friccion"
+motivo = "si la investigación ya no existe no se corre; sin efecto para quien consulta"
+lote = "L5"
+
+[[candidatos]]
+id = "C130"
+lugar = "dashboard/src/investigaciones.ts:93"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "el catch de investigar convierte cualquier fallo (salvo AbortError) en fase error con el mensaje; la persona queda sin reporte y debe reintentar"
+lote = "L5"
+
+[[candidatos]]
+id = "C131"
+lugar = "dashboard/src/investigaciones.ts:98"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "si la consulta fue quitada o reemplazada no se avisa; es lo esperado"
+lote = "L5"
+
+[[candidatos]]
+id = "C132"
+lugar = "dashboard/src/investigaciones.ts:112"
+tipos = ["si_falta"]
+respuesta = "regla"
+motivo = "con 3 investigaciones en curso las siguientes esperan en fila hasta que termine una"
+lote = "L5"
+
+[[candidatos]]
+id = "C133"
+lugar = "dashboard/src/investigaciones.ts:148"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "relanzar una pestaña que ya no existe no hace nada; sin efecto"
+lote = "L5"
+
+[[candidatos]]
+id = "C134"
+lugar = "dashboard/src/main.tsx:11"
+tipos = ["dependencia", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "modo diagnóstico ?diag=1, no cambia el flujo"
+lote = "L5"
+
+[[candidatos]]
+id = "C135"
+lugar = "dashboard/src/main.tsx:14"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "si los workers y assets de Cesium no están en /cesium/ (copiar-cesium.mjs) el globo 3D falla y queda el mapa plano"
+lote = "L5"
+
+[[candidatos]]
+id = "C136"
+lugar = "dashboard/src/main.tsx:24"
+tipos = ["dependencia"]
+respuesta = "sin_friccion"
+motivo = "la ruta decide qué página se muestra; la portada es la ruta por defecto"
+lote = "L5"
+
+[[candidatos]]
+id = "C137"
+lugar = "dashboard/src/componentes/Acciones.tsx:6"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "si no hay acciones no dibuja la tarjeta; no hay nada que pierda la persona"
+lote = "L6"
+
+[[candidatos]]
+id = "C138"
+lugar = "dashboard/src/componentes/Acciones.tsx:34"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C139"
+lugar = "dashboard/src/componentes/Acciones.tsx:50"
+tipos = ["bloqueo"]
+respuesta = "regla"
+motivo = "las opciones de la aclaración son un conjunto cerrado (chips) y se apagan mientras corre: quien no calza con ninguna opción no puede seguir; falta confirmar en navegador qué opciones salen"
+lote = "L6"
+
+[[candidatos]]
+id = "C140"
+lugar = "dashboard/src/componentes/Actuar.tsx:35"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "localStorage.getItem sin try/catch al montar Actuar: con almacenamiento bloqueado lanza al renderizar y, sin límite de error, puede tumbar la pantalla justo cuando el reporte terminó; falta confirmar en un navegador"
+lote = "L6"
+
+[[candidatos]]
+id = "C141"
+lugar = "dashboard/src/componentes/Actuar.tsx:40"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C142"
+lugar = "dashboard/src/componentes/Actuar.tsx:42"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si falla pedirPlan se muestra «No pudimos armar los pasos» sin botón de reintento: la sección «Toma acción» queda vacía (con salida: el reporte de arriba sigue visible)"
+lote = "L6"
+
+[[candidatos]]
+id = "C143"
+lugar = "dashboard/src/componentes/Actuar.tsx:60"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C144"
+lugar = "dashboard/src/componentes/Actuar.tsx:82"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "si falla pedirPlan se muestra «No pudimos armar los pasos» sin botón de reintento: la sección «Toma acción» queda vacía (con salida: el reporte de arriba sigue visible)"
+lote = "L6"
+
+[[candidatos]]
+id = "C145"
+lugar = "dashboard/src/componentes/Actuar.tsx:106"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C146"
+lugar = "dashboard/src/componentes/Actuar.tsx:179"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C147"
+lugar = "dashboard/src/componentes/Actuar.tsx:185"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "temporizador cosmético de scroll o de «Copiada ✔»"
+lote = "L6"
+
+[[candidatos]]
+id = "C148"
+lugar = "dashboard/src/componentes/Actuar.tsx:199"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "navigator.clipboard.writeText sin try/catch ni aviso: si el navegador la rechaza (contexto no seguro, navegador de app) el botón no hace nada y «irAEnviar» no se llama; falta confirmar en navegador"
+lote = "L6"
+
+[[candidatos]]
+id = "C149"
+lugar = "dashboard/src/componentes/Actuar.tsx:202"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "temporizador cosmético de scroll o de «Copiada ✔»"
+lote = "L6"
+
+[[candidatos]]
+id = "C150"
+lugar = "dashboard/src/componentes/Actuar.tsx:218"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C151"
+lugar = "dashboard/src/componentes/Actuar.tsx:223-225"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C152"
+lugar = "dashboard/src/componentes/Actuar.tsx:227"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "temporizador cosmético de scroll o de «Copiada ✔»"
+lote = "L6"
+
+[[candidatos]]
+id = "C153"
+lugar = "dashboard/src/componentes/Actuar.tsx:268"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C154"
+lugar = "dashboard/src/componentes/Actuar.tsx:279-282"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C155"
+lugar = "dashboard/src/componentes/Actuar.tsx:288"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C156"
+lugar = "dashboard/src/componentes/Actuar.tsx:304"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C157"
+lugar = "dashboard/src/componentes/Actuar.tsx:319"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C158"
+lugar = "dashboard/src/componentes/Actuar.tsx:357"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C159"
+lugar = "dashboard/src/componentes/Actuar.tsx:373"
+tipos = ["limite"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C160"
+lugar = "dashboard/src/componentes/Actuar.tsx:466"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C161"
+lugar = "dashboard/src/componentes/Actuar.tsx:481"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C162"
+lugar = "dashboard/src/componentes/Actuar.tsx:508"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "navigator.clipboard.writeText sin try/catch ni aviso: si el navegador la rechaza (contexto no seguro, navegador de app) el botón no hace nada y «irAEnviar» no se llama; falta confirmar en navegador"
+lote = "L6"
+
+[[candidatos]]
+id = "C163"
+lugar = "dashboard/src/componentes/Actuar.tsx:510"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C164"
+lugar = "dashboard/src/componentes/Actuar.tsx:512-513"
+tipos = ["dependencia", "captura"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C165"
+lugar = "dashboard/src/componentes/Actuar.tsx:518"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C166"
+lugar = "dashboard/src/componentes/Actuar.tsx:536"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "mensaje anónimo a los vecinos: no toca el flujo de obtener el reporte (el error se muestra y el botón sigue disponible)"
+lote = "L6"
+
+[[candidatos]]
+id = "C167"
+lugar = "dashboard/src/componentes/Actuar.tsx:543"
+tipos = ["validacion"]
+respuesta = "fuera_del_flujo"
+motivo = "mensaje anónimo a los vecinos: no toca el flujo de obtener el reporte (el error se muestra y el botón sigue disponible)"
+lote = "L6"
+
+[[candidatos]]
+id = "C168"
+lugar = "dashboard/src/componentes/Actuar.tsx:547"
+tipos = ["bloqueo"]
+respuesta = "fuera_del_flujo"
+motivo = "mensaje anónimo a los vecinos: no toca el flujo de obtener el reporte (el error se muestra y el botón sigue disponible)"
+lote = "L6"
+
+[[candidatos]]
+id = "C169"
+lugar = "dashboard/src/componentes/AsaHoja.tsx:13"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C170"
+lugar = "dashboard/src/componentes/AsaHoja.tsx:25"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+lote = "L6"
+
+[[candidatos]]
+id = "C171"
+lugar = "dashboard/src/componentes/ControlAfectacion.tsx:47-48"
+tipos = ["si_falta", "espera"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C172"
+lugar = "dashboard/src/componentes/ControlAfectacion.tsx:130"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C173"
+lugar = "dashboard/src/componentes/ControlCapas.tsx:76"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C174"
+lugar = "dashboard/src/componentes/ControlCapas.tsx:121"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C175"
+lugar = "dashboard/src/componentes/ControlClima.tsx:41"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C176"
+lugar = "dashboard/src/componentes/ControlClima.tsx:44"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C177"
+lugar = "dashboard/src/componentes/ControlClima.tsx:48"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C178"
+lugar = "dashboard/src/componentes/ControlClima.tsx:148"
+tipos = ["bloqueo"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C179"
+lugar = "dashboard/src/componentes/ControlClima.tsx:207"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C180"
+lugar = "dashboard/src/componentes/ControlComunas.tsx:56"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C181"
+lugar = "dashboard/src/componentes/ControlComunas.tsx:66"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C182"
+lugar = "dashboard/src/componentes/ControlComunas.tsx:71"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C183"
+lugar = "dashboard/src/componentes/ControlComunas.tsx:239"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C184"
+lugar = "dashboard/src/componentes/Donar.tsx:31"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C185"
+lugar = "dashboard/src/componentes/FichaVista.tsx:24"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C186"
+lugar = "dashboard/src/componentes/FichaVista.tsx:38"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C187"
+lugar = "dashboard/src/componentes/FichaVista.tsx:56"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C188"
+lugar = "dashboard/src/componentes/FichaVista.tsx:67"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C189"
+lugar = "dashboard/src/componentes/FichaVista.tsx:114"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C190"
+lugar = "dashboard/src/componentes/Guia.tsx:6"
+tipos = ["captura", "dependencia"]
+respuesta = "sin_friccion"
+motivo = "la guía usa try/catch y, sin almacenamiento, no insiste; no bloquea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C191"
+lugar = "dashboard/src/componentes/Guia.tsx:15"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "la guía usa try/catch y, sin almacenamiento, no insiste; no bloquea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C192"
+lugar = "dashboard/src/componentes/Guia.tsx:17"
+tipos = ["captura", "dependencia"]
+respuesta = "sin_friccion"
+motivo = "la guía usa try/catch y, sin almacenamiento, no insiste; no bloquea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C193"
+lugar = "dashboard/src/componentes/PedirMejora.tsx:13"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "sin pregunta no se ofrece; el botón se apaga solo mientras envía"
+lote = "L6"
+
+[[candidatos]]
+id = "C194"
+lugar = "dashboard/src/componentes/PedirMejora.tsx:24"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si falla sugerirMejora el aviso dice «Intenta de nuevo en un momento» (con salida: reintentar); la persona pierde un intento al pedir que aprendan a responder su pregunta"
+lote = "L6"
+
+[[candidatos]]
+id = "C195"
+lugar = "dashboard/src/componentes/PedirMejora.tsx:31"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "sin pregunta no se ofrece; el botón se apaga solo mientras envía"
+lote = "L6"
+
+[[candidatos]]
+id = "C196"
+lugar = "dashboard/src/componentes/PedirMejora.tsx:34"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "si falla sugerirMejora el aviso dice «Intenta de nuevo en un momento» (con salida: reintentar); la persona pierde un intento al pedir que aprendan a responder su pregunta"
+lote = "L6"
+
+[[candidatos]]
+id = "C197"
+lugar = "dashboard/src/componentes/Proyectos.tsx:17"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C198"
+lugar = "dashboard/src/componentes/Proyectos.tsx:60"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "sin promesas no se dibuja la sección"
+lote = "L6"
+
+[[candidatos]]
+id = "C199"
+lugar = "dashboard/src/componentes/Proyectos.tsx:73"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C200"
+lugar = "dashboard/src/componentes/Proyectos.tsx:80"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C201"
+lugar = "dashboard/src/componentes/Proyectos.tsx:89"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C202"
+lugar = "dashboard/src/componentes/Recorrido.tsx:34"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "cada fuente que no respondió se muestra «no respondió» con su detalle: el reporte sale con menos datos; el aviso informa pero el dato falta"
+lote = "L6"
+
+[[candidatos]]
+id = "C203"
+lugar = "dashboard/src/componentes/Reporte.tsx:20"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si «Escuchar» falla, se muestra el mensaje bajo el botón (con salida: reintentar); la persona pierde la lectura en voz alta, no el reporte escrito"
+lote = "L6"
+
+[[candidatos]]
+id = "C204"
+lugar = "dashboard/src/componentes/Reporte.tsx:47"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si falla guardar un hallazgo el botón se reemplaza por el mensaje de error y no queda cómo reintentar sin recargar"
+lote = "L6"
+
+[[candidatos]]
+id = "C205"
+lugar = "dashboard/src/componentes/Reporte.tsx:81"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C206"
+lugar = "dashboard/src/componentes/Reporte.tsx:122"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C207"
+lugar = "dashboard/src/componentes/Reporte.tsx:138"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C208"
+lugar = "dashboard/src/componentes/ReporteConjunto.tsx:61"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "el reporte de varios lugares muestra «No pudimos armar el resumen» y solo ofrece actualizar cuando hay lugares nuevos: sin reintento propio (la tabla y los reportes por lugar siguen)"
+lote = "L6"
+
+[[candidatos]]
+id = "C209"
+lugar = "dashboard/src/componentes/Simple.tsx:5"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C210"
+lugar = "dashboard/src/componentes/Simple.tsx:17"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+lote = "L6"
+
+[[candidatos]]
+id = "C211"
+lugar = "dashboard/src/componentes/Simple.tsx:45-46"
+tipos = ["si_falta", "dependencia"]
+respuesta = "regla"
+motivo = "navigator.clipboard.writeText sin try/catch ni aviso: si el navegador la rechaza (contexto no seguro, navegador de app) el botón no hace nada y «irAEnviar» no se llama; falta confirmar en navegador"
+lote = "L6"
+
+[[candidatos]]
+id = "C212"
+lugar = "dashboard/src/componentes/Simple.tsx:48"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "temporizador cosmético de scroll o de «Copiada ✔»"
+lote = "L6"
+
+[[candidatos]]
+id = "C213"
+lugar = "dashboard/src/componentes/Simple.tsx:51"
+tipos = ["aviso"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C214"
+lugar = "dashboard/src/componentes/Tablero.tsx:35"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C215"
+lugar = "dashboard/src/vista.ts:32"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+lote = "L6"
+
+[[candidatos]]
+id = "C216"
+lugar = "dashboard/src/vista.ts:40-41"
+tipos = ["dependencia", "espera"]
+respuesta = "regla"
+motivo = "la altura visible se mide con visualViewport; si el navegador de una app informa mal o la barra pasa de 150 px, la hoja del reporte puede quedar tras la barra; falta confirmar en un celular"
+lote = "L6"
+
+[[candidatos]]
+id = "C217"
+lugar = "dashboard/src/vista.ts:81"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "el intervalo solo corre con ?diag=1 (diagnóstico)"
+lote = "L6"
+
+[[candidatos]]
+id = "C218"
+lugar = "dashboard/src/voces.ts:33"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C219"
+lugar = "dashboard/src/voces.ts:37"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C220"
+lugar = "dashboard/src/voces.ts:45"
+tipos = ["captura", "aviso"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C221"
+lugar = "dashboard/src/voces.ts:81"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C222"
+lugar = "dashboard/src/voces.ts:87"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C223"
+lugar = "dashboard/src/voces.ts:93"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C224"
+lugar = "dashboard/src/voces.ts:95-96"
+tipos = ["captura", "si_falta"]
+respuesta = "regla"
+motivo = "si el navegador no deja sonar, «Escuchar» dice «Toca otra vez» (con salida: reintentar); la narración automática se descarta en silencio y quedan los botones"
+lote = "L6"
+
+[[candidatos]]
+id = "C225"
+lugar = "dashboard/src/voces.ts:111"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+lote = "L6"
+
+[[candidatos]]
+id = "C226"
+lugar = "dashboard/src/componentes/comun.tsx:31"
+tipos = ["validacion"]
+respuesta = "fuera_del_flujo"
+motivo = "da formato a una fecha de fuente; si no es AAAA-MM-DD la muestra tal cual, sin perder nada"
+lote = "L7"
+
+[[candidatos]]
+id = "C227"
+lugar = "dashboard/src/componentes/comun.tsx:52"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a la fuente de un dato: no toca obtener el reporte"
+lote = "L7"
+
+[[candidatos]]
+id = "C228"
+lugar = "dashboard/src/componentes/comun.tsx:63"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "copiar el borrador de denuncia ocurre después de leer «Tu cuadra»; si el portapapeles falla el texto sigue en el cuadro para copiarlo a mano"
+lote = "L7"
+
+[[candidatos]]
+id = "C229"
+lugar = "dashboard/src/componentes/comun.tsx:65"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "temporizador del mensaje «Copiado»; es adorno del borrador"
+lote = "L7"
+
+[[candidatos]]
+id = "C230"
+lugar = "dashboard/src/componentes/comun.tsx:72"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace al canal de denuncia, posterior al reporte"
+lote = "L7"
+
+[[candidatos]]
+id = "C231"
+lugar = "dashboard/src/globo/Cuadra.tsx:96"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "si el clic no cae sobre el globo no pasa nada y se puede volver a tocar; no cuesta un paso real"
+lote = "L7"
+
+[[candidatos]]
+id = "C232"
+lugar = "dashboard/src/globo/Cuadra.tsx:145"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "sin fuente no se dibuja la línea de fuente; no se pierde ningún dato"
+lote = "L7"
+
+[[candidatos]]
+id = "C233"
+lugar = "dashboard/src/globo/Cuadra.tsx:149"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a la fuente de un dato de «Tu cuadra»"
+lote = "L7"
+
+[[candidatos]]
+id = "C234"
+lugar = "dashboard/src/globo/Cuadra.tsx:222"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin pedido de la portada no hace nada"
+lote = "L7"
+
+[[candidatos]]
+id = "C235"
+lugar = "dashboard/src/globo/Cuadra.tsx:241"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin modo de elegir punto no se engancha el clic"
+lote = "L7"
+
+[[candidatos]]
+id = "C236"
+lugar = "dashboard/src/globo/Cuadra.tsx:247"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "si el clic no cae sobre el mapa se ignora y el modo sigue activo, con el texto «Toca el mapa» a la vista"
+lote = "L7"
+
+[[candidatos]]
+id = "C237"
+lugar = "dashboard/src/globo/Cuadra.tsx:265"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "cancela la consulta anterior al cambiar de punto; evita respuestas viejas"
+lote = "L7"
+
+[[candidatos]]
+id = "C238"
+lugar = "dashboard/src/globo/Cuadra.tsx:270-271"
+tipos = ["captura", "si_falta"]
+respuesta = "regla"
+motivo = "si /cuadra falla, se borran los datos y sale el mensaje; no hay botón «Reintentar» para los datos (el efecto no depende de `intento`): hay que cambiar de radio o elegir otro punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C239"
+lugar = "dashboard/src/globo/Cuadra.tsx:274"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "el aviso muestra el mensaje crudo de la API (p. ej. «La API respondió 500») o «No pudimos leer este punto.»; avisa pero no ofrece reintentar el mismo punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C240"
+lugar = "dashboard/src/globo/Cuadra.tsx:282"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "cancela la consulta de la norma al cambiar de punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C241"
+lugar = "dashboard/src/globo/Cuadra.tsx:286"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si GeoIDE no responde la norma queda en error: sale «GeoIDE (MINVU) no respondió» con botón Reintentar; con salida, pero la persona pierde un intento y la altura permitida"
+lote = "L7"
+
+[[candidatos]]
+id = "C242"
+lugar = "dashboard/src/globo/Cuadra.tsx:291"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin punto no hay a dónde encuadrar"
+lote = "L7"
+
+[[candidatos]]
+id = "C243"
+lugar = "dashboard/src/globo/Cuadra.tsx:298-300"
+tipos = ["espera", "captura", "si_falta"]
+respuesta = "sin_friccion"
+motivo = "tope de 2,5 s para medir el relieve antes de mover la cámara; solo retrasa el vuelo, los datos ya están en el panel"
+lote = "L7"
+
+[[candidatos]]
+id = "C244"
+lugar = "dashboard/src/globo/Cuadra.tsx:308-309"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del efecto que dibuja el punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C245"
+lugar = "dashboard/src/globo/Cuadra.tsx:317"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del efecto que dibuja el punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C246"
+lugar = "dashboard/src/globo/Cuadra.tsx:377"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "cancela la consulta de edificios al cambiar de punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C247"
+lugar = "dashboard/src/globo/Cuadra.tsx:381"
+tipos = ["captura", "aviso"]
+respuesta = "regla"
+motivo = "si los edificios no llegan sale el mensaje de la API con botón Reintentar; con salida, pero se pierde un intento y los edificios en 3D"
+lote = "L7"
+
+[[candidatos]]
+id = "C248"
+lugar = "dashboard/src/globo/Cuadra.tsx:388"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "cancela la consulta de alturas al cambiar de punto"
+lote = "L7"
+
+[[candidatos]]
+id = "C249"
+lugar = "dashboard/src/globo/Cuadra.tsx:392"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si falla la estimación de alturas queda solo el aviso «No pudimos estimar la altura del resto ahora» y no hay botón para reintentar esa parte"
+lote = "L7"
+
+[[candidatos]]
+id = "C250"
+lugar = "dashboard/src/globo/Cuadra.tsx:401"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin edificios no se dibujan"
+lote = "L7"
+
+[[candidatos]]
+id = "C251"
+lugar = "dashboard/src/globo/Cuadra.tsx:413-414"
+tipos = ["espera", "captura"]
+respuesta = "regla"
+motivo = "hasta 8 s esperando el relieve antes de levantar los edificios; en equipos lentos el 3D tarda en aparecer y mientras tanto no hay aviso de que está pendiente"
+lote = "L7"
+
+[[candidatos]]
+id = "C252"
+lugar = "dashboard/src/globo/Cuadra.tsx:418"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C253"
+lugar = "dashboard/src/globo/Cuadra.tsx:474"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin simulación no hay nada que dibujar"
+lote = "L7"
+
+[[candidatos]]
+id = "C254"
+lugar = "dashboard/src/globo/Cuadra.tsx:491-492"
+tipos = ["espera", "captura"]
+respuesta = "regla"
+motivo = "hasta 8 s esperando el relieve antes de dibujar el edificio simulado; la sombra se ve antes y el volumen demora (falta confirmar en un equipo lento)"
+lote = "L7"
+
+[[candidatos]]
+id = "C255"
+lugar = "dashboard/src/globo/Cuadra.tsx:495"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C256"
+lugar = "dashboard/src/globo/Cuadra.tsx:511"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin paso de hora no se dibuja la sombra"
+lote = "L7"
+
+[[candidatos]]
+id = "C257"
+lugar = "dashboard/src/globo/Cuadra.tsx:522"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del botón «Calcular»: sin punto no hay simulación"
+lote = "L7"
+
+[[candidatos]]
+id = "C258"
+lugar = "dashboard/src/globo/Cuadra.tsx:534"
+tipos = ["captura", "aviso"]
+respuesta = "regla"
+motivo = "si la simulación falla se borra y sale el mensaje de la API; con salida: «Calcular» sigue activo para reintentar"
+lote = "L7"
+
+[[candidatos]]
+id = "C259"
+lugar = "dashboard/src/globo/Cuadra.tsx:540"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del cálculo automático desde un permiso"
+lote = "L7"
+
+[[candidatos]]
+id = "C260"
+lugar = "dashboard/src/globo/Cuadra.tsx:547"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del botón «Interpretar»"
+lote = "L7"
+
+[[candidatos]]
+id = "C261"
+lugar = "dashboard/src/globo/Cuadra.tsx:555"
+tipos = ["captura", "aviso"]
+respuesta = "regla"
+motivo = "si la interpretación falla sale el mensaje de la API; con salida: el botón vuelve a quedar activo, pero la persona pierde un intento"
+lote = "L7"
+
+[[candidatos]]
+id = "C262"
+lugar = "dashboard/src/globo/Cuadra.tsx:563-565"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del cálculo automático de la lectura pedida por AnIA"
+lote = "L7"
+
+[[candidatos]]
+id = "C263"
+lugar = "dashboard/src/globo/Cuadra.tsx:591"
+tipos = ["si_falta"]
+respuesta = "regla"
+motivo = "«Tu cuadra» solo existe cuando hay ranura: en la portada con el chat a la vista no hay botón, y sin globo (sin WebGL) la herramienta no se monta"
+lote = "L7"
+
+[[candidatos]]
+id = "C264"
+lugar = "dashboard/src/globo/Cuadra.tsx:667"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a un proyecto cercano"
+lote = "L7"
+
+[[candidatos]]
+id = "C265"
+lugar = "dashboard/src/globo/Cuadra.tsx:676"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "se apaga solo en el modo Google 3D y el texto explica por qué"
+lote = "L7"
+
+[[candidatos]]
+id = "C266"
+lugar = "dashboard/src/globo/Cuadra.tsx:694-696"
+tipos = ["bloqueo"]
+respuesta = "fuera_del_flujo"
+motivo = "botón de colorear edificios, sin relación con obtener el reporte"
+lote = "L7"
+
+[[candidatos]]
+id = "C267"
+lugar = "dashboard/src/globo/Cuadra.tsx:731"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "mismo aviso de alturas: dice que no se pudo y no ofrece reintentar"
+lote = "L7"
+
+[[candidatos]]
+id = "C268"
+lugar = "dashboard/src/globo/Cuadra.tsx:734-735"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a la licencia de OpenStreetMap"
+lote = "L7"
+
+[[candidatos]]
+id = "C269"
+lugar = "dashboard/src/globo/Cuadra.tsx:752"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "se apaga solo mientras calcula y el texto cambia a «Calculando…»"
+lote = "L7"
+
+[[candidatos]]
+id = "C270"
+lugar = "dashboard/src/globo/Cuadra.tsx:757"
+tipos = ["aviso"]
+respuesta = "sin_friccion"
+motivo = "región aria-live del resultado de la simulación; ayuda, no cuesta"
+lote = "L7"
+
+[[candidatos]]
+id = "C271"
+lugar = "dashboard/src/globo/Cuadra.tsx:789"
+tipos = ["aviso"]
+respuesta = "sin_friccion"
+motivo = "región aria-live de la lectura; ayuda, no cuesta"
+lote = "L7"
+
+[[candidatos]]
+id = "C272"
+lugar = "dashboard/src/globo/Cuadra.tsx:795"
+tipos = ["bloqueo"]
+respuesta = "sin_friccion"
+motivo = "se apaga mientras lee o si aún no hay datos del punto (la causa es la falla de /cuadra, ya anotada)"
+lote = "L7"
+
+[[candidatos]]
+id = "C273"
+lugar = "dashboard/src/globo/Cuadra.tsx:835"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a la fuente de un paso del plan de acción"
+lote = "L7"
+
+[[candidatos]]
+id = "C274"
+lugar = "dashboard/src/globo/Division.tsx:31"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "crédito con enlace de las imágenes de «Antes y después»"
+lote = "L7"
+
+[[candidatos]]
+id = "C275"
+lugar = "dashboard/src/globo/Division.tsx:53"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "«Antes y después» es una herramienta aparte, no el reporte"
+lote = "L7"
+
+[[candidatos]]
+id = "C276"
+lugar = "dashboard/src/globo/Division.tsx:62"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "guarda de «Antes y después»"
+lote = "L7"
+
+[[candidatos]]
+id = "C277"
+lugar = "dashboard/src/globo/Division.tsx:69"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "guarda de «Antes y después»"
+lote = "L7"
+
+[[candidatos]]
+id = "C278"
+lugar = "dashboard/src/globo/Division.tsx:77"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "guarda de «Antes y después»"
+lote = "L7"
+
+[[candidatos]]
+id = "C279"
+lugar = "dashboard/src/globo/Division.tsx:125"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace de crédito de «Antes y después»"
+lote = "L7"
+
+[[candidatos]]
+id = "C280"
+lugar = "dashboard/src/globo/Expediente.tsx:21"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a un documento del expediente SEIA"
+lote = "L7"
+
+[[candidatos]]
+id = "C281"
+lugar = "dashboard/src/globo/Expediente.tsx:33-34"
+tipos = ["espera", "captura"]
+respuesta = "sin_friccion"
+motivo = "si el expediente no llega, la ficha queda como estaba (el comentario lo dice y el código no pinta nada)"
+lote = "L7"
+
+[[candidatos]]
+id = "C282"
+lugar = "dashboard/src/globo/Expediente.tsx:37"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "sin expediente no se dibuja nada extra; no se pierde un paso"
+lote = "L7"
+
+[[candidatos]]
+id = "C283"
+lugar = "dashboard/src/globo/Expediente.tsx:76"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace al expediente completo en el SEIA"
+lote = "L7"
+
+[[candidatos]]
+id = "C284"
+lugar = "dashboard/src/globo/Globo.tsx:92"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "en el modo Google 3D la pantalla de carga se quita a los 2,5 s sin esperar las teselas; solo muestra el globo a medio cargar"
+lote = "L7"
+
+[[candidatos]]
+id = "C285"
+lugar = "dashboard/src/globo/Globo.tsx:96"
+tipos = ["si_falta"]
+respuesta = "regla"
+motivo = "la pantalla de carga (cubre toda la portada, incluida la caja de consulta) solo se quita cuando la cola de teselas sube y baja a cero; si en una red lenta la cola no se vacía, la persona espera hasta el tope de 15 s sin poder escribir"
+lote = "L7"
+
+[[candidatos]]
+id = "C286"
+lugar = "dashboard/src/globo/Globo.tsx:99"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "un respiro de 250 ms antes de mostrar la portada"
+lote = "L7"
+
+[[candidatos]]
+id = "C287"
+lugar = "dashboard/src/globo/Globo.tsx:121-122"
+tipos = ["espera", "captura"]
+respuesta = "regla"
+motivo = "las alturas del relieve para chimeneas y estaciones esperan hasta 8 s; la pluma, las fuentes y el encuadre de aire no aparecen hasta entonces (falta confirmar en un celular)"
+lote = "L7"
+
+[[candidatos]]
+id = "C288"
+lugar = "dashboard/src/globo/Globo.tsx:202"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si crear el mapa de Google 3D falla se sigue con Cesium o OSM sin avisar; pero la espera no tiene tope, y si la petición queda colgada el globo no parte"
+lote = "L7"
+
+[[candidatos]]
+id = "C289"
+lugar = "dashboard/src/globo/Globo.tsx:207"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: si el componente se desmontó no se crea el visor"
+lote = "L7"
+
+[[candidatos]]
+id = "C290"
+lugar = "dashboard/src/globo/Globo.tsx:218"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si el visor no se puede crear (sin WebGL o sin GPU) se llama onFallo: la portada muestra «El globo 3D no pudo abrir (…)» y un mapa plano; el reporte sigue, pero se pierden pines de ciudades, «Tu cuadra», «Antes y después», capas y pluma; y con enlace #v/#p el chat queda oculto"
+lote = "L7"
+
+[[candidatos]]
+id = "C291"
+lugar = "dashboard/src/globo/Globo.tsx:227"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C292"
+lugar = "dashboard/src/globo/Globo.tsx:230"
+tipos = ["captura"]
+respuesta = "sin_friccion"
+motivo = "si los edificios de Cesium no cargan, el mapa queda sin ellos y nada más; no se pierde un paso"
+lote = "L7"
+
+[[candidatos]]
+id = "C293"
+lugar = "dashboard/src/globo/Globo.tsx:242"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: el enlace solo se escribe mientras el globo se explora"
+lote = "L7"
+
+[[candidatos]]
+id = "C294"
+lugar = "dashboard/src/globo/Globo.tsx:249"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "mientras «Tu cuadra» pide un punto el clic no abre fichas; el panel dice «Toca el mapa en el punto que te interesa»"
+lote = "L7"
+
+[[candidatos]]
+id = "C295"
+lugar = "dashboard/src/globo/Globo.tsx:262"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "solo en desarrollo (import.meta.env.DEV), para pruebas"
+lote = "L7"
+
+[[candidatos]]
+id = "C296"
+lugar = "dashboard/src/globo/Globo.tsx:273"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del cambio de vista del mapa"
+lote = "L7"
+
+[[candidatos]]
+id = "C297"
+lugar = "dashboard/src/globo/Globo.tsx:285"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C298"
+lugar = "dashboard/src/globo/Globo.tsx:303"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del efecto de arrastre"
+lote = "L7"
+
+[[candidatos]]
+id = "C299"
+lugar = "dashboard/src/globo/Globo.tsx:321"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del vuelo de portada"
+lote = "L7"
+
+[[candidatos]]
+id = "C300"
+lugar = "dashboard/src/globo/Globo.tsx:326-327"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del vaivén de portada"
+lote = "L7"
+
+[[candidatos]]
+id = "C301"
+lugar = "dashboard/src/globo/Globo.tsx:353"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda de los pines de inicio"
+lote = "L7"
+
+[[candidatos]]
+id = "C302"
+lugar = "dashboard/src/globo/Globo.tsx:391"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda de los pines de lugares en paralelo"
+lote = "L7"
+
+[[candidatos]]
+id = "C303"
+lugar = "dashboard/src/globo/Globo.tsx:411"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del encuadre del reporte conjunto"
+lote = "L7"
+
+[[candidatos]]
+id = "C304"
+lugar = "dashboard/src/globo/Globo.tsx:421"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del vuelo al lugar"
+lote = "L7"
+
+[[candidatos]]
+id = "C305"
+lugar = "dashboard/src/globo/Globo.tsx:430"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del vuelo al lugar"
+lote = "L7"
+
+[[candidatos]]
+id = "C306"
+lugar = "dashboard/src/globo/Globo.tsx:467"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C307"
+lugar = "dashboard/src/globo/Globo.tsx:487"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si no cargan los polígonos de una capa (áreas protegidas, zonas) no hay aviso: la capa falta en el mapa y el reporte la lista igual (falta confirmar que pueda fallar con datos locales)"
+lote = "L7"
+
+[[candidatos]]
+id = "C308"
+lugar = "dashboard/src/globo/Globo.tsx:508"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C309"
+lugar = "dashboard/src/globo/Globo.tsx:517"
+tipos = ["si_falta"]
+respuesta = "regla"
+motivo = "en el modo Google 3D no hay globo y la capa de luz nocturna no se dibuja; solo un comentario dice que el control lo avisa y en ControlCapas no se vio un aviso"
+lote = "L7"
+
+[[candidatos]]
+id = "C310"
+lugar = "dashboard/src/globo/Globo.tsx:525"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C311"
+lugar = "dashboard/src/globo/Globo.tsx:532"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "si la imagen de una capa (luz nocturna) no carga se traga el error: la capa del reporte queda sin dibujar sin aviso"
+lote = "L7"
+
+[[candidatos]]
+id = "C312"
+lugar = "dashboard/src/globo/Globo.tsx:549"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin afectación no hay pluma"
+lote = "L7"
+
+[[candidatos]]
+id = "C313"
+lugar = "dashboard/src/globo/Globo.tsx:554"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C314"
+lugar = "dashboard/src/globo/Globo.tsx:564"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin posiciones no hay encuadre de la pluma"
+lote = "L7"
+
+[[candidatos]]
+id = "C315"
+lugar = "dashboard/src/globo/Globo.tsx:578"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: la colección de la pluma espera las alturas del suelo"
+lote = "L7"
+
+[[candidatos]]
+id = "C316"
+lugar = "dashboard/src/globo/Globo.tsx:599"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del bucle de la pluma"
+lote = "L7"
+
+[[candidatos]]
+id = "C317"
+lugar = "dashboard/src/globo/Globo.tsx:638"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda de la configuración de la pluma"
+lote = "L7"
+
+[[candidatos]]
+id = "C318"
+lugar = "dashboard/src/globo/Globo.tsx:649"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: chimeneas y estaciones esperan las alturas del suelo"
+lote = "L7"
+
+[[candidatos]]
+id = "C319"
+lugar = "dashboard/src/globo/Globo.tsx:701"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C320"
+lugar = "dashboard/src/globo/Globo.tsx:709"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C321"
+lugar = "dashboard/src/globo/Globo.tsx:714-715"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "cierra la ficha si su capa se apagó; es coherente"
+lote = "L7"
+
+[[candidatos]]
+id = "C322"
+lugar = "dashboard/src/globo/Globo.tsx:729"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del repintado de comunas"
+lote = "L7"
+
+[[candidatos]]
+id = "C323"
+lugar = "dashboard/src/globo/Globo.tsx:752"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda: sin comunas no se arman polígonos"
+lote = "L7"
+
+[[candidatos]]
+id = "C324"
+lugar = "dashboard/src/globo/Globo.tsx:817"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del tooltip de comunas"
+lote = "L7"
+
+[[candidatos]]
+id = "C325"
+lugar = "dashboard/src/globo/Globo.tsx:824-827"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "limita el tooltip a un cuadro; no cuesta nada"
+lote = "L7"
+
+[[candidatos]]
+id = "C326"
+lugar = "dashboard/src/globo/Globo.tsx:844"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda de la capa de etiquetas en HTML"
+lote = "L7"
+
+[[candidatos]]
+id = "C327"
+lugar = "dashboard/src/globo/Globo.tsx:854"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del vuelo a un punto marcado"
+lote = "L7"
+
+[[candidatos]]
+id = "C328"
+lugar = "dashboard/src/globo/Globo.tsx:920"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "si la comuna tocada no tiene datos no abre ficha; solo ocurre con datos incompletos"
+lote = "L7"
+
+[[candidatos]]
+id = "C329"
+lugar = "dashboard/src/globo/Globo.tsx:922"
+tipos = ["aviso"]
+respuesta = "sin_friccion"
+motivo = "región aria-live de la ficha; ayuda, no cuesta"
+lote = "L7"
+
+[[candidatos]]
+id = "C330"
+lugar = "dashboard/src/globo/Globo.tsx:939"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace de un proyecto en la ficha de una fuente"
+lote = "L7"
+
+[[candidatos]]
+id = "C331"
+lugar = "dashboard/src/globo/Globo.tsx:962"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a SINCA"
+lote = "L7"
+
+[[candidatos]]
+id = "C332"
+lugar = "dashboard/src/globo/Globo.tsx:992"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a cómo se calcula el índice"
+lote = "L7"
+
+[[candidatos]]
+id = "C333"
+lugar = "dashboard/src/globo/Globo.tsx:1006"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace de un proyecto en la ficha"
+lote = "L7"
+
+[[candidatos]]
+id = "C334"
+lugar = "dashboard/src/globo/Globo.tsx:1017"
+tipos = ["validacion"]
+respuesta = "fuera_del_flujo"
+motivo = "decide si «unidades» son viviendas para la simulación de «Tu cuadra»"
+lote = "L7"
+
+[[candidatos]]
+id = "C335"
+lugar = "dashboard/src/globo/Globo.tsx:1057"
+tipos = ["salida"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace a la fuente del pronóstico"
+lote = "L7"
+
+[[candidatos]]
+id = "C336"
+lugar = "dashboard/src/globo/Navegacion.tsx:44"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda del cierre de la ayuda con Escape"
+lote = "L7"
+
+[[candidatos]]
+id = "C337"
+lugar = "dashboard/src/globo/ambiente.ts:70"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "reloj del sol que se actualiza cada minuto; sin costo para la persona"
+lote = "L7"
+
+[[candidatos]]
+id = "C338"
+lugar = "dashboard/src/globo/enlace.ts:11"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "sin texto en el enlace no se lee ninguna vista; el mapa parte en Chile"
+lote = "L7"
+
+[[candidatos]]
+id = "C339"
+lugar = "dashboard/src/globo/enlace.ts:18-19"
+tipos = ["dependencia", "estado_url"]
+respuesta = "regla"
+motivo = "un enlace con #v=… o #p=… abre la portada directo en modo mapa (el chat queda oculto e inerte); si el visor no se puede crear (sin WebGL), el botón «Volver al chat» no existe y no queda caja de consulta"
+lote = "L7"
+
+[[candidatos]]
+id = "C340"
+lugar = "dashboard/src/globo/enlace.ts:31"
+tipos = ["dependencia", "estado_url"]
+respuesta = "sin_friccion"
+motivo = "solo escribe la cámara en el fragmento al explorar; no afecta a quien consulta"
+lote = "L7"
+
+[[candidatos]]
+id = "C341"
+lugar = "dashboard/src/globo/enlace.ts:44-46"
+tipos = ["dependencia", "estado_url"]
+respuesta = "sin_friccion"
+motivo = "actualiza el enlace con replaceState, sin recargar ni agregar historial"
+lote = "L7"
+
+[[candidatos]]
+id = "C342"
+lugar = "dashboard/src/globo/etiquetas.ts:74"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda contra un visor ya destruido"
+lote = "L7"
+
+[[candidatos]]
+id = "C343"
+lugar = "dashboard/src/globo/pluma.ts:64"
+tipos = ["si_falta"]
+respuesta = "sin_friccion"
+motivo = "guarda de la simulación de la pluma"
+lote = "L7"
+
+[[candidatos]]
+id = "C344"
+lugar = "dashboard/src/globo/vistas.ts:28"
+tipos = ["dependencia"]
+respuesta = "sin_friccion"
+motivo = "lee la vista guardada del navegador dentro de un try"
+lote = "L7"
+
+[[candidatos]]
+id = "C345"
+lugar = "dashboard/src/globo/vistas.ts:30"
+tipos = ["captura"]
+respuesta = "sin_friccion"
+motivo = "si localStorage falla (modo privado) vuelve a «satelite»; no se pierde nada"
+lote = "L7"
+
+[[candidatos]]
+id = "C346"
+lugar = "dashboard/src/globo/vistas.ts:34"
+tipos = ["captura", "dependencia"]
+respuesta = "sin_friccion"
+motivo = "si no se puede recordar la vista, se ignora; no cuesta nada"
+lote = "L7"
+
+[[candidatos]]
+id = "C347"
+lugar = "dashboard/src/metricas/Metricas.tsx:8"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "solo define la base de la API para /api/metricas de la página de métricas, no toca la caja de consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C348"
+lugar = "dashboard/src/metricas/Metricas.tsx:88"
+tipos = ["dependencia", "estado_url"]
+respuesta = "regla"
+motivo = "es una entrada al flujo: el enlace abre la portada con ?lugar=<comuna>&pregunta=<texto> y la portada lo lee (App.tsx:121); si la comuna o la pregunta no resuelven en /api/investigar la persona cae en el mismo fallo que desde la caja; falta confirmar en navegador si lanza la consulta sola"
+lote = "L8"
+
+[[candidatos]]
+id = "C349"
+lugar = "dashboard/src/metricas/Metricas.tsx:109"
+tipos = ["error_http"]
+respuesta = "fuera_del_flujo"
+motivo = "rechaza la carga de /metricas si la API no responde ok; es otra pantalla, no el reporte de una comuna o dirección"
+lote = "L8"
+
+[[candidatos]]
+id = "C350"
+lugar = "dashboard/src/metricas/Metricas.tsx:111"
+tipos = ["captura"]
+respuesta = "fuera_del_flujo"
+motivo = "captura el fallo de la carga de métricas y lo muestra en esa página; no afecta la consulta de la portada"
+lote = "L8"
+
+[[candidatos]]
+id = "C351"
+lugar = "dashboard/src/metricas/Metricas.tsx:119-120"
+tipos = ["dependencia", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "solo calcula la URL de inicio para los enlaces «Volver al globo» y «Salud de los datos» de la página de métricas"
+lote = "L8"
+
+[[candidatos]]
+id = "C352"
+lugar = "dashboard/src/metricas/Metricas.tsx:141"
+tipos = ["aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "aviso de error de la página de métricas; la persona puede volver al globo con el botón de la cabecera"
+lote = "L8"
+
+[[candidatos]]
+id = "C353"
+lugar = "dashboard/src/metricas/Metricas.tsx:331"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "récord del minijuego «¿Cuál tiene más?» guardado en localStorage; nada que ver con el reporte"
+lote = "L8"
+
+[[candidatos]]
+id = "C354"
+lugar = "dashboard/src/metricas/Metricas.tsx:333"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "el minijuego no se dibuja si no hay ronda; es un adorno de /metricas"
+lote = "L8"
+
+[[candidatos]]
+id = "C355"
+lugar = "dashboard/src/metricas/Metricas.tsx:338"
+tipos = ["si_falta"]
+respuesta = "fuera_del_flujo"
+motivo = "ignora un segundo clic en el minijuego; no es parte del flujo de consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C356"
+lugar = "dashboard/src/metricas/Metricas.tsx:343"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "guarda el récord del minijuego en localStorage; no toca el flujo"
+lote = "L8"
+
+[[candidatos]]
+id = "C357"
+lugar = "dashboard/src/metricas/Metricas.tsx:347"
+tipos = ["aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "región aria-live del minijuego, solo accesibilidad de /metricas"
+lote = "L8"
+
+[[candidatos]]
+id = "C358"
+lugar = "dashboard/src/metricas/Metricas.tsx:362"
+tipos = ["bloqueo"]
+respuesta = "fuera_del_flujo"
+motivo = "los botones del minijuego se apagan tras elegir; es parte del juego, no de la consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C359"
+lugar = "dashboard/src/metricas/Metricas.tsx:723"
+tipos = ["limite"]
+respuesta = "fuera_del_flujo"
+motivo = "clasifica los trámites guardados de la persona (plazos), después de tener un reporte; no decide si obtiene el reporte"
+lote = "L8"
+
+[[candidatos]]
+id = "C360"
+lugar = "dashboard/src/metricas/Metricas.tsx:727"
+tipos = ["limite"]
+respuesta = "fuera_del_flujo"
+motivo = "umbral de «pronto» y «vencido» de los trámites en /metricas; no toca la consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C361"
+lugar = "dashboard/src/metricas/Metricas.tsx:733"
+tipos = ["limite"]
+respuesta = "fuera_del_flujo"
+motivo = "etiqueta de trámites vencidos en /metricas; no toca la consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C362"
+lugar = "dashboard/src/metricas/Metricas.tsx:820"
+tipos = ["dependencia"]
+respuesta = "fuera_del_flujo"
+motivo = "enlace de cierre de la lámina de presentación hacia la portada; es navegación, no una pérdida para quien consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C363"
+lugar = "dashboard/src/metricas/Metricas.tsx:825"
+tipos = ["espera"]
+respuesta = "fuera_del_flujo"
+motivo = "duración de cada lámina del modo presentación de /metricas"
+lote = "L8"
+
+[[candidatos]]
+id = "C364"
+lugar = "dashboard/src/metricas/Metricas.tsx:833-834"
+tipos = ["si_falta", "espera"]
+respuesta = "fuera_del_flujo"
+motivo = "pausa del avance automático del modo presentación; no toca la consulta"
+lote = "L8"
+
+[[candidatos]]
+id = "C365"
+lugar = "dashboard/src/metricas/Metricas.tsx:842"
+tipos = ["dependencia", "estado_url"]
+respuesta = "fuera_del_flujo"
+motivo = "tecla Escape que sale del modo presentación de /metricas"
+lote = "L8"
+
+[[candidatos]]
+id = "C366"
+lugar = "dashboard/src/metricas/Metricas.tsx:863"
+tipos = ["aviso"]
+respuesta = "fuera_del_flujo"
+motivo = "región aria-live de la lámina de presentación; solo accesibilidad de /metricas"
+lote = "L8"

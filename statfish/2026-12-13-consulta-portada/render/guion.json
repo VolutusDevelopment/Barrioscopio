@@ -1,0 +1,25 @@
+{
+ "formato": 1,
+ "pantallas": [
+  {
+   "id": "inicio",
+   "ruta": "/",
+   "pasos": [
+    {
+     "accion": "esperar",
+     "selector": "html:not(.cargando) #pregunta"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#pregunta",
+     "valor": "¿Qué van a construir cerca de mi casa?"
+    }
+   ],
+   "elementos": {
+    "pregunta": "#pregunta",
+    "lugar": ".caja-lugar input",
+    "investigar": "button.enviar[aria-label='Investigar']"
+   }
+  }
+ ]
+}

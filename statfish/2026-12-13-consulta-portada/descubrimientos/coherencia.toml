@@ -1,0 +1,27 @@
+# Qué se hizo con cada marca del consenso de la revisión de coherencia (descubrimientos/revision/consenso.json).
+
+[[marcas]]
+muestra = "M36"
+decision = "dependencia"
+referencia = "como_escribe ← objetivo"
+razon = """Viene a ver su lugar en el globo 3D y consulta sin escribir ningún lugar. Puede pasar, pero es raro: quien busca \
+ver su lugar lo nombra. como_escribe pasa a depender del objetivo (sin_lugar pesa 0,3 veces con ese objetivo), en \
+[personas.depende] y en sus casos, con la cota K3."""
+
+[[marcas]]
+muestra = "M38"
+decision = "dependencia"
+referencia = "como_escribe ← objetivo"
+razon = "La misma combinación que M36: el mismo cambio la cubre."
+
+[[marcas]]
+muestra = "M41"
+decision = "dependencia"
+referencia = "como_escribe ← objetivo"
+razon = "La misma combinación que M36, con una dirección como lugar: el mismo cambio la cubre."
+
+[[marcas]]
+muestra = "M44"
+decision = "cota"
+referencia = "K3"
+razon = "La misma combinación que M36, con un lugar relativo. La cota K3 limita sin_lugar dado ese objetivo a 6 %."

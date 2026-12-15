@@ -1,0 +1,6 @@
+{
+  "parametros": {
+    "ve_flecha_junto": {"p10": 0.55, "p50": 0.76, "p90": 0.90, "razon": "La flecha está en la misma caja donde el usuario acaba de escribir y se oscurece con el texto, un patrón de envío conocido de las apps de chat; aun así, mide 32 px, no tiene etiqueta y debajo hay perfiles y tarjetas grandes que la compiten. Quienes no usan Enter son probablemente menos familiarizados con este patrón, y en el público general chileno, muchos en el celular, una parte busca un botón «Buscar» con texto más abajo; por eso el rango es ancho."}
+  },
+  "distribuciones": {}
+}

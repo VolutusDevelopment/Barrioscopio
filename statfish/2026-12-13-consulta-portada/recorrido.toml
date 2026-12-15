@@ -1,0 +1,200 @@
+# Recorrido del código (etapas 0 a 2). Toda afirmación lleva evidencia { cita, extracto }; la verifica `statfish evidencia`.
+
+[recorrido]
+regla = "Primero el índice (rutas, formularios, endpoints, límites) y después la lectura dirigida por la pregunta. Sin evidencia no hay hallazgo."
+cambios_en_el_repo = "Ninguno: solo lectura. Para el render se instalaron dependencias en .venv/ y dashboard/node_modules/ (ignoradas por git) y se levantó la app en local con ZONA_PUBLICO=1."
+nota = "Clase grande. Exploradores por lote (L1, L2, L3, L5 a L8) y un lote extra, L9, con el backend en Python (hif/zona/api.py e investigar.py), que el inventario dejó sin lote. L4 (arcade) no toca el flujo."
+
+[[bitacora]]
+paso = "Inventario y candidatos"
+leido = ["statfish contexto: 8317 archivos, clase grande, 8 lotes", "statfish candidatos --tope 140: 366 lugares del flujo, todos respondidos"]
+
+[[bitacora]]
+paso = "Exploración por lotes"
+leido = ["L1 portada, L2 estilos, L3 API en Rust, L5 App y estado, L6 reporte, L7 globo, L8 Worker, L9 backend Python"]
+
+[[bitacora]]
+paso = "Lectura dirigida"
+leido = ["dashboard/src/App.tsx:220-240 y 440-475 (portada con AnIA o con la caja)", "dashboard/src/componentes/Inicio.tsx:108-160 (la caja)", "hif/zona/voz.py:115-121 y hif/zona/publico.py:51-83 (cupo diario de AnIA)", "GET https://barrioscopio.volutus.cl/api/salud: publico, ia y voz encendidos"]
+
+[[superficies]]
+id = "/"
+que = "La portada: con la caja de consulta o, si quedan conversaciones del día, con AnIA"
+evidencia = [{ cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" }]
+
+[[superficies]]
+id = "pantalla de carga"
+que = "Tapa la portada hasta que el globo trae su primera vista, a más tardar a los 15 s"
+evidencia = [{ cita = "dashboard/src/carga.ts:26", extracto = "window.setTimeout(quitarCarga, MAXIMO_MS);" }]
+
+[[superficies]]
+id = "GET /api/salud"
+que = "Dice si la API responde y si hay voz, IA y globo"
+evidencia = [{ cita = "hif/zona/api.py:602", extracto = "Route(\"/api/salud\", salud)," }]
+
+[[superficies]]
+id = "caja de consulta"
+que = "Pregunta obligatoria, lugar opcional, botón «Investigar»"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" }]
+
+[[superficies]]
+id = "GET /api/voz/sesion"
+que = "Abre la conversación con AnIA; en el sitio público, con un cupo diario"
+evidencia = [{ cita = "hif/zona/api.py:627", extracto = "Route(\"/api/voz/sesion\", voz_sesion)," }]
+
+[[superficies]]
+id = "POST /api/investigar"
+que = "La investigación: tope por IP, ubicar el lugar, fuentes, explicación; responde NDJSON"
+evidencia = [{ cita = "hif/zona/api.py:145-146", extracto = "if publico.limitado(request):" }]
+
+[[superficies]]
+id = "Nominatim"
+que = "Ubica la comuna o la dirección en OpenStreetMap"
+evidencia = [{ cita = "hif/zona/recolectar.py:314", extracto = "def geocodificar(texto: str) -> Lugar:" }]
+
+[[superficies]]
+id = "reporte"
+que = "El panel con la ficha, «En simple» y el recorrido"
+evidencia = [{ cita = "dashboard/src/componentes/Reporte.tsx:125", extracto = "No tenemos una respuesta redactada para esta pregunta" }]
+
+[[superficies]]
+id = "globo 3D"
+que = "Cesium; sin WebGL, un mapa plano"
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:219", extracto = "onFallo((err as Error).message || \"WebGL no disponible\");" }]
+
+[[patrones]]
+id = "P-ANTIBOT-SILENCIO-SIN-JS"
+estado = "ausente"
+nota = "No hay filtro por tiempo ni honeypot: el único límite es el tope por IP, que responde 429 con aviso (R8)."
+evidencia = [{ cita = "hif/zona/api.py:145-146", extracto = "if publico.limitado(request):" }]
+
+[[patrones]]
+id = "P-NOMBRE-SOLO-LETRAS"
+estado = "ausente"
+nota = "No hay campo de nombre. El campo del lugar acepta cualquier texto de hasta 200 caracteres."
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:143", extracto = "<input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200}" }]
+
+[[patrones]]
+id = "P-RESPUESTA-SIN-JS-SIN-ENLACE"
+estado = "ausente"
+nota = "No hay formulario que se envíe sin JavaScript: sin JS no hay portada (R1)."
+evidencia = [{ cita = "dashboard/index.html:91-92", extracto = "<div id=\"raiz\"></div>" }]
+
+[[descartadas]]
+id = "TOMA-ACCION"
+texto = "Las fallas de «Toma acción» (localStorage, plan, copiar)"
+por_que = "Ocurren después del reporte: no impiden obtenerlo."
+evidencia = [
+  { cita = "dashboard/src/componentes/Actuar.tsx:35", extracto = "const [recordar, setRecordar] = useState(() => !!localStorage.getItem(\"hif.actuar.datos\"));" },
+  { cita = "dashboard/src/componentes/Actuar.tsx:42", extracto = "pedirPlan(cuerpo, control.signal).then(setPlan).catch((e) => {" },
+  { cita = "dashboard/src/componentes/Actuar.tsx:82", extracto = "{error && <p className=\"aviso aviso-error\">No pudimos armar los pasos: {error}</p>}" },
+  { cita = "dashboard/src/componentes/Actuar.tsx:199", extracto = "await navigator.clipboard.writeText(texto);" },
+  { cita = "dashboard/src/componentes/Actuar.tsx:508", extracto = "await navigator.clipboard.writeText(enlace);" },
+]
+
+[[descartadas]]
+id = "PEDIR-MEJORA"
+texto = "«Pedir que aprendamos a responderlo» falla"
+por_que = "Es posterior al reporte y tiene salida: reintentar."
+evidencia = [
+  { cita = "dashboard/src/componentes/PedirMejora.tsx:24", extracto = "} catch {" },
+  { cita = "dashboard/src/componentes/PedirMejora.tsx:34", extracto = "{paso === \"error\" && <small className=\"nota\">No pudimos anotarla ahora. Intenta de nuevo en un momento.</small>}" },
+]
+
+[[descartadas]]
+id = "ESCUCHAR-Y-HALLAZGO"
+texto = "«Escuchar», guardar un hallazgo y el reporte de varios lugares"
+por_que = "Son funciones del reporte ya obtenido, no del camino para obtenerlo."
+evidencia = [
+  { cita = "dashboard/src/componentes/Reporte.tsx:20", extracto = "} catch (e) {" },
+  { cita = "dashboard/src/componentes/Reporte.tsx:47", extracto = "} catch (e) {" },
+  { cita = "dashboard/src/componentes/ReporteConjunto.tsx:61", extracto = "<p className=\"nota nota-error\">{resumen.motivo ?? \"No pudimos armar el resumen.\"}</p>" },
+  { cita = "dashboard/src/voces.ts:95-96", extracto = "} catch (e) {" },
+]
+
+[[descartadas]]
+id = "COPIAR-SIMPLE"
+texto = "Copiar «En simple» sin aviso"
+por_que = "Ocurre con el reporte ya a la vista."
+evidencia = [
+  { cita = "dashboard/src/componentes/Simple.tsx:45-46", extracto = "if (!paso?.borrador) return;" },
+]
+
+[[descartadas]]
+id = "ALTO-VISIBLE"
+texto = "La hoja del reporte podría quedar detrás de la barra del navegador"
+por_que = "No está confirmado y no impide obtener el reporte: la hoja se arrastra."
+evidencia = [
+  { cita = "dashboard/src/vista.ts:40-41", extracto = "window.visualViewport?.addEventListener(\"resize\", medir);" },
+]
+
+[[descartadas]]
+id = "TU-CUADRA"
+texto = "Las fallas de «Tu cuadra» (datos, norma, edificios, alturas, simulación)"
+por_que = "Es otro objetivo (explorar_cuadra), fuera de esta pregunta."
+evidencia = [
+  { cita = "dashboard/src/globo/Cuadra.tsx:270-271", extracto = ".catch((e) => {" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:274", extracto = "setError((e as Error).message || \"No pudimos leer este punto.\");" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:286", extracto = ".catch(() => { if (!control.signal.aborted) { setNorma(null); setNormaEstado(\"error\"); } });" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:381", extracto = ".catch((e) => { if (!control.signal.aborted) setErrorEdificios((e as Error).message || \"No pudimos traer los edificios.\"); });" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:392", extracto = ".catch(() => { if (!control.signal.aborted) { setAlturas(null); setAlturasEstado(\"error\"); } });" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:413-414", extracto = "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:491-492", extracto = "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:534", extracto = ".catch((e) => { setSim(null); setErrorSim((e as Error).message || \"No pudimos simular.\"); })" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:555", extracto = ".catch((e) => { setLectura(null); setErrorLectura((e as Error).message || \"No pudimos interpretar este punto.\"); })" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:591", extracto = "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles" },
+  { cita = "dashboard/src/globo/Cuadra.tsx:731", extracto = "{alturasEstado === \"error\" && \"No pudimos estimar la altura del resto ahora.\"}" },
+]
+
+[[descartadas]]
+id = "CAPAS-GLOBO"
+texto = "Capas del globo que no cargan sin aviso y alturas del relieve que tardan"
+por_que = "El reporte no depende del globo: faltan capas del mapa, no el reporte."
+evidencia = [
+  { cita = "dashboard/src/globo/Globo.tsx:121-122", extracto = "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));" },
+  { cita = "dashboard/src/globo/Globo.tsx:487", extracto = "}).catch(() => {});" },
+  { cita = "dashboard/src/globo/Globo.tsx:517", extracto = "if (!viewer || !lugar || !viewer.scene.globe) return;" },
+  { cita = "dashboard/src/globo/Globo.tsx:532", extracto = "}).catch(() => {});" },
+]
+
+[[descartadas]]
+id = "GOOGLE-3D"
+texto = "Crear el mapa de Google 3D sin tope de espera"
+por_que = "La pantalla de carga se quita igual a los 15 s (carga.ts:26) y el visor cae a Cesium u OSM."
+evidencia = [
+  { cita = "dashboard/src/globo/Globo.tsx:202", extracto = "} catch {" },
+]
+
+[[descartadas]]
+id = "FILA-DE-TRES"
+texto = "Solo 3 investigaciones a la vez"
+por_que = "Solo afecta a quien lanza más de tres lugares; la primera consulta no espera."
+evidencia = [
+  { cita = "dashboard/src/investigaciones.ts:112", extracto = "if (!proxima || corriendo >= MAX_EN_CURSO) return;" },
+]
+[no_dice]
+texto = "Quién llega, cuántos y desde qué dispositivo. Cuántas visitas al día ven la portada con AnIA (depende del tráfico frente al cupo de 40 conversaciones). Cuánto fallan o tardan Nominatim, las fuentes del Estado, la IA y ElevenLabs. Cuántas consultas agotan el cupo diario de IA (300). La portada con AnIA no se pudo renderizar en local (sin llave de ElevenLabs): su P(encuentra) es un prior."
+
+[[descartadas]]
+id = "RECORTE-500-200"
+texto = "La pregunta se corta en 500 caracteres y el lugar en 200 sin avisar (RN83)"
+por_que = "En la portada la caja ya limita con maxLength (500 y 200): no se puede escribir más. Solo pasa por la API o un enlace largo."
+evidencia = [
+  { cita = "hif/zona/api.py:151-152", extracto = "    pregunta = str(cuerpo.get(\"pregunta\") or \"\").strip()[:LARGO_MAXIMO]\n    lugar = str(cuerpo.get(\"lugar\") or \"\").strip()[:200]" },
+  { cita = "dashboard/src/componentes/Inicio.tsx:130", extracto = "<textarea id=\"pregunta\" className=\"caja-texto\" rows={2} maxLength={500} value={pregunta} autoFocus" },
+]
+
+[[descartadas]]
+id = "COMUNA-MAPA-VACIO"
+texto = "Una comuna que Rust no reconoce deja el mapa de comunas vacío sin mensaje (RN5, RN14)"
+por_que = "Es la capa de comunas del globo (ControlComunas, ControlClima), no el reporte: el reporte ubica el lugar con Nominatim."
+evidencia = [
+  { cita = "api-rust/src/comunas.rs:288", extracto = "salida.insert(\"disponible\".into(), (!features.is_empty()).into());" },
+  { cita = "dashboard/src/componentes/ControlComunas.tsx:69", extracto = "pedirComunas(ambito === \"\" ? { comuna: comuna! } : { region: ambito })" },
+]
+
+[[descartadas]]
+id = "COMUNA-QUE-FALTA"
+texto = "Una de las 346 comunas no tiene precarga (RN98)"
+por_que = "Es Antártica (12202), sin población permanente que consulte: no pesa en el resultado."
+evidencia = [{ cita = "hif/zona/comunas.py:1", extracto = "\"\"\"Comunas comparadas (#128): el índice comparativo de las 346 comunas (hif/zona/indice.py, #119) sobre sus límites" }]

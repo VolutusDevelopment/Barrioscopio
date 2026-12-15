@@ -1,0 +1,1315 @@
+{
+ "lote": "L5",
+ "leidos": [
+  "dashboard/src/App.tsx",
+  "dashboard/src/api.ts",
+  "dashboard/src/investigaciones.ts",
+  "dashboard/src/estado.ts",
+  "dashboard/src/carga.ts",
+  "dashboard/src/main.tsx",
+  "dashboard/src/hoja.ts",
+  "dashboard/src/agente.ts",
+  "dashboard/src/actuar.ts",
+  "dashboard/src/comunas.ts",
+  "dashboard/src/clima.ts",
+  "dashboard/scripts/api.mjs",
+  "dashboard/scripts/copiar-cesium.mjs",
+  "dashboard/src/componentes/Inicio.tsx",
+  "dashboard/src/componentes/Conversacion.tsx",
+  "dashboard/src/tipos.ts",
+  "dashboard/src/globo/Globo.tsx"
+ ],
+ "candidatos": [
+  {
+   "id": "C23",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "variable de build que oculta «Toma acción» y deja la respuesta y el contraste; no cambia cómo se obtiene el reporte"
+  },
+  {
+   "id": "C24",
+   "respuesta": "regla",
+   "motivo": "los parámetros de la URL precargan y auto-ejecutan la consulta solo si vienen lugar y pregunta; con uno solo no corre (y con agente no se precarga)"
+  },
+  {
+   "id": "C25",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "controlador de aborto del resumen comparativo (reporte conjunto de 2 o más lugares), no del reporte de una comuna"
+  },
+  {
+   "id": "C26",
+   "respuesta": "regla",
+   "motivo": "si /api/salud falla se prende sinApi: la portada apaga el botón y muestra un aviso para desarrolladores; hasta que salud responde no hay agente ni auto-envío"
+  },
+  {
+   "id": "C27",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "abort del resumen comparativo del reporte conjunto"
+  },
+  {
+   "id": "C28",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "descarta la respuesta vieja del resumen comparativo; no toca el reporte de un lugar"
+  },
+  {
+   "id": "C29",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "el error del resumen comparativo se muestra aparte («No pudimos armar el resumen»); es del reporte conjunto, no del de una comuna"
+  },
+  {
+   "id": "C30",
+   "respuesta": "sin_friccion",
+   "motivo": "«Nueva consulta» limpia la URL; no cuesta nada"
+  },
+  {
+   "id": "C31",
+   "respuesta": "sin_friccion",
+   "motivo": "el «+ Otro lugar» sin base no hace nada, pero solo existe cuando ya hay una consulta"
+  },
+  {
+   "id": "C32",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda para aclarar sin una aclaración abierta; los botones solo existen con ella"
+  },
+  {
+   "id": "C33",
+   "respuesta": "sin_friccion",
+   "motivo": "una precarga desconocida no hace nada; los pines solo salen de salud.precargas"
+  },
+  {
+   "id": "C34",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "mueve la cámara a las estaciones de aire; no toca el reporte"
+  },
+  {
+   "id": "C35",
+   "respuesta": "regla",
+   "motivo": "si el globo 3D no abre, la persona queda con un mapa plano y un aviso con el motivo técnico (p. ej. «WebGL no disponible»); el reporte sigue pero pierde el 3D que pide el flujo"
+  },
+  {
+   "id": "C36",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "base de la API de «Toma acción» (/api/actuar), posterior al reporte"
+  },
+  {
+   "id": "C37",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+  },
+  {
+   "id": "C38",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+  },
+  {
+   "id": "C39",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+  },
+  {
+   "id": "C40",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Toma acción»: el plan de pasos y la carta, después de tener el reporte"
+  },
+  {
+   "id": "C41",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "datos personales de la carta en localStorage; es «Toma acción»"
+  },
+  {
+   "id": "C42",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "datos personales de la carta en localStorage; es «Toma acción»"
+  },
+  {
+   "id": "C43",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "elige un paso de «Toma acción» por número; posterior al reporte"
+  },
+  {
+   "id": "C44",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enviar o imprimir la carta de «Toma acción»; posterior al reporte"
+  },
+  {
+   "id": "C45",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enviar o imprimir la carta de «Toma acción»; posterior al reporte"
+  },
+  {
+   "id": "C46",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enviar o imprimir la carta de «Toma acción»; posterior al reporte"
+  },
+  {
+   "id": "C47",
+   "respuesta": "regla",
+   "motivo": "el enlace para compartir el reporte lleva lugar y pregunta; si el lugar está vacío el receptor no auto-ejecuta, y no incluye el perfil"
+  },
+  {
+   "id": "C48",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C49",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C50",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C51",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C52",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C53",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C54",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C55",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C56",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Mis trámites» (localStorage, plazos, notificaciones): seguimiento posterior al reporte"
+  },
+  {
+   "id": "C57",
+   "respuesta": "sin_friccion",
+   "motivo": "«/mejoras» es un comando a propósito: va al equipo y no a la investigación; no afecta una consulta normal"
+  },
+  {
+   "id": "C58",
+   "respuesta": "sin_friccion",
+   "motivo": "el turnero espera hasta 10 s la respuesta de AnIA antes de entregar avisos; el reporte ya está en el panel"
+  },
+  {
+   "id": "C59",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "modo de micrófono por turnos para salas con eco; no es parte de obtener el reporte"
+  },
+  {
+   "id": "C60",
+   "respuesta": "regla",
+   "motivo": "sin https o sin getUserMedia la voz no abre y se avisa que hace falta https; con salida: escribirle a AnIA"
+  },
+  {
+   "id": "C61",
+   "respuesta": "regla",
+   "motivo": "pedir el micrófono puede ser rechazado, bloqueado o no existir; la persona pierde la vía de voz y debe escribir"
+  },
+  {
+   "id": "C62",
+   "respuesta": "regla",
+   "motivo": "el rechazo del micrófono se traduce en un texto de instrucciones (permiso, sin micrófono, ocupado); con salida: escribir, pero se pierde un intento"
+  },
+  {
+   "id": "C63",
+   "respuesta": "sin_friccion",
+   "motivo": "filtra mensajes vacíos o ecos del saludo y de avisos de la app para no duplicarlos en el hilo; la persona no pierde nada"
+  },
+  {
+   "id": "C64",
+   "respuesta": "sin_friccion",
+   "motivo": "filtra mensajes vacíos o ecos del saludo y de avisos de la app para no duplicarlos en el hilo; la persona no pierde nada"
+  },
+  {
+   "id": "C65",
+   "respuesta": "sin_friccion",
+   "motivo": "filtra mensajes vacíos o ecos del saludo y de avisos de la app para no duplicarlos en el hilo; la persona no pierde nada"
+  },
+  {
+   "id": "C66",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+  },
+  {
+   "id": "C67",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+  },
+  {
+   "id": "C68",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+  },
+  {
+   "id": "C69",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+  },
+  {
+   "id": "C70",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control de volumen, Esc o keepalive de la voz de AnIA; no decide si hay reporte"
+  },
+  {
+   "id": "C71",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "el catch de «anotar_hallazgo» responde al agente; es una declaración de la persona, no el reporte"
+  },
+  {
+   "id": "C72",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«tomar_accion» abre pasos de «Toma acción», posterior al reporte"
+  },
+  {
+   "id": "C73",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«revisar_cuadra» es «Tu cuadra», otra herramienta del mapa"
+  },
+  {
+   "id": "C74",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "gancho solo en desarrollo para pruebas"
+  },
+  {
+   "id": "C75",
+   "respuesta": "regla",
+   "motivo": "si abrir la sesión con AnIA falla, el estado pasa a «error» y se necesita «Buscar sin el agente»; es la vía en la que cae la caja con agente"
+  },
+  {
+   "id": "C76",
+   "respuesta": "sin_friccion",
+   "motivo": "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+  },
+  {
+   "id": "C77",
+   "respuesta": "sin_friccion",
+   "motivo": "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+  },
+  {
+   "id": "C78",
+   "respuesta": "sin_friccion",
+   "motivo": "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+  },
+  {
+   "id": "C79",
+   "respuesta": "sin_friccion",
+   "motivo": "cola de avisos del turnero: el aviso a AnIA espera silencio, pero el reporte ya está en el panel"
+  },
+  {
+   "id": "C80",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "keepalive para que AnIA no hable sola; no toca el reporte"
+  },
+  {
+   "id": "C81",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "keepalive para que AnIA no hable sola; no toca el reporte"
+  },
+  {
+   "id": "C82",
+   "respuesta": "sin_friccion",
+   "motivo": "un aviso vacío no se manda; sin efecto para la persona"
+  },
+  {
+   "id": "C83",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "error al guardar una sugerencia «/mejoras»; no es el reporte"
+  },
+  {
+   "id": "C84",
+   "respuesta": "sin_friccion",
+   "motivo": "base /api que Vite pasa a la API local; si falta, el efecto es el error de salud ya cubierto"
+  },
+  {
+   "id": "C85",
+   "respuesta": "sin_friccion",
+   "motivo": "el id de sesión anónimo cae a «» si localStorage falla; la consulta sigue"
+  },
+  {
+   "id": "C86",
+   "respuesta": "sin_friccion",
+   "motivo": "el id de sesión anónimo cae a «» si localStorage falla; la consulta sigue"
+  },
+  {
+   "id": "C87",
+   "respuesta": "regla",
+   "motivo": "si /api/salud responde distinto de 200 se lanza «La API respondió N», cae en sinApi y apaga el botón"
+  },
+  {
+   "id": "C88",
+   "respuesta": "sin_friccion",
+   "motivo": "si /api/mapa/config falla, App cae a un globo OSM; el reporte y el mapa siguen"
+  },
+  {
+   "id": "C89",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "comunas y clima son capas del globo, no el reporte"
+  },
+  {
+   "id": "C90",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "comunas y clima son capas del globo, no el reporte"
+  },
+  {
+   "id": "C91",
+   "respuesta": "sin_friccion",
+   "motivo": "la señal de aborto de investigar solo se usa al quitar la consulta; la persona la pide ella"
+  },
+  {
+   "id": "C92",
+   "respuesta": "regla",
+   "motivo": "si POST /api/investigar responde error o sin cuerpo, se muestra «La API respondió N» o el detalle del servidor; no hay reporte y hay que reintentar a mano"
+  },
+  {
+   "id": "C93",
+   "respuesta": "regla",
+   "motivo": "el helper de errores devuelve el detalle del servidor o «La API respondió N»; es el texto que ve la persona cuando falla /api/voz/sesion"
+  },
+  {
+   "id": "C94",
+   "respuesta": "regla",
+   "motivo": "si /api/voz/sesion falla no se puede abrir la conversación con AnIA; queda el botón «Buscar sin el agente»"
+  },
+  {
+   "id": "C95",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "lectura en voz alta del reporte (/api/voz/leer), posterior al reporte"
+  },
+  {
+   "id": "C96",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "mejoras y hallazgos declarados; no son el reporte"
+  },
+  {
+   "id": "C97",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "mejoras y hallazgos declarados; no son el reporte"
+  },
+  {
+   "id": "C98",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "resumen comparativo del reporte conjunto"
+  },
+  {
+   "id": "C99",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "resumen comparativo del reporte conjunto"
+  },
+  {
+   "id": "C100",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C101",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C102",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C103",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C104",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C105",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C106",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C107",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C108",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C109",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C110",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C111",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C112",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C113",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C114",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Tu cuadra» (manzanas, edificios, expediente SEIA, norma, alturas, simulación): herramienta aparte del reporte de la comuna"
+  },
+  {
+   "id": "C115",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«¿Te sirvió?»: valoración posterior al reporte"
+  },
+  {
+   "id": "C116",
+   "respuesta": "regla",
+   "motivo": "la pantalla de carga dura al menos 1,2 s y, en la portada, hasta que el globo trae sus imágenes"
+  },
+  {
+   "id": "C117",
+   "respuesta": "sin_friccion",
+   "motivo": "quitar la pantalla de carga una sola vez; no cuesta nada"
+  },
+  {
+   "id": "C118",
+   "respuesta": "regla",
+   "motivo": "el fundido de la pantalla de carga espera hasta cumplir el mínimo de 1,2 s"
+  },
+  {
+   "id": "C119",
+   "respuesta": "regla",
+   "motivo": "si el globo no avisa, la pantalla de carga se quita a los 15 s; en red lenta la persona mira el logo hasta entonces"
+  },
+  {
+   "id": "C120",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "valor del clima por día; capa del globo"
+  },
+  {
+   "id": "C121",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a la página «/indice», no al reporte"
+  },
+  {
+   "id": "C122",
+   "respuesta": "sin_friccion",
+   "motivo": "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+  },
+  {
+   "id": "C123",
+   "respuesta": "sin_friccion",
+   "motivo": "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+  },
+  {
+   "id": "C124",
+   "respuesta": "sin_friccion",
+   "motivo": "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+  },
+  {
+   "id": "C125",
+   "respuesta": "sin_friccion",
+   "motivo": "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+  },
+  {
+   "id": "C126",
+   "respuesta": "sin_friccion",
+   "motivo": "gesto de arrastre de la hoja en celular; sin gesto no hace nada y el asa sigue funcionando"
+  },
+  {
+   "id": "C127",
+   "respuesta": "sin_friccion",
+   "motivo": "un texto vacío no coincide con ningún lugar; solo lo usa el agente al nombrar lugares"
+  },
+  {
+   "id": "C128",
+   "respuesta": "sin_friccion",
+   "motivo": "un AbortController por investigación; se usa al quitar o reemplazar"
+  },
+  {
+   "id": "C129",
+   "respuesta": "sin_friccion",
+   "motivo": "si la investigación ya no existe no se corre; sin efecto para quien consulta"
+  },
+  {
+   "id": "C130",
+   "respuesta": "regla",
+   "motivo": "el catch de investigar convierte cualquier fallo (salvo AbortError) en fase error con el mensaje; la persona queda sin reporte y debe reintentar"
+  },
+  {
+   "id": "C131",
+   "respuesta": "sin_friccion",
+   "motivo": "si la consulta fue quitada o reemplazada no se avisa; es lo esperado"
+  },
+  {
+   "id": "C132",
+   "respuesta": "regla",
+   "motivo": "con 3 investigaciones en curso las siguientes esperan en fila hasta que termine una"
+  },
+  {
+   "id": "C133",
+   "respuesta": "sin_friccion",
+   "motivo": "relanzar una pestaña que ya no existe no hace nada; sin efecto"
+  },
+  {
+   "id": "C134",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "modo diagnóstico ?diag=1, no cambia el flujo"
+  },
+  {
+   "id": "C135",
+   "respuesta": "regla",
+   "motivo": "si los workers y assets de Cesium no están en /cesium/ (copiar-cesium.mjs) el globo 3D falla y queda el mapa plano"
+  },
+  {
+   "id": "C136",
+   "respuesta": "sin_friccion",
+   "motivo": "la ruta decide qué página se muestra; la portada es la ruta por defecto"
+  }
+ ],
+ "reglas": [
+  {
+   "texto": "Si /api/salud no responde, la pantalla queda con sinApi: en la portada sin agente el botón «Investigar» se apaga y el aviso dice «Corre pnpm dev en dashboard/» (texto para quien desarrolla, no para el público). Con salud sin cargar no hay agente (conAgente = salud?.voz), así que no hay otra vía; el auto-envío por enlace también espera a salud",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:138-139",
+     "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));\n    mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:229",
+     "extracto": "const conAgente = !!salud?.voz;"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:316-318",
+     "extracto": "useEffect(() => {\n    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {\n      autoCorrida.current = true;"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:116",
+     "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:154-157",
+     "extracto": "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.\n        </p>"
+    },
+    {
+     "cita": "dashboard/src/api.ts:24-25",
+     "extracto": "const r = await fetch(`${API}/salud`);\n  if (!r.ok) throw new Error(`La API respondió ${r.status}`);"
+    }
+   ]
+  },
+  {
+   "texto": "Si POST /api/investigar responde con error HTTP, el cuerpo no es JSON o la conexión se corta, la investigación termina en fase «error» y la persona ve solo el mensaje en una línea roja («La API respondió 502» si no hay detalle); sin reporte, sin botón de reintento: debe volver a escribir (una consulta con error se reemplaza al repetirla). Con salida: reintentar a mano",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/api.ts:63-66",
+     "extracto": "if (!r.ok || !r.body) {\n    const detalle = await r.json().catch(() => ({}));\n    throw new Error(detalle.error ?? `La API respondió ${r.status}`);\n  }"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:93-95",
+     "extracto": ".catch((err) => {\n        if ((err as Error).name !== \"AbortError\") aplicar({ tipo: \"fallo\", mensaje: (err as Error).message });\n      })"
+    },
+    {
+     "cita": "dashboard/src/estado.ts:35",
+     "extracto": "if (a.tipo === \"fallo\") return { ...s, fase: \"error\", error: a.mensaje };"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:517",
+     "extracto": "{s.error && <p className=\"aviso aviso-error\">{s.error}</p>}"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:127-135",
+     "extracto": "const igual = listaRef.current.find((x) => clave(x.consulta) === clave(consulta) && x.s.fase !== \"error\");\n    if (igual) {\n      if (opciones.enfocar) enfocar(igual.id);\n      return { inv: igual, nueva: false };\n    }\n    const reemplaza = listaRef.current.find((x) => x.s.fase !== \"corriendo\" && !x.enEspera && (\n      clave(x.consulta) === clave(consulta)\n      || (!!x.s.aclaracion?.bloquea && normal(x.consulta.pregunta) === normal(consulta.pregunta)\n          && (!normal(x.consulta.lugar) || normal(consulta.lugar).includes(normal(x.consulta.lugar))))));"
+    }
+   ]
+  },
+  {
+   "texto": "Si el flujo NDJSON se corta antes del evento «fin» (red, servidor), la investigación queda «error» con «La investigación se cortó antes de terminar.»; una línea que no es JSON válido lanza SyntaxError y cae en el mismo aviso, con el texto técnico del error. Lo ya recibido (ficha) puede mostrarse igual",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/api.ts:76-80",
+     "extracto": "const lineas = resto.split(\"\\n\");\n    resto = lineas.pop() ?? \"\";\n    for (const linea of lineas) if (linea.trim()) alEvento(JSON.parse(linea));\n  }\n  if (resto.trim()) alEvento(JSON.parse(resto));"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:99",
+     "extracto": "if (final.fase === \"corriendo\") aplicar({ tipo: \"fallo\", mensaje: \"La investigación se cortó antes de terminar.\" });"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:40-41",
+     "extracto": "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;"
+    }
+   ]
+  },
+  {
+   "texto": "Si el motor emite el evento «error», la fase pasa a «error»; solo hay reporte si ya llegó la ficha. Sin ficha, la persona queda con el aviso de error y el Recorrido a medias",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estado.ts:86-87",
+     "extracto": "case \"error\":\n      return { ...s, fase: \"error\", error: e.mensaje };"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:40-41",
+     "extracto": "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:517",
+     "extracto": "{s.error && <p className=\"aviso aviso-error\">{s.error}</p>}"
+    }
+   ]
+  },
+  {
+   "texto": "Un lugar ambiguo o faltante («¿cuál San Pedro?», consulta sin lugar) emite una aclaración que bloquea: no hay reporte hasta que la persona elige una opción y la consulta se relanza (otra ronda completa); mientras corre, los botones se deshabilitan. La decisión de pedir aclaración la toma el backend",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estado.ts:80-83",
+     "extracto": "case \"aclaracion\": {\n      const { evento: _, ...a } = e;\n      return { ...s, aclaracion: a };\n    }"
+    },
+    {
+     "cita": "dashboard/src/estado.ts:91",
+     "extracto": "return { ...s, fase: s.fase === \"error\" ? \"error\" : \"listo\", etapa: s.fuera || s.aclaracion?.bloquea ? 1 : 5, fin: { segundos: e.segundos, uso: e.uso } };"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:40-41",
+     "extracto": "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:359-362",
+     "extracto": "const aclarar = (valor: string) => {\n    if (!s.aclaracion || !actual) return;\n    inv.relanzar(actual.id, { [s.aclaracion.campo]: valor });\n  };"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:515-516",
+     "extracto": "<Recorrido s={s} aclaracion={s.aclaracion &&\n                    <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />"
+    }
+   ]
+  },
+  {
+   "texto": "Una consulta fuera de alcance (lo decide el backend) termina con la tarjeta «Fuera de alcance» y sin reporte; la persona debe reformular",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estado.ts:84-85",
+     "extracto": "case \"fuera_de_alcance\":\n      return { ...s, fuera: e.mensaje };"
+    },
+    {
+     "cita": "dashboard/src/estado.ts:91",
+     "extracto": "return { ...s, fase: s.fase === \"error\" ? \"error\" : \"listo\", etapa: s.fuera || s.aclaracion?.bloquea ? 1 : 5, fin: { segundos: e.segundos, uso: e.uso } };"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:518",
+     "extracto": "{s.fuera && <section className=\"tarjeta\"><p className=\"antetitulo\">Fuera de alcance</p><p>{s.fuera}</p></section>}"
+    }
+   ]
+  },
+  {
+   "texto": "Solo 3 investigaciones corren a la vez; las demás quedan «En fila» hasta que termine una, y en esa espera no se ve ningún avance del reporte",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/investigaciones.ts:24-26",
+     "extracto": "/** Corriendo a la vez como máximo: el navegador abre hasta 6 conexiones por servidor (3 investigaciones + la\n *  narración + el resumen comparativo caben) y las investigaciones comparten el cupo de Mistral y Firecrawl. */\nexport const MAX_EN_CURSO = 3;"
+    },
+    {
+     "cita": "dashboard/src/investigaciones.ts:108-115",
+     "extracto": "siguienteRef.current = () => {\n    for (;;) {\n      const corriendo = listaRef.current.filter((x) => x.s.fase === \"corriendo\").length;\n      const proxima = listaRef.current.find((x) => x.enEspera);\n      if (!proxima || corriendo >= MAX_EN_CURSO) return;\n      correr(proxima.id);\n    }\n  };"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:512-514",
+     "extracto": "{actual?.enEspera && (\n                    <p className=\"aviso\">En fila: empieza apenas termine uno de los {MAX_EN_CURSO} lugares que se están revisando.</p>\n                  )}"
+    }
+   ]
+  },
+  {
+   "texto": "La pantalla de carga tapa la portada al menos 1,2 s y, en la portada, hasta que el globo trae sus imágenes o pasan 15 s: con red lenta la caja de consulta se ve (o se usa) recién entonces",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/carga.ts:6-8",
+     "extracto": "const MINIMO_MS = 1200;\nconst MAXIMO_MS = 15000;\nconst SALIDA_MS = 500; // lo que dura el fundido de index.html (.carga-fuera)"
+    },
+    {
+     "cita": "dashboard/src/carga.ts:19-23",
+     "extracto": "window.setTimeout(() => {\n    document.documentElement.classList.remove(\"cargando\"); // las animaciones de entrada de la app parten ahora\n    pantalla.classList.add(\"carga-fuera\");\n    window.setTimeout(() => pantalla.remove(), SALIDA_MS);\n  }, falta);"
+    },
+    {
+     "cita": "dashboard/src/carga.ts:26",
+     "extracto": "window.setTimeout(quitarCarga, MAXIMO_MS);"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:84",
+     "extracto": "useEffect(() => { if (sinGlobo) quitarCarga(); }, [sinGlobo]);"
+    }
+   ]
+  },
+  {
+   "texto": "Si el globo 3D no abre (WebGL no disponible, workers de Cesium sin copiar) la persona recibe el aviso «El globo 3D no pudo abrir (…)» con el motivo técnico y queda el mapa plano; el reporte sigue. Si /api/mapa/config falla, cae a OSM sin avisar",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:413-418",
+     "extracto": "{sinGlobo && (\n          <div className=\"globo-respaldo\">\n            <p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>\n            <Mapa lugar={s.lugar} ficha={s.ficha} proyectos={s.proyectos} marca={marca} />\n          </div>\n        )}"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:139",
+     "extracto": "mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:219",
+     "extracto": "onFallo((err as Error).message || \"WebGL no disponible\");"
+    },
+    {
+     "cita": "dashboard/src/main.tsx:14",
+     "extracto": "(window as unknown as { CESIUM_BASE_URL: string }).CESIUM_BASE_URL = `${import.meta.env.BASE_URL}cesium/`;"
+    }
+   ]
+  },
+  {
+   "texto": "Con el agente de voz activo (salud.voz), la caja de la portada NO llama a /api/investigar: escribe a AnIA y la investigación solo parte si AnIA invoca la herramienta «investigar» (que exige pregunta; sin ella responde «Falta la pregunta»). Qué decide AnIA vive en el prompt de ElevenLabs, fuera del repo. El resultado llega al panel y a AnIA como aviso",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:457-458",
+     "extracto": "<Conversacion agente={agente}\n                            onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: \"\", perfil, lente: \"\" })} />"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:293-297",
+     "extracto": "investigar: async (p: Record<string, unknown>) => {\n      const consulta: Consulta = { lugar: String(p.lugar ?? \"\").trim(), pregunta: String(p.pregunta ?? \"\").trim(),\n                                   perfil: String(p.perfil ?? \"\") || ref.current.perfil, lente: \"\" };\n      if (!consulta.pregunta) return \"Falta la pregunta: pregúntale a la persona qué quiere saber.\";\n      const { inv, nueva, listo } = ref.current.onInvestigar(consulta);"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:307-309",
+     "extracto": "reporte_conjunto: async (p: Record<string, unknown>) =>\n      ref.current.onConjunto(Array.isArray(p.lugares) ? p.lugares.map(String).filter((x) => x.trim()) : []),\n    mostrar_lugar: async (p: Record<string, unknown>) => ref.current.onMostrar(String(p.lugar ?? \"\")),"
+    }
+   ]
+  },
+  {
+   "texto": "Si la sesión con AnIA no se abre (/api/voz/sesion falla, ElevenLabs cae) el hilo queda en estado «error» y la persona debe tocar «Buscar sin el agente, con lo que escribiste»; esa búsqueda directa va con lugar vacío (la aclaración de lugar la pide después) y la pregunta cortada a 500 caracteres",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/api.ts:83-86",
+     "extracto": "async function error(r: Response): Promise<Error> {\n  const detalle = await r.json().catch(() => ({}));\n  return new Error(detalle.error ?? `La API respondió ${r.status}`);\n}"
+    },
+    {
+     "cita": "dashboard/src/api.ts:89-92",
+     "extracto": "export async function vozSesion(): Promise<string> {\n  const r = await fetch(`${API}/voz/sesion`, { cache: \"no-store\" });\n  if (!r.ok) throw await error(r);\n  return (await r.json()).signed_url;"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:346-350",
+     "extracto": "} catch (e) {\n      setEstado(\"error\");\n      setError((e as Error).message);\n      setPensando(false);\n    }"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:177",
+     "extracto": "onError: (m) => { setEstado(\"error\"); setError(String(m)); setPensando(false); },"
+    },
+    {
+     "cita": "dashboard/src/componentes/Conversacion.tsx:150-153",
+     "extracto": "{estado === \"error\" && onDirecto && ultimaPersona && (\n        <button type=\"button\" className=\"boton-secundario directo\" onClick={() => onDirecto(ultimaPersona)}>\n          Buscar sin el agente, con lo que escribiste\n        </button>"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:458",
+     "extracto": "onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: \"\", perfil, lente: \"\" })} />"
+    }
+   ]
+  },
+  {
+   "texto": "Para hablar con AnIA hace falta micrófono: sin https, sin permiso, sin dispositivo o con otra app usándolo, la voz no abre y se muestra un texto de instrucciones; con salida: escribirle",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/agente.ts:86-88",
+     "extracto": "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {\n    return \"Este navegador no deja usar el micrófono en esta dirección (hace falta https). Puedes escribirle a AnIA.\";\n  }"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:90",
+     "extracto": "const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:93-95",
+     "extracto": "} catch (e) {\n    const nombre = (e as DOMException).name;\n    if (nombre === \"NotAllowedError\" || nombre === \"SecurityError\") {"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:100-104",
+     "extracto": "if (nombre === \"NotFoundError\" || nombre === \"OverconstrainedError\") return \"No encontramos un micrófono en este equipo. Puedes escribirle a AnIA.\";\n    if (nombre === \"NotReadableError\" || nombre === \"AbortError\") {\n      return \"Otra aplicación está usando el micrófono (¿una llamada o una grabación?). Ciérrala y vuelve a tocar el micrófono.\";\n    }\n    return `No se pudo abrir el micrófono (${nombre || (e as Error).message}). Puedes escribirle a AnIA.`;"
+    }
+   ]
+  },
+  {
+   "texto": "El enlace ?lugar=…&pregunta=… solo corre solo si vienen los dos y /api/salud respondió; con solo uno, la portada sin agente lo precarga en la caja (la portada con agente ignora la semilla). Un enlace compartido de un reporte sin lugar (lugar vacío) no se auto-ejecuta, y no lleva perfil (se manda perfil vacío)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:119-123",
+     "extracto": "const [inicial] = useState<Consulta>(() => {\n    const q = new URLSearchParams(window.location.search);\n    return { lugar: q.get(\"lugar\") ?? \"\", pregunta: q.get(\"pregunta\") ?? \"\", perfil: q.get(\"perfil\") ?? \"\",\n             lente: q.get(\"lente\") ?? \"\" };\n  });"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:316-321",
+     "extracto": "useEffect(() => {\n    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {\n      autoCorrida.current = true;\n      buscar({ ...inicial, origen: \"enlace\" });\n    }\n  }, [salud]); // eslint-disable-line react-hooks/exhaustive-deps"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:125",
+     "extracto": "const [semilla, setSemilla] = useState<Consulta>(inicial);"
+    },
+    {
+     "cita": "dashboard/src/actuar.ts:297-300",
+     "extracto": "export function enlaceReporte(lugar: string, pregunta: string): string {\n  const q = new URLSearchParams({ lugar, pregunta });\n  return `${window.location.origin}${window.location.pathname}?${q.toString()}`;\n}"
+    }
+   ]
+  },
+  {
+   "texto": "La caja de la portada sin agente limita la pregunta a 500 caracteres y el lugar a 200, y el botón queda apagado con la pregunta vacía; Enter envía, Shift+Enter hace salto",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:116",
+     "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:130",
+     "extracto": "<textarea id=\"pregunta\" className=\"caja-texto\" rows={2} maxLength={500} value={pregunta} autoFocus"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:134",
+     "extracto": "if (e.key === \"Enter\" && !e.shiftKey && !e.nativeEvent.isComposing) enviar(e);"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:143",
+     "extracto": "<input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200}"
+    }
+   ]
+  },
+  {
+   "texto": "Con AnIA conectada, el resultado de una investigación se le cuenta a AnIA solo cuando nadie habla ni teclea (silencio de 1,5 s y no hay otra respuesta en curso); el reporte aparece en el panel sin esperar ese turno",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/agente.ts:43",
+     "extracto": "const SILENCIO = 1500; // ms sin voz ni teclas antes de entregar un aviso"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:373-377",
+     "extracto": "const ocupado = c.isSpeaking || narra\n        || (esperandoDesde.current > 0 && ahora - esperandoDesde.current < ESPERA_RESPUESTA)\n        || ahora - ultimaVoz.current < SILENCIO || ahora - ultimaTecla.current < SILENCIO\n        || ahora - ultimoAgente.current < 800;\n      if (ocupado) return;"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:146-159",
+     "extracto": "const alTerminar = (x: Investigacion, final: Estado) => {\n    const { agente: ag, salud: sa, inv: iv } = vivo.current;\n    const lista = iv?.actual() ?? [];\n    const c = condensar(final, hallazgosDe(x, ag?.hallazgos ?? [], lista), x.consulta.pregunta);\n    const lugar = etiquetaLugar(x);\n    const ok = conReporte(final);\n    if (ag?.conversando) {\n      ag.avisar({\n        clave: x.id, titulo: `Terminó la investigación #${x.n}: ${lugar}.`, ok, inv: x.id,\n        texto: textoAgente(c, final) + (ok && !SOLO_RESPUESTA ? \"\\nPara actuar: hay pasos listos en «Toma acción» (reclamar, denunciar, pedir \"\n          + \"información o participar, con la carta escrita). Ofrécelos y, si quiere, usa tomar_accion.\" : \"\"),\n        etiqueta: ok ? `${lugar} listo` : `${lugar}: ${final.aclaracion?.bloquea ? \"falta un dato\" : final.fuera ? \"fuera de alcance\" : \"no se pudo terminar\"}`,\n      });\n    }"
+    }
+   ]
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "obtener_reporte",
+   "texto": "Obtener el reporte de una comuna o dirección con el mapa 3D, escribiendo en la caja de la portada",
+   "entrada": "/",
+   "exito": "el panel «Lo que encontramos» muestra el Reporte del lugar y el globo se centra en él",
+   "rutas": [
+    "caja de la portada sin agente (Inicio: pregunta + lugar opcional)",
+    "chat con AnIA por texto o voz (herramienta investigar)",
+    "tarjeta o ciudad del globo (precargas)",
+    "enlace ?lugar=…&pregunta=…",
+    "«+ Otro lugar» sobre una consulta abierta",
+    "«Buscar sin el agente» tras un fallo del agente"
+   ],
+   "requisitos": [
+    {
+     "texto": "La pregunta es obligatoria; el lugar es opcional (comuna o dirección)",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/componentes/Inicio.tsx:116",
+       "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+      },
+      {
+       "cita": "dashboard/src/agente.ts:296",
+       "extracto": "if (!consulta.pregunta) return \"Falta la pregunta: pregúntale a la persona qué quiere saber.\";"
+      }
+     ]
+    },
+    {
+     "texto": "La API tiene que responder /api/salud; si no, el botón queda apagado",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:138-139",
+       "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));\n    mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));"
+      },
+      {
+       "cita": "dashboard/src/componentes/Inicio.tsx:116",
+       "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+      }
+     ]
+    },
+    {
+     "texto": "Para la voz: https, permiso y micrófono",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/agente.ts:86-88",
+       "extracto": "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {\n    return \"Este navegador no deja usar el micrófono en esta dirección (hace falta https). Puedes escribirle a AnIA.\";\n  }"
+      }
+     ]
+    },
+    {
+     "texto": "Navegador con WebGL para el globo 3D; sin él queda un mapa plano",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/globo/Globo.tsx:219",
+       "extracto": "onFallo((err as Error).message || \"WebGL no disponible\");"
+      },
+      {
+       "cita": "dashboard/src/App.tsx:413-415",
+       "extracto": "{sinGlobo && (\n          <div className=\"globo-respaldo\">\n            <p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>"
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:310-313",
+     "extracto": "const buscar = (c: Consulta) => {\n    setPanel(true);\n    inv.lanzar({ origen: \"pantalla\", ...c }, { enfocar: true });\n  };"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:469",
+     "extracto": "<Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />"
+    },
+    {
+     "cita": "dashboard/src/api.ts:51-62",
+     "extracto": "export async function investigar(\n  consulta: Consulta,\n  alEvento: (e: Evento) => void,\n  senal?: AbortSignal,\n): Promise<void> {\n  const { origen, ...cuerpo } = consulta;\n  const r = await fetch(`${API}/investigar`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\", \"X-Sesion\": sesion(), ...(origen ? { \"X-Origen\": origen } : {}) },\n    body: JSON.stringify(cuerpo),\n    signal: senal,\n  });"
+    }
+   ]
+  }
+ ],
+ "pantallas": [
+  {
+   "id": "portada_sin_agente",
+   "ruta": "/",
+   "texto": "Portada con la caja «¿Qué pasa en tu zona?»: textarea de pregunta, lugar opcional y botón Investigar; usada cuando salud.voz es falso o aún no cargó",
+   "elementos": [
+    {
+     "id": "pregunta",
+     "selector": "#pregunta",
+     "texto": "Ej.: ¿Qué van a construir cerca de mi casa?"
+    },
+    {
+     "id": "lugar",
+     "selector": ".caja-lugar input",
+     "texto": "Comuna o dirección (opcional)"
+    },
+    {
+     "id": "enviar",
+     "selector": "button.enviar[aria-label='Investigar']",
+     "texto": "Investigar"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:122-141",
+     "extracto": "return (\n    <section className=\"inicio\" aria-labelledby=\"titulo-inicio\">\n      <Marca />\n      <h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>\n      <p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>\n\n      <form className=\"caja\" onSubmit={enviar}>\n        <label className=\"sr\" htmlFor=\"pregunta\">Tu pregunta</label>\n        <textarea id=\"pregunta\" className=\"caja-texto\" rows={2} maxLength={500} value={pregunta} autoFocus\n                  placeholder=\"Ej.: ¿Qué van a construir cerca de mi casa?\"\n                  onChange={(e) => setPregunta(e.target.value)}\n                  onKeyDown={(e) => {\n                    if (e.key === \"Enter\" && !e.shiftKey && !e.nativeEvent.isComposing) enviar(e);\n                  }} />\n        <div className=\"caja-pie\">\n          <label className=\"caja-lugar\">\n            <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\">\n              <path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinejoin=\"round\" />\n              <circle cx=\"12\" cy=\"10\" r=\"2.3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" />\n            </svg>"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:469",
+     "extracto": "<Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />"
+    }
+   ]
+  },
+  {
+   "id": "portada_con_agente",
+   "ruta": "/",
+   "texto": "Portada con el chat de AnIA (cuando salud.voz es verdadero): la caja escribe a AnIA y el título es su saludo; con botón de micrófono y «Buscar sin el agente» si hay error",
+   "elementos": [
+    {
+     "id": "buscar_sin_agente",
+     "selector": "button.directo",
+     "texto": "Buscar sin el agente, con lo que escribiste"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:447-458",
+     "extracto": "{conAgente ? (\n            <section className={agente.items.length ? \"inicio inicio-conversando\" : \"inicio\"} aria-labelledby=\"titulo-inicio\">\n              {!agente.items.length && (\n                <>\n                  <Logo />\n                  {/* AnIA abre la conversación con su pregunta; al escribir, queda como su primer mensaje del hilo */}\n                  <h1 id=\"titulo-inicio\" className=\"inicio-titulo\">{agente.saludo}</h1>\n                  <p className=\"inicio-bajada\">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>\n                </>\n              )}\n              <Conversacion agente={agente}\n                            onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: \"\", perfil, lente: \"\" })} />"
+    },
+    {
+     "cita": "dashboard/src/componentes/Conversacion.tsx:150-153",
+     "extracto": "{estado === \"error\" && onDirecto && ultimaPersona && (\n        <button type=\"button\" className=\"boton-secundario directo\" onClick={() => onDirecto(ultimaPersona)}>\n          Buscar sin el agente, con lo que escribiste\n        </button>"
+    }
+   ]
+  },
+  {
+   "id": "panel_resultados",
+   "ruta": "/",
+   "texto": "Al lanzar la primera investigación la portada se reemplaza por la barra de consulta y el panel «Lo que encontramos» con Recorrido de 4 etapas, aviso de error, tarjeta de fuera de alcance, aclaración y Reporte; en celular es una hoja desde abajo",
+   "como_llegar": [
+    {
+     "accion": "click",
+     "selector": "button.enviar[aria-label='Investigar']"
+    }
+   ],
+   "elementos": [
+    {
+     "id": "panel",
+     "selector": "aside.panel[aria-label='Lo que encontramos']",
+     "texto": "Lo que encontramos"
+    },
+    {
+     "id": "aviso_error",
+     "selector": ".aviso-error",
+     "texto": ""
+    },
+    {
+     "id": "asa",
+     "selector": "button.panel-asa",
+     "texto": "Resultados"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:480-481",
+     "extracto": "<aside className={panel ? \"panel abierto\" : \"panel\"} aria-label=\"Lo que encontramos\">\n            <button type=\"button\" className=\"panel-asa\" aria-expanded={panel} {...arrastre.asa}"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:515-522",
+     "extracto": "<Recorrido s={s} aclaracion={s.aclaracion &&\n                    <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />\n                  {s.error && <p className=\"aviso aviso-error\">{s.error}</p>}\n                  {s.fuera && <section className=\"tarjeta\"><p className=\"antetitulo\">Fuera de alcance</p><p>{s.fuera}</p></section>}\n                  {listoReporte && actual && (\n                    <Reporte c={condensado} clave={actual.id} consulta={s.consulta} puedeLeer={!!salud?.narrar} detalle={detalle} onDetalle={() => setDetalle(!detalle)}\n                             soloRespuesta={SOLO_RESPUESTA} />\n                  )}"
+    }
+   ]
+  },
+  {
+   "id": "portada_mapa",
+   "ruta": "/",
+   "texto": "«Ver el mapa» oculta el chat para explorar el globo; «Volver al chat» devuelve el foco a la caja",
+   "elementos": [
+    {
+     "id": "alternar_mapa",
+     "selector": "button.alternar-mapa-boton",
+     "texto": "Ver el mapa"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:422-441",
+     "extracto": "{enInicio && config && !sinGlobo && (\n        <div className=\"alternar-mapa\">\n          {verMapa && <p className=\"alternar-mapa-ayuda\">Toca una ciudad para ver qué pasa ahí</p>}\n          <button type=\"button\" className=\"alternar-mapa-boton\" aria-pressed={verMapa}\n                  onClick={() => {\n                    setVerMapa(!verMapa);\n                    // de vuelta al chat, el cursor queda en la caja para seguir escribiendo\n                    if (verMapa) requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(\".capa-inicio textarea\")?.focus());\n                  }}>\n            {verMapa ? (\n              <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\">\n                <path d=\"M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinejoin=\"round\" />\n              </svg>\n            ) : (\n              <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\">\n                <path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinejoin=\"round\" />\n              </svg>\n            )}\n            <span>{verMapa ? \"Volver al chat\" : \"Ver el mapa\"}</span>\n          </button>"
+    }
+   ]
+  },
+  {
+   "id": "carga",
+   "ruta": "/",
+   "texto": "Pantalla de carga (#carga) sobre la portada: mínimo 1,2 s, máximo 15 s",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/carga.ts:6-8",
+     "extracto": "const MINIMO_MS = 1200;\nconst MAXIMO_MS = 15000;\nconst SALIDA_MS = 500; // lo que dura el fundido de index.html (.carga-fuera)"
+    }
+   ]
+  }
+ ],
+ "entorno": [
+  {
+   "id": "movil_760",
+   "texto": "Hasta 760 px el panel es una hoja inferior (cerrada, media 46 %, completa) que se arrastra",
+   "valores": [
+    "<=760",
+    "> 760"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/hoja.ts:5",
+     "extracto": "export const MOVIL = \"(max-width: 760px)\";"
+    },
+    {
+     "cita": "dashboard/src/hoja.ts:16",
+     "extracto": "const CERRADA = 48, MEDIA = 0.46, MARGEN_ARRIBA = 60;"
+    }
+   ]
+  },
+  {
+   "id": "equipo_liviano",
+   "texto": "En celular o con puntero táctil el mapa se dibuja más barato",
+   "valores": [
+    "liviano",
+    "normal"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/hoja.ts:7",
+     "extracto": "export const LIVIANO = \"(max-width: 760px), (pointer: coarse)\";"
+    }
+   ]
+  },
+  {
+   "id": "contexto_seguro",
+   "texto": "El micrófono exige https (isSecureContext) y getUserMedia",
+   "valores": [
+    "https",
+    "http"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/agente.ts:86",
+     "extracto": "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {"
+    }
+   ]
+  },
+  {
+   "id": "red_lenta",
+   "texto": "La pantalla de carga se quita a los 15 s aunque el globo no haya traído sus imágenes",
+   "valores": [
+    "<15 s",
+    ">=15 s"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/carga.ts:7",
+     "extracto": "const MAXIMO_MS = 15000;"
+    },
+    {
+     "cita": "dashboard/src/carga.ts:26",
+     "extracto": "window.setTimeout(quitarCarga, MAXIMO_MS);"
+    }
+   ]
+  },
+  {
+   "id": "api_disponible",
+   "texto": "Se pregunta a /api/salud al montar; si falla, sinApi",
+   "valores": [
+    "API arriba",
+    "API caída"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:138",
+     "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));"
+    }
+   ]
+  }
+ ],
+ "audiencia": [
+  {
+   "texto": "Habla a una persona común, en simple y en tuteo: «Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar»»",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:454",
+     "extracto": "<p className=\"inicio-bajada\">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>"
+    }
+   ]
+  },
+  {
+   "texto": "Los avisos de error de la portada nombran comandos de desarrollo («pnpm dev»), que no sirven a un vecino",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:500",
+     "extracto": "{sinApi && <p className=\"aviso\">No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.</p>}"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:154-157",
+     "extracto": "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.\n        </p>"
+    }
+   ]
+  }
+ ],
+ "producto": [
+  {
+   "campo": "nombre",
+   "valor": "¿Qué pasa en tu zona? (asistente AnIA)",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:125",
+     "extracto": "<h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:52",
+     "extracto": "export const SALUDO_POR_DEFECTO = \"¡Hola! Soy AnIA, ¿en qué te puedo ayudar?\";"
+    }
+   ]
+  },
+  {
+   "campo": "idioma",
+   "valor": "español de Chile (feriados y comunas chilenas)",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/actuar.ts:84",
+     "extracto": "// Feriados nacionales de Chile 2026 y 2027 (date.nager.at, revisados el 6-dic-2026). Un feriado regional o una"
+    }
+   ]
+  },
+  {
+   "campo": "propuesta",
+   "valor": "revisa fuentes oficiales y explica en simple qué pasa en una comuna o dirección",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:126",
+     "extracto": "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>"
+    }
+   ]
+  }
+ ],
+ "marca": [
+  {
+   "campo": "voz",
+   "valor": "cercana y simple, en segunda persona, sin jerga",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:454",
+     "extracto": "<p className=\"inicio-bajada\">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>"
+    },
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:126",
+     "extracto": "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>"
+    }
+   ]
+  }
+ ],
+ "datos": [
+  {
+   "entidad": "Estado",
+   "texto": "Estado de una investigación: fase inicio|corriendo|listo|error, etapa, clasificación, lugar, ficha, respuesta, aclaración, fuera, error",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estado.ts:6-23",
+     "extracto": "export interface Estado {\n  fase: \"inicio\" | \"corriendo\" | \"listo\" | \"error\";\n  etapa: number;\n  clasificacion?: Clasificacion;\n  lugar?: Lugar;\n  fuentes: Record<string, Fuente>;\n  ficha?: Ficha;\n  respuesta?: Respuesta;\n  lente?: LenteInfo;\n  proyectos?: Proyectos;\n  afectacion?: Afectacion;\n  tablero?: Tablero;\n  promesa?: Promesa[];\n  acciones?: AccionLente[];\n  aclaracion?: Aclaracion;\n  fuera?: string;\n  error?: string;\n  fin?: { segundos: number; uso: Uso };"
+    }
+   ]
+  },
+  {
+   "entidad": "Investigacion",
+   "texto": "Una investigación por lugar y pregunta, con n, consulta, estado y bandera enEspera",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/investigaciones.ts:10-18",
+     "extracto": "export interface Investigacion {\n  id: string;\n  /** Número en la conversación (#1, #2…): así la nombra AnIA si hay dos del mismo lugar. */\n  n: number;\n  consulta: Consulta;\n  s: Estado;\n  /** Espera su turno: ya hay MAX_EN_CURSO corriendo. */\n  enEspera: boolean;\n}"
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "Qué decide el backend (hif/zona/api.py): cuándo emite aclaración, fuera de alcance o error, y qué pasa si la comuna o dirección no existe",
+  "El prompt del agente de ElevenLabs decide si llama a «investigar»; no está en el repo",
+  "Qué proporción usa la portada con agente y cuál sin agente depende de salud.voz (llave de ElevenLabs en el servidor)",
+  "Cuántas personas tienen WebGL o red lenta no se sabe desde el código",
+  "El componente Inicio.tsx y Conversacion.tsx pertenecen a otro lote; aquí solo se leyeron sus líneas ligadas al flujo",
+  "Si el servidor acepta perfil vacío en los enlaces compartidos (enlaceReporte no lo manda) no se ve en el front"
+ ]
+}

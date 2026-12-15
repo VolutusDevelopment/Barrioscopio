@@ -1,0 +1,38 @@
+# Los flujos objetivo: entrada, éxito, rutas alternativas y requisitos.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[objetivos]]
+id = "explorar_cuadra"
+texto = "Revisar lo que hay alrededor de una dirección o punto con «Tu cuadra»"
+entrada = "/"
+exito = "datos del punto, edificios 3D y lectura con pasos a seguir"
+requisitos = [{ texto = "Necesita globo (WebGL) y que la API /cuadra responda", evidencia = [{ cita = "dashboard/src/globo/Cuadra.tsx:591", extracto = "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles" }] }]
+rutas = ["tocar el mapa", "usar el lugar consultado", "desde la ficha de un proyecto"]
+evidencia = [{ cita = "dashboard/src/globo/Cuadra.tsx:612", extracto = "onClick={() => { elegir({ lat: lugar.lat, lon: lugar.lon }, \"otro\"); setEligiendo(false); }}>Usar {lugar.nombre}</button>}" }]
+
+[[objetivos]]
+id = "obtener_reporte"
+texto = "Obtener el reporte de una comuna o dirección (qué proyectos vienen, qué pasa en la zona) desde la portada"
+entrada = "/"
+exito = "una investigación termina con reporte (conReporte) y se muestra el mapa 3D y el panel"
+requisitos = [{ texto = "Hay que escribir una pregunta; el lugar es opcional", evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" }] }, { texto = "La API debe responder (salud)", evidencia = [{ cita = "dashboard/src/App.tsx:138", extracto = "pedirSalud().then(setSalud).catch(() => setSinApi(true));" }] }, { texto = "La pregunta es obligatoria; el lugar es opcional (comuna o dirección)", evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" }, { cita = "dashboard/src/agente.ts:296", extracto = "if (!consulta.pregunta) return \"Falta la pregunta: pregúntale a la persona qué quiere saber.\";" }] }, { texto = "La API tiene que responder /api/salud; si no, el botón queda apagado", evidencia = [{ cita = "dashboard/src/App.tsx:138-139", extracto = "pedirSalud().then(setSalud).catch(() => setSinApi(true));\n    mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));" }, { cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" }] }, { texto = "Para la voz: https, permiso y micrófono", evidencia = [{ cita = "dashboard/src/agente.ts:86-88", extracto = "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {\n    return \"Este navegador no deja usar el micrófono en esta dirección (hace falta https). Puedes escribirle a AnIA.\";\n  }" }] }, { texto = "Navegador con WebGL para el globo 3D; sin él queda un mapa plano", evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:219", extracto = "onFallo((err as Error).message || \"WebGL no disponible\");" }, { cita = "dashboard/src/App.tsx:413-415", extracto = "{sinGlobo && (\n          <div className=\"globo-respaldo\">\n            <p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>" }] }, { texto = "Una pregunta no vacía (hasta 500 caracteres)", evidencia = [{ cita = "hif/zona/api.py:155-156", extracto = "    if not pregunta:\n        return JSONResponse({\"error\": \"Escribe una pregunta.\"}, status_code=400)" }] }, { texto = "Un lugar que OpenStreetMap ubique en Chile (comuna, dirección o sector)", evidencia = [{ cita = "hif/zona/recolectar.py:197-198", extracto = "    if not resultados:\n        raise SinLugar(f\"No encontramos «{texto}» en Chile." }] }, { texto = "En el sitio público, un lugar dentro de una comuna precargada o a menos de 25 km de una", evidencia = [{ cita = "hif/zona/investigar.py:334", extracto = "    if publico.activo() and not lentes.precarga_para(ubicado.comuna, ubicado.lat, ubicado.lon):" }] }, { texto = "No superar 20 consultas por IP cada 10 minutos en el sitio público", evidencia = [{ cita = "hif/zona/publico.py:96-100", extracto = "    \"\"\"Consultas por IP cada 10 minutos (ZONA_TOPE_IP, 20 por defecto).\"\"\"\n    try:\n        return max(1, int(os.environ.get(\"ZONA_TOPE_IP\", \"20\")))" }] }]
+rutas = ["caja de pregunta y lugar de Inicio (POST /api/investigar)", "conversación con AnIA (texto o voz)", "casos de ejemplo de la portada", "+ Otro lugar en la barra", "enlace ?lugar=&pregunta=", "caja de la portada sin agente (Inicio: pregunta + lugar opcional)", "chat con AnIA por texto o voz (herramienta investigar)", "tarjeta o ciudad del globo (precargas)", "enlace ?lugar=…&pregunta=…", "«+ Otro lugar» sobre una consulta abierta", "«Buscar sin el agente» tras un fallo del agente", "comuna", "dirección", "sector con referencia («cerca de…»)", "esquina («A con B»)"]
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:128", extracto = "<form className=\"caja\" onSubmit={enviar}>" }, { cita = "dashboard/src/api.ts:57", extracto = "const r = await fetch(`${API}/investigar`, {" }, { cita = "dashboard/src/App.tsx:310-313", extracto = "const buscar = (c: Consulta) => {\n    setPanel(true);\n    inv.lanzar({ origen: \"pantalla\", ...c }, { enfocar: true });\n  };" }, { cita = "dashboard/src/App.tsx:469", extracto = "<Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />" }, { cita = "dashboard/src/api.ts:51-62", extracto = "export async function investigar(\n  consulta: Consulta,\n  alEvento: (e: Evento) => void,\n  senal?: AbortSignal,\n): Promise<void> {\n  const { origen, ...cuerpo } = consulta;\n  const r = await fetch(`${API}/investigar`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\", \"X-Sesion\": sesion(), ...(origen ? { \"X-Origen\": origen } : {}) },\n    body: JSON.stringify(cuerpo),\n    signal: senal,\n  });" }, { cita = "hif/zona/api.py:603", extracto = "    Route(\"/api/investigar\", investigar_ruta, methods=[\"POST\"])," }]
+
+[[objetivos]]
+id = "ver_reporte"
+texto = "Ver el reporte de una comuna o dirección tras consultar"
+entrada = "/"
+exito = "tarjeta «Tu reporte» con respuesta, cifras y fuentes"
+requisitos = [{ texto = "Que la investigación termine (listoReporte) y el lugar se ubique", evidencia = [{ cita = "dashboard/src/App.tsx:519", extracto = "{listoReporte && actual && (" }] }]
+rutas = ["leer la tarjeta", "escuchar", "ver todo el detalle", "reporte conjunto de varios lugares"]
+evidencia = [{ cita = "dashboard/src/componentes/Reporte.tsx:105", extracto = "<section className=\"reporte\" aria-labelledby=\"titulo-reporte\">" }]
+
+[[objetivos]]
+id = "ver_reporte_en_mapa"
+texto = "Ver el lugar consultado en el globo 3D con sus capas, junto al reporte"
+entrada = "/"
+exito = "el globo vuela al lugar y el panel del reporte está listo"
+requisitos = [{ texto = "El reporte sale del estado de la consulta y no necesita el visor; el globo solo recibe lugar, proyectos y afectación como props", evidencia = [{ cita = "dashboard/src/App.tsx:405", extracto = "<Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}" }] }]
+rutas = ["globo", "mapa_plano", "reporte_sin_mapa"]
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:503", extracto = "volarAlLugar(lugar, radio);" }]

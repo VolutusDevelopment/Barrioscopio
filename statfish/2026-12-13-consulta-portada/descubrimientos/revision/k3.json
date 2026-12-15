@@ -1,0 +1,18 @@
+{
+  "marcas": [
+    {"id": "M36", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe"],
+     "razon": "El objetivo es ver en el globo el lugar consultado, pero la persona escribe la consulta sin lugar, así que no habría nada que ubicar en el globo."},
+    {"id": "M38", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe"],
+     "razon": "El objetivo es ver en el globo el lugar consultado, pero la persona escribe la consulta sin lugar, así que no habría nada que ubicar en el globo."},
+    {"id": "M41", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe", "tipo_lugar"],
+     "razon": "Quiere ver una dirección en el globo pero escribe la consulta sin lugar; tipo de lugar y forma de escribir se contradicen y no se ubicaría nada."},
+    {"id": "M44", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe", "tipo_lugar"],
+     "razon": "El objetivo es ver el lugar consultado en el globo, pero no escribe lugar (y el lugar relativo no lo ubica OpenStreetMap), así que no habría nada que mostrar."},
+    {"id": "M39", "tipo": "improbable", "dimensiones": ["como_escribe", "tipo_lugar", "objetivo"],
+     "razon": "Escribe solo un lugar relativo (por ejemplo «cerca de mi casa»), que OpenStreetMap no ubica en Chile, y sin pregunta, que es obligatoria; no podría ver el lugar en el globo."},
+    {"id": "M40", "tipo": "improbable", "dimensiones": ["como_escribe", "tipo_lugar"],
+     "razon": "Escribe solo un lugar relativo, que OpenStreetMap no ubica, y sin pregunta, que es obligatoria para habilitar el botón."},
+    {"id": "M46", "tipo": "improbable", "dimensiones": ["como_escribe", "tipo_lugar"],
+     "razon": "Escribe solo un lugar relativo, que OpenStreetMap no ubica, y sin pregunta, que es obligatoria para habilitar el botón."}
+  ]
+}

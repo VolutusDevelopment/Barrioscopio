@@ -1,0 +1,441 @@
+{
+ "parametros": {
+  "p_sin_js": {
+   "p10": 0.003,
+   "p50": 0.01,
+   "p90": 0.025,
+   "razon": "Casi nadie desactiva JavaScript; el grueso es JS que no termina de cargar en redes malas o en navegadores dentro de apps."
+  },
+  "p_sin_webgl": {
+   "p10": 0.01,
+   "p50": 0.03,
+   "p90": 0.08,
+   "razon": "WebGL está en casi todos los navegadores, pero celulares de gama baja, GPU en lista negra y algunos navegadores de apps fallan con Cesium."
+  },
+  "red_lenta_movil": {
+   "p10": 0.15,
+   "p50": 0.35,
+   "p90": 0.6,
+   "razon": "Cesium pesa varios MB más las teselas, y en 4G irregular o con celulares de gama baja pasar de 8 s es frecuente; rango ancho porque no hay medición."
+  },
+  "red_lenta_fija": {
+   "p10": 0.04,
+   "p50": 0.12,
+   "p90": 0.3,
+   "razon": "La fibra y la GPU de escritorio ayudan, pero los notebooks viejos y el wifi compartido todavía pueden pasar de 8 s."
+  },
+  "abandona_carga": {
+   "p10": 0.12,
+   "p50": 0.28,
+   "p90": 0.5,
+   "razon": "Entre 8 y 15 s con una pantalla de carga que tapa todo, sin ver la caja, una fracción importante se va, sobre todo quien llega por redes."
+  },
+  "falla_salud": {
+   "p10": 0.002,
+   "p50": 0.01,
+   "p90": 0.04,
+   "razon": "Un servicio pequeño tiene cortes y reinicios pasajeros, pero poco frecuentes en proporción a las visitas."
+  },
+  "recarga_sin_api": {
+   "p10": 0.15,
+   "p50": 0.33,
+   "p90": 0.55,
+   "razon": "El aviso «Corre pnpm dev» no le dice nada al público; algunos recargan por instinto y muchos se van."
+  },
+  "portada_agente": {
+   "p10": 0.08,
+   "p50": 0.4,
+   "p90": 0.9,
+   "razon": "Depende del tráfico del día: con poco tráfico las 40 conversaciones duran todo el día, y en un día con prensa se agotan temprano. Por eso el rango es muy ancho."
+  },
+  "enlace_incompleto": {
+   "p10": 0.02,
+   "p50": 0.08,
+   "p90": 0.25,
+   "razon": "Los enlaces que genera el sitio traen los dos parámetros; solo los armados o recortados a mano (prensa, redes) traerían uno."
+  },
+  "vuelve_inicio": {
+   "p10": 0.15,
+   "p50": 0.35,
+   "p90": 0.6,
+   "razon": "Sin caja ni botón, volver exige borrar el # o entrar a la raíz, algo que solo hacen los usuarios con más soltura."
+  },
+  "agrega_pregunta": {
+   "p10": 0.35,
+   "p50": 0.6,
+   "p90": 0.8,
+   "razon": "La etiqueta «Tu pregunta» está a la vista, pero un botón apagado sin explicación confunde a una parte."
+  },
+  "usa_enter": {
+   "p10": 0.3,
+   "p50": 0.5,
+   "p90": 0.7,
+   "razon": "En el escritorio Enter es habitual; en el celular muchos tocan el botón, aunque algunos usan la tecla de enviar del teclado."
+  },
+  "quiere_voz": {
+   "p10": 0.04,
+   "p50": 0.13,
+   "p90": 0.35,
+   "razon": "Una asistente con voz invita a hablarle, pero en una web la mayoría escribe por costumbre y privacidad."
+  },
+  "falla_microfono": {
+   "p10": 0.15,
+   "p50": 0.3,
+   "p90": 0.5,
+   "razon": "Los navegadores de Instagram y Facebook, frecuentes al llegar por redes, y los permisos denegados bloquean el micrófono a menudo."
+  },
+  "escribe_tras_mic": {
+   "p10": 0.4,
+   "p50": 0.65,
+   "p90": 0.85,
+   "razon": "La caja de texto sigue ahí, así que la mayoría se pasa a escribir, aunque algunos se frustran."
+  },
+  "falla_sesion_agente": {
+   "p10": 0.02,
+   "p50": 0.06,
+   "p90": 0.15,
+   "razon": "Un servicio externo más una carrera por el cupo del día en horas de alto tráfico dan fallas ocasionales."
+  },
+  "usa_directo": {
+   "p10": 0.35,
+   "p50": 0.6,
+   "p90": 0.8,
+   "razon": "El botón de buscar sin el agente es explícito y está a mano tras el error; quien ya escribió suele tomarlo."
+  },
+  "agente_investiga": {
+   "p10": 0.5,
+   "p50": 0.72,
+   "p90": 0.88,
+   "razon": "Si la pregunta y el lugar están claros, el agente debería llamar a la herramienta, pero a veces pide aclarar o se queda conversando y el usuario se va."
+  },
+  "tope_ip": {
+   "p10": 0.002,
+   "p50": 0.01,
+   "p90": 0.04,
+   "razon": "20 cada 10 minutos es holgado para una persona; el riesgo viene del CGNAT móvil en picos de prensa y de los reintentos tras aclaraciones."
+  },
+  "espera_tope": {
+   "p10": 0.2,
+   "p50": 0.4,
+   "p90": 0.6,
+   "razon": "Esperar «unos minutos» sin plazo concreto hace que muchos se vayan."
+  },
+  "falla_servidor": {
+   "p10": 0.005,
+   "p50": 0.02,
+   "p90": 0.06,
+   "razon": "Un proxy y un backend pequeños tienen fallas ocasionales, más frecuentes en los picos."
+  },
+  "reintenta": {
+   "p10": 0.45,
+   "p50": 0.65,
+   "p90": 0.8,
+   "razon": "El aviso invita a reintentar en segundos y reintentar cuesta poco."
+  },
+  "reintenta_urgente": {
+   "p10": 0.6,
+   "p50": 0.8,
+   "p90": 0.92,
+   "razon": "Con un plazo de participación encima la motivación es mayor y se insiste más."
+  },
+  "fuera_alcance": {
+   "p10": 0.04,
+   "p50": 0.1,
+   "p90": 0.22,
+   "razon": "Muchos vecinos preguntan por plusvalía, si es legal o si «se puede parar», y algunas de esas preguntas se clasifican fuera de alcance."
+  },
+  "reformula_alcance": {
+   "p10": 0.2,
+   "p50": 0.38,
+   "p90": 0.6,
+   "razon": "Reformular exige entender qué sí se puede preguntar; parte lo intenta y parte desiste."
+  },
+  "deduce_lugar": {
+   "p10": 0.75,
+   "p50": 0.88,
+   "p90": 0.96,
+   "razon": "Un LLM extrae bien nombres de comunas y calles del texto; falla con lugares coloquiales o muy vagos."
+  },
+  "resuelve_aclaracion": {
+   "p10": 0.55,
+   "p50": 0.75,
+   "p90": 0.88,
+   "razon": "La aclaración es directa y fácil de responder, aunque algunos abandonan."
+  },
+  "no_encuentra_dir": {
+   "p10": 0.08,
+   "p50": 0.22,
+   "p90": 0.45,
+   "razon": "OSM tiene numeración incompleta en Chile, y los pasajes, las villas y los errores de tipeo hacen fallar a Nominatim con frecuencia."
+  },
+  "no_encuentra_comuna": {
+   "p10": 0.02,
+   "p50": 0.06,
+   "p90": 0.15,
+   "razon": "Las comunas están bien en OSM; fallan las abreviaturas («Stgo», «PAC») y los errores fuertes."
+  },
+  "reformula": {
+   "p10": 0.35,
+   "p50": 0.55,
+   "p90": 0.75,
+   "razon": "El mensaje sugiere qué probar, pero reescribir el lugar sin saber por qué falló frustra a una parte."
+  },
+  "nominatim_cae": {
+   "p10": 0.005,
+   "p50": 0.02,
+   "p90": 0.07,
+   "razon": "El Nominatim público tiene límite de 1 req/s y bloquea por uso intensivo; en los picos puede fallar más."
+  },
+  "comuna_ambigua": {
+   "p10": 0.03,
+   "p50": 0.08,
+   "p90": 0.2,
+   "razon": "Algunos nombres se repiten (San Pedro, Santiago, Santa Cruz, sectores homónimos), pero la mayoría de las comunas son únicas."
+  },
+  "elige_opcion": {
+   "p10": 0.7,
+   "p50": 0.85,
+   "p90": 0.94,
+   "razon": "Elegir una opción es un toque y la persona reconoce su lugar."
+  },
+  "corte_stream": {
+   "p10": 0.02,
+   "p50": 0.05,
+   "p90": 0.12,
+   "razon": "Una investigación larga sin tope global, en celulares que suspenden la pestaña o cambian de red, se corta de vez en cuando."
+  },
+  "espera_larga": {
+   "p10": 0.2,
+   "p50": 0.45,
+   "p90": 0.75,
+   "razon": "Varias fuentes con timeouts de 25 s y la IA de hasta 120 s hacen probable pasar de 40 s."
+  },
+  "abandona_espera": {
+   "p10": 0.1,
+   "p50": 0.22,
+   "p90": 0.4,
+   "razon": "Ver avanzar los pasos retiene a la gente, pero más de 40 s es mucho en el celular."
+  },
+  "fuente_falla": {
+   "p10": 0.05,
+   "p50": 0.15,
+   "p90": 0.35,
+   "razon": "Los portales del Estado (SEIA, SMA) son lentos o inestables, y con varias fuentes basta con que falle una."
+  },
+  "sin_explicacion": {
+   "p10": 0.03,
+   "p50": 0.12,
+   "p90": 0.4,
+   "razon": "En días normales el tope de 300 alcanza; en un día de prensa se agota y la cola es ancha, a lo que se suman las citas no verificadas."
+  },
+  "mult_tec_bajo": {
+   "p10": 0.5,
+   "p50": 0.68,
+   "p90": 0.85,
+   "razon": "Con nivel tecnológico bajo cuesta más encontrar y resolver los avisos poco explícitos."
+  },
+  "mult_tec_medio": {
+   "p10": 0.82,
+   "p50": 0.92,
+   "p90": 0.99,
+   "razon": "El nivel medio tiene un efecto pequeño."
+  },
+  "visual_retencion": {
+   "p10": 0.5,
+   "p50": 0.65,
+   "p90": 0.8,
+   "razon": "La atención cae claramente con cada pantalla de scroll, según los estudios de seguimiento ocular."
+  },
+  "visual_izquierda": {
+   "p10": 0.2,
+   "p50": 0.4,
+   "p90": 0.6,
+   "razon": "En los lectores de izquierda a derecha el sesgo es moderado, menor en celular por la columna única."
+  },
+  "visual_area": {
+   "p10": 0.3,
+   "p50": 0.5,
+   "p90": 0.75,
+   "razon": "Los elementos grandes atraen más la mirada, aunque no en proporción exacta a su área."
+  },
+  "visual_persistencia": {
+   "p10": 0.4,
+   "p50": 0.6,
+   "p90": 0.8,
+   "razon": "Quien viene con un objetivo concreto suele seguir buscando tras una distracción, pero no siempre."
+  },
+  "ve_flecha_junto": {
+   "p10": 0.55,
+   "p50": 0.75,
+   "p90": 0.88,
+   "razon": "La flecha dentro de la caja sigue el patrón de ChatGPT y otros chats que ya conoce mucha gente, y se oscurece en cuanto hay texto. Pero mide solo 32 px, queda en la esquina, lejos del campo de la pregunta y junto al de comuna. Además, los botones de perfil y las tarjetas de ejemplos compiten por la atención. Quienes no envían con Enter suelen ser los menos familiarizados con ese patrón, o gente en el celular, así que dejo el rango ancho y bajo el p50 respecto de un chat típico."
+  }
+ },
+ "distribuciones": {
+  "entrada": {
+   "valores": {
+    "portada": 0.6,
+    "enlace_consulta": 0.25,
+    "enlace_mapa": 0.15
+   },
+   "kappa": 8,
+   "razon": "Se difunde por prensa y redes con enlaces compartidos, pero la mayoría llega a la raíz; es una corazonada."
+  },
+  "nse": {
+   "valores": {
+    "ABC1": 0.2,
+    "C2": 0.25,
+    "C3": 0.27,
+    "D": 0.22,
+    "E": 0.06
+   },
+   "kappa": 15,
+   "razon": "Partí de la distribución GSE de AIM, cargada hacia los grupos altos porque buscar información cívica en la web sesga a ese lado."
+  },
+  "zona_alta": {
+   "valores": {
+    "rm": 0.6,
+    "regiones_urbana": 0.36,
+    "rural": 0.04
+   },
+   "kappa": 15,
+   "razon": "ABC1 y C2 se concentran en la RM, por encima del 41 % de población del Censo 2024."
+  },
+  "zona_base": {
+   "valores": {
+    "rm": 0.36,
+    "regiones_urbana": 0.46,
+    "rural": 0.18
+   },
+   "kappa": 12,
+   "razon": "Más cerca del 41 % RM del Censo, con algo más de lo rural porque los proyectos del SEIA y los pescadores están en regiones."
+  },
+  "edad": {
+   "valores": {
+    "18-29": 0.2,
+    "30-44": 0.34,
+    "45-59": 0.28,
+    "60+": 0.18
+   },
+   "kappa": 12,
+   "razon": "Los adultos propietarios y los dirigentes se preocupan más de lo que viene cerca; los mayores de 60 están algo subrepresentados en la web."
+  },
+  "genero": {
+   "valores": {
+    "mujer": 0.5,
+    "hombre": 0.49,
+    "otro": 0.01
+   },
+   "kappa": 15,
+   "razon": "Muchas dirigentas vecinales compensan el sesgo masculino de periodistas y pescadores."
+  },
+  "tec_mayores": {
+   "valores": {
+    "bajo": 0.4,
+    "medio": 0.42,
+    "alto": 0.18
+   },
+   "kappa": 10,
+   "razon": "Los mayores que llegan al sitio ya usan internet, pero muchos con poca soltura."
+  },
+  "tec_nse_bajo": {
+   "valores": {
+    "bajo": 0.3,
+    "medio": 0.5,
+    "alto": 0.2
+   },
+   "kappa": 10,
+   "razon": "Usan mucho el celular, pero tienen menos experiencia con formularios y webs complejas."
+  },
+  "tec_base": {
+   "valores": {
+    "bajo": 0.1,
+    "medio": 0.45,
+    "alto": 0.45
+   },
+   "kappa": 10,
+   "razon": "Grupos medios y altos menores de 60, con buen manejo digital."
+  },
+  "disp_nse_bajo": {
+   "valores": {
+    "movil": 0.78,
+    "escritorio": 0.21,
+    "tablet": 0.01
+   },
+   "kappa": 15,
+   "razon": "StatCounter da cerca de 50/50 para todo Chile, pero en D y E el celular domina con fuerza."
+  },
+  "pantalla_movil": {
+   "valores": {
+    "360x800": 0.4,
+    "390x844": 0.25,
+    "412x915": 0.35
+   },
+   "kappa": 12,
+   "razon": "Android domina en Chile (360 y 412 de ancho), y el iPhone (390) tiene cerca de un cuarto."
+  },
+  "pantalla_escritorio": {
+   "valores": {
+    "1366x768": 0.35,
+    "1536x864": 0.3,
+    "1920x1080": 0.35
+   },
+   "kappa": 15,
+   "razon": "Son las tres resoluciones más comunes; 1536x864 corresponde a laptops 1080p con escala al 125 %."
+  },
+  "objetivo_escritorio": {
+   "valores": {
+    "obtener_reporte": 0.6,
+    "ver_reporte_en_mapa": 0.4
+   },
+   "kappa": 8,
+   "razon": "El globo 3D atrae en una pantalla grande, pero la mayoría viene por la respuesta."
+  },
+  "objetivo_base": {
+   "valores": {
+    "obtener_reporte": 0.78,
+    "ver_reporte_en_mapa": 0.22
+   },
+   "kappa": 8,
+   "razon": "En el celular o con poca soltura importa más la respuesta que el mapa."
+  },
+  "necesidad": {
+   "valores": {
+    "informarse": 0.72,
+    "plazo": 0.1,
+    "trabajo": 0.18
+   },
+   "kappa": 8,
+   "razon": "La mayoría es curiosidad o preocupación vecinal; los plazos de participación son puntuales, y periodistas y dirigentes son una minoría relevante."
+  },
+  "escribe_base": {
+   "valores": {
+    "completo": 0.5,
+    "lugar_en_pregunta": 0.3,
+    "sin_lugar": 0.12,
+    "solo_lugar": 0.08
+   },
+   "kappa": 8,
+   "razon": "Los dos campos invitan a llenar ambos, pero mucha gente escribe la pregunta completa en una sola frase."
+  },
+  "escribe_tec_bajo": {
+   "valores": {
+    "completo": 0.3,
+    "lugar_en_pregunta": 0.35,
+    "sin_lugar": 0.17,
+    "solo_lugar": 0.18
+   },
+   "kappa": 6,
+   "razon": "Con poca soltura se usa un solo campo, o se escribe solo la comuna como en un buscador."
+  },
+  "tipo_lugar": {
+   "valores": {
+    "comuna": 0.5,
+    "direccion": 0.38,
+    "relativo": 0.12
+   },
+   "kappa": 8,
+   "razon": "La caja ofrece comuna o dirección, y la comuna es lo más rápido; los lugares relativos son minoría."
+  }
+ }
+}

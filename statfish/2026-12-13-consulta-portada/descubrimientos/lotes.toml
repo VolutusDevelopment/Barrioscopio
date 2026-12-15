@@ -1,0 +1,46 @@
+# Bitácora de la exploración: qué leyó cada lote y qué dejó pendiente.
+
+[[lotes]]
+lote = "L1"
+leidos = ["dashboard/index.html", "dashboard/src/App.tsx (solo 115-245, 300-345, 336-485; lo exige entender cuándo se ve Inicio o Conversacion)", "dashboard/src/api.ts (1-125; lo exige entender el POST /api/investigar y su error)", "dashboard/src/componentes/BarraConsulta.tsx", "dashboard/src/componentes/Conversacion.tsx", "dashboard/src/componentes/Inicio.tsx", "dashboard/src/componentes/Valoracion.tsx", "dashboard/src/investigaciones.ts (1-170; lo exige entender conReporte, el cupo y lanzar)", "dashboard/vercel.json", "dashboard/vite.config.ts", "render.yaml"]
+pendientes = ["Qué ve la persona cuando hif/zona/api.py rechaza una consulta (tope por IP, lugar fuera de Chile, pregunta sin lugar): lo decide el backend (otro lote)", "Cuánto demora el globo en traer la primera vista y quitar la pantalla de carga: depende de la red y del dispositivo (carga.ts, otro lote)", "Si el POST /api/investigar en streaming (NDJSON) aguanta el rewrite de Vercel a Render sin cortarse: no se puede ver en el código; comprobar en un navegador", "Dockerfile y wrangler no se leyeron: no están en los archivos del flujo que alcanzaron este lote o no se pudieron abrir sin Glob/Grep"]
+
+[[lotes]]
+lote = "L2"
+leidos = ["api-rust/src/bitacora.rs", "api-rust/src/capacidad.rs", "api-rust/src/cuadra.rs", "dashboard/src/componentes/Actuar.tsx", "dashboard/src/componentes/actuar.css", "dashboard/src/estilos.css"]
+pendientes = ["Que src/vista.ts escriba --alto-vista no está en este lote: no se verificó si cubre el caso de Instagram en iOS ni qué alto queda con las reglas que siguen en vh", "Si la hoja arranca cerrada, media o completa tras una consulta lo decide el JavaScript (clases hoja-cerrada y hoja-completa), fuera de este lote", "Cuántas personas llegan en celular, en iOS o por Instagram depende de datos que no están en el código", "Los reintentos de externo::get_json (si los hay) no se leyeron; no se sabe cuánto tarda de verdad un MINSAL caído", "Tests, bench y otras hojas de estilo del lote (consultas, indice, metricas, salud) no tocan el flujo de la portada; solo se revisaron por nombre"]
+
+[[lotes]]
+lote = "L3"
+leidos = ["api-rust/Dockerfile", "api-rust/README.md", "api-rust/src/bitacora.rs", "api-rust/src/comunas.rs", "api-rust/src/cuadra.rs", "api-rust/src/edificios.rs", "api-rust/src/main.rs", "api-rust/src/mapa.rs", "api-rust/src/norma.rs", "api-rust/src/proxy.rs", "api-rust/src/publico.rs", "api-rust/src/py.rs", "api-rust/src/rutas_cuadra.rs"]
+pendientes = ["El tope por IP de /api/investigar, la validación de la consulta (comuna vs. dirección), la geocodificación y el mensaje de «no encontré esa comuna» viven en Python (hif/zona/), no en este lote", "No se sabe qué hace el front con el 502 de /api/investigar ni con un stream cortado a medias", "Los timeouts totales de /api/investigar los pondría Cloudflare (Worker/túnel), que no está en el repo de este lote", "No se sabe cuántas personas comparten IP (CGNAT, oficinas) y chocan con el tope"]
+
+[[lotes]]
+lote = "L4"
+leidos = []
+pendientes = ["Lote fuera del flujo de la pregunta: el arcade (bots de juegos), api-rust/src/simular.rs y sol.rs (la sombra de «Tu cuadra») y pruebas. No se leyó para esta pregunta."]
+
+[[lotes]]
+lote = "L5"
+leidos = ["dashboard/scripts/api.mjs", "dashboard/scripts/copiar-cesium.mjs", "dashboard/src/App.tsx", "dashboard/src/actuar.ts", "dashboard/src/agente.ts", "dashboard/src/api.ts", "dashboard/src/carga.ts", "dashboard/src/clima.ts", "dashboard/src/componentes/Conversacion.tsx", "dashboard/src/componentes/Inicio.tsx", "dashboard/src/comunas.ts", "dashboard/src/estado.ts", "dashboard/src/globo/Globo.tsx", "dashboard/src/hoja.ts", "dashboard/src/investigaciones.ts", "dashboard/src/main.tsx", "dashboard/src/tipos.ts"]
+pendientes = ["Qué decide el backend (hif/zona/api.py): cuándo emite aclaración, fuera de alcance o error, y qué pasa si la comuna o dirección no existe", "El prompt del agente de ElevenLabs decide si llama a «investigar»; no está en el repo", "Qué proporción usa la portada con agente y cuál sin agente depende de salud.voz (llave de ElevenLabs en el servidor)", "Cuántas personas tienen WebGL o red lenta no se sabe desde el código", "El componente Inicio.tsx y Conversacion.tsx pertenecen a otro lote; aquí solo se leyeron sus líneas ligadas al flujo", "Si el servidor acepta perfil vacío en los enlaces compartidos (enlaceReporte no lo manda) no se ve en el front"]
+
+[[lotes]]
+lote = "L6"
+leidos = ["dashboard/src/App.tsx (solo 396-600)", "dashboard/src/actuar.ts (solo leerDatos y leerTramites)", "dashboard/src/componentes/Acciones.tsx", "dashboard/src/componentes/Actuar.tsx", "dashboard/src/componentes/AsaHoja.tsx", "dashboard/src/componentes/ControlAfectacion.tsx", "dashboard/src/componentes/ControlClima.tsx", "dashboard/src/componentes/ControlComunas.tsx", "dashboard/src/componentes/Donar.tsx", "dashboard/src/componentes/FichaVista.tsx", "dashboard/src/componentes/Guia.tsx", "dashboard/src/componentes/Mapa.tsx", "dashboard/src/componentes/PedirMejora.tsx", "dashboard/src/componentes/Proyectos.tsx", "dashboard/src/componentes/Recorrido.tsx", "dashboard/src/componentes/Reporte.tsx", "dashboard/src/componentes/ReporteConjunto.tsx", "dashboard/src/componentes/Simple.tsx", "dashboard/src/componentes/Tablero.tsx", "dashboard/src/reporte.ts", "dashboard/src/tipos.ts", "dashboard/src/vista.ts", "dashboard/src/voces.ts"]
+pendientes = ["Se desconoce el valor de MOVIL (dashboard/src/hoja.ts, fuera del lote)", "No se vio si hay un límite de error de React en main.tsx; sin él, un lanzamiento en Actuar tumba la pantalla", "conReporte(s) en App decide cuándo sale el reporte; no está en el lote", "El texto de r.motivo cuando disponible=false lo decide el backend", "Qué hacen pedirPlan, leer y sugerirMejora ante fallos depende de dashboard/src/api.ts y actuar.ts, fuera del lote"]
+
+[[lotes]]
+lote = "L7"
+leidos = ["dashboard/index.html", "dashboard/src/App.tsx", "dashboard/src/api.ts", "dashboard/src/carga.ts", "dashboard/src/componentes/Mapa.tsx", "dashboard/src/componentes/comun.tsx", "dashboard/src/estilos.css", "dashboard/src/globo/Cuadra.tsx", "dashboard/src/globo/Division.tsx", "dashboard/src/globo/Expediente.tsx", "dashboard/src/globo/Globo.tsx", "dashboard/src/globo/Navegacion.tsx", "dashboard/src/globo/ambiente.ts", "dashboard/src/globo/camara.ts", "dashboard/src/globo/enlace.ts", "dashboard/src/globo/etiquetas.ts", "dashboard/src/globo/pluma.ts", "dashboard/src/globo/vistas.ts", "dashboard/src/hoja.ts", "dashboard/src/main.tsx"]
+pendientes = ["No se confirmó en un navegador que, sin WebGL, un enlace con #v/#p deje la portada sin caja de consulta (se deduce de App.tsx:116, 422 y 446 y de estilos.css:172)", "Falta confirmar si el cuadro de error de dibujo de Cesium aparece y detiene el mapa al perder el contexto WebGL en celulares", "Falta confirmar qué pasa si el trozo lazy del globo no baja: no se encontró ningún ErrorBoundary en dashboard/src", "No está en el repo qué proporción de la gente usa equipos sin GPU o redes lentas; los topes de 8 s, 2,5 s y 15 s son del código", "Los tests/fixtures de L7 (test_evaluar_citas.py y los JSON de zona) no se leyeron: no tocan la caja de consulta ni el globo"]
+
+[[lotes]]
+lote = "L8"
+leidos = ["dashboard/src/App.tsx", "dashboard/src/main.tsx", "dashboard/src/metricas/Metricas.tsx", "dashboard/worker/index.js", "dashboard/wrangler.jsonc"]
+pendientes = ["Qué muestra la portada cuando /api/investigar devuelve el 502 JSON del Worker o una respuesta que no es NDJSON (App.tsx y el lector de eventos están en otros lotes)", "El límite del tope por IP del modo público vive en hif/zona/publico.py, fuera de este lote", "Si la portada lanza sola la consulta al abrir ?lugar=&pregunta= o solo rellena la caja, y qué pasa si la comuna no resuelve", "El Worker no fija tiempo límite: si una consulta larga a la API supera el tope de Cloudflare no se sabe qué ve la persona; depende de la plataforma, no del código"]
+
+[[lotes]]
+lote = "L9"
+leidos = ["hif/consultas.py", "hif/llaves.py", "hif/zona/api.py", "hif/zona/clasificar.py", "hif/zona/investigar.py", "hif/zona/lentes.py", "hif/zona/llm.py", "hif/zona/publico.py", "hif/zona/recolectar.py"]
+pendientes = ["No pude confirmar cuál es la comuna que falta de las 346 (hay 345 carpetas con resumen.json o un número cercano; data/comunas/cabeceras.json tiene 344 entradas): la comparación de listas quedó sin ejecutar.", "No sé cuántas consultas reales por IP pasan de 20 en 10 minutos ni cuántos usuarios comparten IP (NAT móvil, oficinas): es un dato de producción.", "Qué muestra el front del evento «error», de «aclaracion» y del 429/400 se decide en el dashboard (otro lote); aquí solo consta lo que el backend emite.", "Si Nominatim bloquea o limita la IP del servidor en producción (1 petición/s, User-Agent genérico «hif-zona-prototipo/0.1») no se sabe desde el código.", "Qué variables hay realmente en producción (ZONA_PUBLICO, ZONA_PUBLICO_IA, MISTRAL_API_KEY) no está en el repo: docs/DESPLIEGUE.md no se abrió en este lote.", "El motor listó 41 candidatos (34 en api.py, 7 en investigar.py) sin id; no hay respuesta por id, se revisaron a mano y cada fricción va en reglas."]

@@ -1,0 +1,6 @@
+{
+  "parametros": {
+    "ve_flecha_junto": {"p10": 0.55, "p50": 0.75, "p90": 0.88, "razon": "La flecha dentro de la caja sigue el patrón de ChatGPT y otros chats que ya conoce mucha gente, y se oscurece en cuanto hay texto. Pero mide solo 32 px, queda en la esquina, lejos del campo de la pregunta y junto al de comuna. Además, los botones de perfil y las tarjetas de ejemplos compiten por la atención. Quienes no envían con Enter suelen ser los menos familiarizados con ese patrón, o gente en el celular, así que dejo el rango ancho y bajo el p50 respecto de un chat típico."}
+  },
+  "distribuciones": {}
+}

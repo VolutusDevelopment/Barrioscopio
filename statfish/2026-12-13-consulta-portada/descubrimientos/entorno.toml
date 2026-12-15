@@ -1,0 +1,146 @@
+# Lo del entorno que el código distingue: breakpoints, @media, preferencias.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[entorno]]
+id = "alto_vista"
+texto = "Se mide el alto visible por JavaScript y se escribe en --alto-vista; sin JS queda 100dvh/100vh"
+valores = ["JS activo", "sin JS"]
+evidencia = [{ cita = "dashboard/src/vista.ts:34", extracto = "raiz.style.setProperty(\"--alto-vista\", `${alto}px`);" }]
+
+[[entorno]]
+id = "alto_vista_dvh"
+texto = "La altura útil sale de --alto-vista: 100vh por defecto, 100dvh si el navegador lo soporta y, según el comentario, el valor medido por src/vista.ts (JavaScript) en px; varias reglas siguen en vh"
+valores = ["dvh soportado", "solo vh", "medido por JS"]
+evidencia = [{ cita = "dashboard/src/estilos.css:127-128", extracto = ":root { --alto-vista: 100vh; }\n@supports (height: 1dvh) { :root { --alto-vista: 100dvh; } }" }]
+
+[[entorno]]
+id = "api_disponible"
+texto = "Se pregunta a /api/salud al montar; si falla, sinApi"
+valores = ["API arriba", "API caída"]
+evidencia = [{ cita = "dashboard/src/App.tsx:138", extracto = "pedirSalud().then(setSalud).catch(() => setSinApi(true));" }]
+
+[[entorno]]
+id = "audio_toque"
+texto = "El audio solo suena tras un toque (iOS y navegadores de apps); se desbloquea en click, touchend y keydown"
+valores = ["con toque previo", "sin toque"]
+evidencia = [{ cita = "dashboard/src/voces.ts:51", extracto = "for (const gesto of [\"click\", \"touchend\", \"keydown\"]) {" }]
+
+[[entorno]]
+id = "breakpoint_520"
+texto = "Bajo 520 px los pasos de «Toma acción» pierden la sangría de 48 px"
+valores = ["<=520", ">520"]
+evidencia = [{ cita = "dashboard/src/componentes/actuar.css:76-77", extracto = "@media (max-width: 520px) {\n  .paso-cuerpo { padding-left: 14px; }" }]
+
+[[entorno]]
+id = "breakpoint_560"
+texto = "Bajo 560 px las tarjetas de ejemplo de la portada pasan a una sola columna"
+valores = ["<=560", ">560"]
+evidencia = [{ cita = "dashboard/src/estilos.css:200", extracto = "@media (max-width: 560px) { .sugerencias { grid-template-columns: 1fr; gap: 8px; } }" }]
+
+[[entorno]]
+id = "breakpoint_760"
+texto = "Bajo 760 px (o con puntero táctil) cambia la disposición: título 27 px, sugerencias en una columna, barra de consulta reducida a lugar y dos botones, controles del mapa en una fila deslizable, el panel de resultados pasa a hoja inferior arrastrable, sin desenfoque (backdrop-filter) y con la capa de portada deslizable"
+valores = ["<=760", ">760", "pointer: coarse"]
+evidencia = [{ cita = "dashboard/src/estilos.css:806-807", extracto = "@media (max-width: 760px) {\n  .inicio-titulo { font-size: 27px; }" }, { cita = "dashboard/src/estilos.css:985", extracto = "@media (max-width: 760px), (pointer: coarse) {" }]
+
+[[entorno]]
+id = "breakpoint_960"
+texto = "Bajo 960 px las columnas de la sección «promesa» pasan a una"
+valores = ["<=960", ">960"]
+evidencia = [{ cita = "dashboard/src/estilos.css:497", extracto = "@media (max-width: 960px) { .promesa-columnas { grid-template-columns: 1fr; } }" }]
+
+[[entorno]]
+id = "contexto_seguro"
+texto = "El micrófono exige https (isSecureContext) y getUserMedia"
+valores = ["https", "http"]
+evidencia = [{ cita = "dashboard/src/agente.ts:86", extracto = "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {" }]
+
+[[entorno]]
+id = "equipo_liviano"
+texto = "En celular o con puntero táctil el mapa se dibuja más barato"
+valores = ["liviano", "normal", "<=760px o pointer:coarse", "resto"]
+evidencia = [{ cita = "dashboard/src/hoja.ts:7", extracto = "export const LIVIANO = \"(max-width: 760px), (pointer: coarse)\";" }, { cita = "dashboard/src/globo/Globo.tsx:39", extracto = "const PARTICULAS = EQUIPO_LIVIANO ? 6000 : 24000;" }, { cita = "dashboard/src/globo/ambiente.ts:86", extracto = "globe.shadows = liviano ? ShadowMode.DISABLED : ShadowMode.RECEIVE_ONLY;" }, { cita = "dashboard/src/globo/ambiente.ts:62", extracto = "const ESCALA_LIVIANA = 1.25;" }, { cita = "dashboard/src/globo/ambiente.ts:164", extracto = "if (window.matchMedia(LIVIANO).matches) t.maximumScreenSpaceError = 24; // 16 por defecto: menos geometría en el celular" }]
+
+[[entorno]]
+id = "field_sizing"
+texto = "La caja de consulta usa field-sizing: content para crecer sola; navegadores sin esa propiedad la dejan en altura fija"
+valores = ["soporta field-sizing", "no soporta"]
+evidencia = [{ cita = "dashboard/src/estilos.css:183", extracto = ".caja-texto { width: 100%; min-height: 3.2em; max-height: 220px; field-sizing: content;" }]
+
+[[entorno]]
+id = "hover_hover"
+texto = "Los estados :hover solo existen con puntero que pasa por encima (@media (hover: hover)); en táctil no hay hover"
+valores = ["hover: hover", "hover: none"]
+evidencia = [{ cita = "dashboard/src/estilos.css:194", extracto = "@media (hover: hover) { .enviar:not(:disabled):hover { background: var(--acento); color: var(--sobre-acento); } }" }]
+
+[[entorno]]
+id = "movil_760"
+texto = "Hasta 760 px el panel es una hoja inferior (cerrada, media 46 %, completa) que se arrastra"
+valores = ["<=760", "> 760"]
+evidencia = [{ cita = "dashboard/src/hoja.ts:5", extracto = "export const MOVIL = \"(max-width: 760px)\";" }, { cita = "dashboard/src/hoja.ts:16", extracto = "const CERRADA = 48, MEDIA = 0.46, MARGEN_ARRIBA = 60;" }]
+
+[[entorno]]
+id = "movil_hoja"
+texto = "En celular las hojas (Capas, Comunas, Clima, Tu cuadra) llevan asa y × para cerrarse; en pantallas grandes no se dibuja"
+valores = ["MOVIL", "no MOVIL", "<=760px", ">760px"]
+evidencia = [{ cita = "dashboard/src/componentes/AsaHoja.tsx:13", extracto = "if (!hoja || !window.matchMedia(MOVIL).matches || (e.target as HTMLElement).closest(\"button\")) return;" }, { cita = "dashboard/src/hoja.ts:5", extracto = "export const MOVIL = \"(max-width: 760px)\";" }, { cita = "dashboard/src/globo/camara.ts:98", extracto = "if (!window.matchMedia(MOVIL).matches) return 0;" }]
+
+[[entorno]]
+id = "movimiento_reducido"
+texto = "Con prefers-reduced-motion el scroll de la conversación y las animaciones de carga se vuelven instantáneas"
+valores = ["reduce", "no-preference"]
+evidencia = [{ cita = "dashboard/src/componentes/Conversacion.tsx:4", extracto = "const suave = (): ScrollBehavior => (matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"auto\" : \"smooth\");" }, { cita = "dashboard/src/globo/camara.ts:14", extracto = "export const duracion = (segundos: number) => (sinMovimiento() ? 0 : segundos);" }, { cita = "dashboard/src/globo/Globo.tsx:327", extracto = "if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;" }]
+
+[[entorno]]
+id = "prefers_color_scheme"
+texto = "Con tema oscuro del sistema cambian los colores de la página (fondo #0f0f0e, acento amarillo); el globo mantiene fondo oscuro fijo"
+valores = ["dark", "light"]
+evidencia = [{ cita = "dashboard/src/estilos.css:61-63", extracto = "@media (prefers-color-scheme: dark) {\n  :root {\n    color-scheme: dark;" }]
+
+[[entorno]]
+id = "prefers_reduced_motion"
+texto = "Con prefers-reduced-motion se apagan animaciones y desplazamientos de la portada, el pensando de los mensajes y los botones; no quita funciones ni contenido"
+valores = ["reduce", "no-preference"]
+evidencia = [{ cita = "dashboard/src/estilos.css:173", extracto = "@media (prefers-reduced-motion: reduce) { .capa-inicio, .viendo-mapa .capa-inicio { translate: none; } .alternar-mapa-ayuda { animation: none; } }" }]
+
+[[entorno]]
+id = "print"
+texto = "Al imprimir, el reporte se expande (alto automático, sin recortes): el globo y el panel pasan a flujo normal"
+valores = ["print", "screen"]
+evidencia = [{ cita = "dashboard/src/estilos.css:854", extracto = "@media print {" }]
+
+[[entorno]]
+id = "proveedor_mapa"
+texto = "El mapa usa Google 3D si hay GOOGLE_MAPS_BROWSER_KEY, si no Cesium ion, si no OpenStreetMap"
+valores = ["google3d", "ion", "osm"]
+evidencia = [{ cita = "api-rust/src/mapa.rs:19-25", extracto = "let proveedor = if google.is_some() {" }, { cita = "dashboard/src/App.tsx:139", extracto = "mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));" }, { cita = "dashboard/src/globo/Globo.tsx:203", extracto = "m = config.cesium_token ? \"ion\" : \"osm\"; // la llave no tiene Map Tiles API: se sigue sin Google" }]
+
+[[entorno]]
+id = "red_lenta"
+texto = "La pantalla de carga se quita a los 15 s aunque el globo no haya traído sus imágenes"
+valores = ["<15 s", ">=15 s"]
+evidencia = [{ cita = "dashboard/src/carga.ts:7", extracto = "const MAXIMO_MS = 15000;" }, { cita = "dashboard/src/carga.ts:26", extracto = "window.setTimeout(quitarCarga, MAXIMO_MS);" }]
+
+[[entorno]]
+id = "sin_almacenamiento"
+texto = "La guía distingue navegador sin localStorage; Actuar no"
+valores = ["con localStorage", "sin localStorage"]
+evidencia = [{ cita = "dashboard/src/componentes/Guia.tsx:6", extracto = "try { return window.localStorage.getItem(CLAVE) === \"1\"; } catch { return true; } // sin almacenamiento: no insistir" }]
+
+[[entorno]]
+id = "sin_js"
+texto = "Sin JavaScript la portada no existe: solo la pantalla de carga estática"
+valores = ["con JS", "sin JS"]
+evidencia = [{ cita = "dashboard/index.html:91-92", extracto = "<div id=\"raiz\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>" }]
+
+[[entorno]]
+id = "sin_webgl"
+texto = "Sin WebGL o sin GPU el constructor de Viewer lanza y se cae al mapa plano (Leaflet)"
+valores = ["WebGL disponible", "WebGL no disponible"]
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:218-219", extracto = "} catch (err) {\n        onFallo((err as Error).message || \"WebGL no disponible\");" }]
+
+[[entorno]]
+id = "zona_publico"
+texto = "ZONA_PUBLICO=1 (por defecto en la imagen) enciende el tope por IP en las rutas de Rust y oculta nombres de personas naturales; sin ella no hay tope"
+valores = ["ZONA_PUBLICO=1", "ZONA_PUBLICO sin definir", "sin ZONA_PUBLICO"]
+evidencia = [{ cita = "api-rust/Dockerfile:37", extracto = "ENV ZONA_PUBLICO=1 DATOS_DIR=/app/data CACHE_DIR=/tmp/barrioscopio PORT=10000 PYTHON_ORIGEN=http://barrioscopio-python:10000 RUST_LOG=info" }, { cita = "hif/zona/publico.py:39-40", extracto = "def activo() -> bool:\n    return os.environ.get(\"ZONA_PUBLICO\", \"\").strip().lower() in (\"1\", \"true\", \"si\", \"sí\")" }]

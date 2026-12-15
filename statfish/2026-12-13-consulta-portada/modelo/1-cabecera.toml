@@ -1,0 +1,17 @@
+# Corrida de Statfish sobre Barrioscopio: quién no logra obtener el reporte de su comuna o dirección.
+[modelo]
+nombre = "Barrioscopio, portada: quién no logra obtener el reporte de su comuna o dirección"
+descripcion = "Desde que llega a la portada (con la caja de consulta o con AnIA) hasta que ve el reporte, y el globo 3D si lo buscaba."
+nota = "Las cifras describen el modelo con sus priors, no el tráfico real de barrioscopio.volutus.cl. 250.000 usuarios sintéticos con desenlace exacto."
+
+[corrida]
+semilla = 20261213
+poblacion = 250000
+representativos = 12
+sorteos_parametros = 200
+usuarios_incertidumbre = 3000
+usuarios_hipotesis = 20000
+
+[informe]
+titulo = "Barrioscopio: quién no logra obtener el reporte de su comuna o dirección"
+metricas_principales = ["obtiene_reporte", "perdida", "con_friccion"]

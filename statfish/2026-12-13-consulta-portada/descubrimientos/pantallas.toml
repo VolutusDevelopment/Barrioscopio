@@ -1,0 +1,181 @@
+# Las pantallas: ruta, cómo llegar y elementos clave con su selector.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[pantallas]]
+id = "api_comunas"
+texto = "Mapa de comunas de la región de la comuna pedida (alimenta el globo); responde Rust desde data/comunas/"
+como_llegar = []
+elementos = []
+ruta = "GET /api/comunas?comuna=…"
+evidencia = [{ cita = "api-rust/src/main.rs:87", extracto = ".route(\"/api/comunas\", get(comunas::mapa))" }]
+
+[[pantallas]]
+id = "api_cuadra"
+texto = "Datos de «Tu cuadra» para un punto del mapa; responde Rust"
+como_llegar = []
+elementos = []
+ruta = "GET /api/cuadra, /edificios, /alturas, /norma; POST /simular"
+evidencia = [{ cita = "api-rust/src/main.rs:91-95", extracto = ".route(\"/api/cuadra\", get(rutas_cuadra::resumen))" }]
+
+[[pantallas]]
+id = "api_investigar_proxy"
+texto = "Rust no la responde: la pasa a Python y devuelve el NDJSON en vivo; no hay ruta propia en Rust"
+como_llegar = []
+elementos = []
+ruta = "POST /api/investigar"
+evidencia = [{ cita = "api-rust/src/main.rs:105", extracto = ".fallback(proxy::reenviar)" }]
+
+[[pantallas]]
+id = "barra_consulta"
+texto = "La barra sobre el globo: lugar, pregunta, pestañas por lugar, «+ Otro lugar» y «Nueva consulta»"
+como_llegar = [{ accion = "click", selector = "button[aria-label='Investigar']" }]
+elementos = [{ id = "otro_lugar", selector = "button[aria-label='Agregar otro lugar']", texto = "Otro lugar" }, { id = "nueva", selector = "button[aria-label='Nueva consulta']", texto = "Nueva consulta" }]
+ruta = "/ (con investigaciones)"
+evidencia = [{ cita = "dashboard/src/componentes/BarraConsulta.tsx:71", extracto = "<button type=\"button\" className=\"boton-nueva\" onClick={onNueva} aria-label=\"Nueva consulta\">" }]
+
+[[pantallas]]
+id = "carga"
+texto = "Pantalla de carga (#carga) sobre la portada: mínimo 1,2 s, máximo 15 s"
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/carga.ts:6-8", extracto = "const MINIMO_MS = 1200;\nconst MAXIMO_MS = 15000;\nconst SALIDA_MS = 500; // lo que dura el fundido de index.html (.carga-fuera)" }]
+
+[[pantallas]]
+id = "globo_portada"
+texto = "Globo 3D de fondo de la portada; con «Ver el mapa» el chat se oculta y el globo se explora con pines de ciudades"
+como_llegar = [{ accion = "click", selector = ".alternar-mapa-boton" }]
+elementos = [{ id = "ver_mapa", selector = ".alternar-mapa-boton", texto = "Ver el mapa" }, { id = "navegacion", selector = ".navegacion-globo", texto = "Navegación del globo" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/App.tsx:425", extracto = "<button type=\"button\" className=\"alternar-mapa-boton\" aria-pressed={verMapa}" }]
+
+[[pantallas]]
+id = "guia_mapa"
+texto = "Guía de tres pasos la primera vez; se cierra con «Entendido»"
+como_llegar = []
+elementos = [{ id = "entendido", selector = "aside.guia button.boton-secundario", texto = "Entendido" }]
+ruta = "/ (portada con globo)"
+evidencia = [{ cita = "dashboard/src/componentes/Guia.tsx:30", extracto = "<button type=\"button\" className=\"boton-secundario\" onClick={cerrar}>Entendido</button>" }]
+
+[[pantallas]]
+id = "inicio"
+texto = "Portada sin agente: «¿Qué pasa en tu zona?», caja de pregunta, campo de lugar opcional, perfiles y casos de ejemplo"
+como_llegar = []
+elementos = [{ id = "pregunta", selector = "#pregunta", texto = "Tu pregunta" }, { id = "lugar", selector = "input[placeholder='Comuna o dirección (opcional)']", texto = "Comuna o dirección (opcional)" }, { id = "investigar", selector = "button[aria-label='Investigar']", texto = "Investigar" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:125", extracto = "<h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>" }]
+
+[[pantallas]]
+id = "inicio_agente"
+texto = "Portada con AnIA (cuando salud trae voz): mismo lugar, pero la caja le escribe a AnIA"
+como_llegar = []
+elementos = [{ id = "mensaje", selector = "#mensaje", texto = "Tu mensaje" }, { id = "enviar", selector = "button[aria-label='Enviar']", texto = "Enviar" }, { id = "hablar", selector = "button[aria-label='Hablar con AnIA']", texto = "Hablar" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/componentes/Conversacion.tsx:166", extracto = "<textarea id={compacta ? \"mensaje-panel\" : \"mensaje\"} className=\"caja-texto\" rows={compacta ? 1 : 2} maxLength={1000}" }]
+
+[[pantallas]]
+id = "mapa_plano_respaldo"
+texto = "Mapa plano que sustituye al globo cuando no hay WebGL, con el aviso «El globo 3D no pudo abrir»"
+como_llegar = []
+elementos = [{ id = "respaldo", selector = ".globo-respaldo", texto = "El globo 3D no pudo abrir" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/App.tsx:413", extracto = "{sinGlobo && (" }]
+
+[[pantallas]]
+id = "metricas"
+texto = "Página propia de métricas de lo que Barrioscopio tiene listo; lee /api/metricas y enlaza al globo con la consulta ya hecha. No es el flujo de la caja de consulta"
+como_llegar = []
+elementos = [{ id = "volver_globo", selector = "a.boton-secundario[href='/']", texto = "← Volver al globo" }]
+ruta = "/metricas"
+evidencia = [{ cita = "dashboard/src/metricas/Metricas.tsx:137", extracto = "          <a className=\"boton-secundario\" href={inicio}>← Volver al globo</a>" }]
+
+[[pantallas]]
+id = "panel_resultados"
+texto = "Al lanzar la primera investigación la portada se reemplaza por la barra de consulta y el panel «Lo que encontramos» con Recorrido de 4 etapas, aviso de error, tarjeta de fuera de alcance, aclaración y Reporte; en celular es una hoja desde abajo"
+como_llegar = [{ accion = "click", selector = "button.enviar[aria-label='Investigar']" }]
+elementos = [{ id = "panel", selector = "aside.panel[aria-label='Lo que encontramos']", texto = "Lo que encontramos" }, { id = "aviso_error", selector = ".aviso-error", texto = "" }, { id = "asa", selector = "button.panel-asa", texto = "Resultados" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/App.tsx:480-481", extracto = "<aside className={panel ? \"panel abierto\" : \"panel\"} aria-label=\"Lo que encontramos\">\n            <button type=\"button\" className=\"panel-asa\" aria-expanded={panel} {...arrastre.asa}" }, { cita = "dashboard/src/App.tsx:515-522", extracto = "<Recorrido s={s} aclaracion={s.aclaracion &&\n                    <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />\n                  {s.error && <p className=\"aviso aviso-error\">{s.error}</p>}\n                  {s.fuera && <section className=\"tarjeta\"><p className=\"antetitulo\">Fuera de alcance</p><p>{s.fuera}</p></section>}\n                  {listoReporte && actual && (\n                    <Reporte c={condensado} clave={actual.id} consulta={s.consulta} puedeLeer={!!salud?.narrar} detalle={detalle} onDetalle={() => setDetalle(!detalle)}\n                             soloRespuesta={SOLO_RESPUESTA} />\n                  )}" }]
+
+[[pantallas]]
+id = "portada_con_agente"
+texto = "Portada con el chat de AnIA (cuando salud.voz es verdadero): la caja escribe a AnIA y el título es su saludo; con botón de micrófono y «Buscar sin el agente» si hay error"
+elementos = [{ id = "buscar_sin_agente", selector = "button.directo", texto = "Buscar sin el agente, con lo que escribiste" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/App.tsx:447-458", extracto = "{conAgente ? (\n            <section className={agente.items.length ? \"inicio inicio-conversando\" : \"inicio\"} aria-labelledby=\"titulo-inicio\">\n              {!agente.items.length && (\n                <>\n                  <Logo />\n                  {/* AnIA abre la conversación con su pregunta; al escribir, queda como su primer mensaje del hilo */}\n                  <h1 id=\"titulo-inicio\" className=\"inicio-titulo\">{agente.saludo}</h1>\n                  <p className=\"inicio-bajada\">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>\n                </>\n              )}\n              <Conversacion agente={agente}\n                            onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: \"\", perfil, lente: \"\" })} />" }, { cita = "dashboard/src/componentes/Conversacion.tsx:150-153", extracto = "{estado === \"error\" && onDirecto && ultimaPersona && (\n        <button type=\"button\" className=\"boton-secundario directo\" onClick={() => onDirecto(ultimaPersona)}>\n          Buscar sin el agente, con lo que escribiste\n        </button>" }]
+
+[[pantallas]]
+id = "portada_consulta"
+texto = "Portada: marca, título, caja de consulta (texto libre + campo «lugar» + botón enviar), tarjetas de ejemplo y «Ver el mapa». Sobre un globo 3D con velo claro"
+como_llegar = []
+elementos = [{ id = "caja_texto", selector = ".caja-texto", texto = "caja de pregunta" }, { id = "caja_lugar", selector = ".caja-lugar input", texto = "lugar" }, { id = "enviar", selector = ".enviar", texto = "enviar" }, { id = "ver_mapa", selector = ".alternar-mapa-boton", texto = "Ver el mapa" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/estilos.css:181", extracto = ".caja { width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px; text-align: left;" }]
+
+[[pantallas]]
+id = "portada_mapa"
+texto = "«Ver el mapa» oculta el chat para explorar el globo; «Volver al chat» devuelve el foco a la caja"
+elementos = [{ id = "alternar_mapa", selector = "button.alternar-mapa-boton", texto = "Ver el mapa" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/App.tsx:422-441", extracto = "{enInicio && config && !sinGlobo && (\n        <div className=\"alternar-mapa\">\n          {verMapa && <p className=\"alternar-mapa-ayuda\">Toca una ciudad para ver qué pasa ahí</p>}\n          <button type=\"button\" className=\"alternar-mapa-boton\" aria-pressed={verMapa}\n                  onClick={() => {\n                    setVerMapa(!verMapa);\n                    // de vuelta al chat, el cursor queda en la caja para seguir escribiendo\n                    if (verMapa) requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>(\".capa-inicio textarea\")?.focus());\n                  }}>\n            {verMapa ? (\n              <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\">\n                <path d=\"M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinejoin=\"round\" />\n              </svg>\n            ) : (\n              <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\">\n                <path d=\"M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinejoin=\"round\" />\n              </svg>\n            )}\n            <span>{verMapa ? \"Volver al chat\" : \"Ver el mapa\"}</span>\n          </button>" }]
+
+[[pantallas]]
+id = "portada_sin_agente"
+texto = "Portada con la caja «¿Qué pasa en tu zona?»: textarea de pregunta, lugar opcional y botón Investigar; usada cuando salud.voz es falso o aún no cargó"
+elementos = [{ id = "pregunta", selector = "#pregunta", texto = "Ej.: ¿Qué van a construir cerca de mi casa?" }, { id = "lugar", selector = ".caja-lugar input", texto = "Comuna o dirección (opcional)" }, { id = "enviar", selector = "button.enviar[aria-label='Investigar']", texto = "Investigar" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:122-141", extracto = "return (\n    <section className=\"inicio\" aria-labelledby=\"titulo-inicio\">\n      <Marca />\n      <h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>\n      <p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>\n\n      <form className=\"caja\" onSubmit={enviar}>\n        <label className=\"sr\" htmlFor=\"pregunta\">Tu pregunta</label>\n        <textarea id=\"pregunta\" className=\"caja-texto\" rows={2} maxLength={500} value={pregunta} autoFocus\n                  placeholder=\"Ej.: ¿Qué van a construir cerca de mi casa?\"\n                  onChange={(e) => setPregunta(e.target.value)}\n                  onKeyDown={(e) => {\n                    if (e.key === \"Enter\" && !e.shiftKey && !e.nativeEvent.isComposing) enviar(e);\n                  }} />\n        <div className=\"caja-pie\">\n          <label className=\"caja-lugar\">\n            <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\">\n              <path d=\"M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinejoin=\"round\" />\n              <circle cx=\"12\" cy=\"10\" r=\"2.3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" />\n            </svg>" }, { cita = "dashboard/src/App.tsx:469", extracto = "<Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />" }]
+
+[[pantallas]]
+id = "recorrido"
+texto = "Los 4 pasos de la investigación: entendiendo, fuentes, ficha, explicación"
+como_llegar = []
+elementos = [{ id = "pasos", selector = "ol[aria-label='Pasos de la investigación']", texto = "Entendiendo tu consulta" }]
+ruta = "/ (panel de resultados)"
+evidencia = [{ cita = "dashboard/src/componentes/Recorrido.tsx:5", extracto = "const PASOS = [\"Entendiendo tu consulta\", \"Revisando fuentes oficiales\", \"Armando la ficha\", \"Explicándolo en simple\"];" }]
+
+[[pantallas]]
+id = "reporte"
+texto = "«Tu reporte»: pregunta, respuesta, cifras, puntos, hallazgos, acción y «Ver todo el detalle»"
+como_llegar = []
+elementos = [{ id = "titulo_reporte", selector = "#titulo-reporte", texto = "Tu reporte" }, { id = "boton_detalle", selector = "button.boton-detalle", texto = "Ver todo el detalle" }, { id = "escuchar", selector = "button.boton-escuchar", texto = "Escuchar" }]
+ruta = "/ (panel de resultados)"
+evidencia = [{ cita = "dashboard/src/componentes/Reporte.tsx:107", extracto = "<p className=\"antetitulo\" id=\"titulo-reporte\">Tu reporte{c.lugar ? ` · ${c.lugar}` : \"\"}</p>" }]
+
+[[pantallas]]
+id = "reporte_conjunto"
+texto = "Reporte de N lugares con resumen y tabla"
+como_llegar = []
+elementos = [{ id = "titulo_conjunto", selector = "#titulo-conjunto", texto = "Reporte de lugares" }]
+ruta = "/ (varios lugares)"
+evidencia = [{ cita = "dashboard/src/componentes/ReporteConjunto.tsx:48", extracto = "<h2 className=\"conjunto-titulo\" id=\"titulo-conjunto\">{unir(nombres)}</h2>" }]
+
+[[pantallas]]
+id = "reporte_panel"
+texto = "Reporte de resultados: panel a la derecha en pantallas anchas; hoja inferior arrastrable (46 %, cerrada 48 px, completa) hasta 760 px"
+como_llegar = [{ accion = "click", selector = ".enviar" }]
+elementos = [{ id = "panel", selector = ".panel-contenido", texto = "panel de resultados" }, { id = "asa_hoja", selector = ".panel-asa", texto = "asa de la hoja" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/estilos.css:265", extracto = ".panel { position: absolute; top: 12px; right: 12px; bottom: 12px; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }" }]
+
+[[pantallas]]
+id = "stream_investigar"
+texto = "Respuesta NDJSON, un evento por línea: etapa, clasificacion, lugar, lente, fuente, ficha, proyectos, afectacion, tablero, promesa, acciones, reportes_vecinos, cielo, respuesta, fin; también aclaracion, fuera_de_alcance y error."
+como_llegar = []
+elementos = []
+ruta = "POST /api/investigar"
+evidencia = [{ cita = "hif/zona/api.py:166-167", extracto = "    return StreamingResponse(eventos(), media_type=\"application/x-ndjson\",\n                             headers={\"Cache-Control\": \"no-store\", \"X-Accel-Buffering\": \"no\"})" }]
+
+[[pantallas]]
+id = "toma_accion"
+texto = "«Toma acción»: pasos, carta lista, mis trámites, compartir"
+como_llegar = [{ accion = "esperar", selector = "#titulo-actuar" }]
+elementos = [{ id = "titulo_actuar", selector = "#titulo-actuar", texto = "Qué puedes hacer ahora" }]
+ruta = "/ (tras el reporte)"
+evidencia = [{ cita = "dashboard/src/componentes/Actuar.tsx:76", extracto = "<h3 id=\"titulo-actuar\">Qué puedes hacer ahora</h3>" }]
+
+[[pantallas]]
+id = "tu_cuadra"
+texto = "Panel «Tu cuadra»: datos del Censo, proyectos y servicios alrededor de un punto, edificios 3D, simulación y lectura"
+como_llegar = [{ accion = "click", selector = ".alternar-mapa-boton" }, { accion = "click", selector = ".control-cuadra .control-capas-asa" }]
+elementos = [{ id = "asa_cuadra", selector = ".control-cuadra .control-capas-asa", texto = "Tu cuadra" }, { id = "panel_cuadra", selector = "#panel-cuadra", texto = "Toca el mapa en el punto que te interesa" }]
+ruta = "/"
+evidencia = [{ cita = "dashboard/src/globo/Cuadra.tsx:593", extracto = "<section className=\"control-capas control-cuadra\" aria-label=\"Tu cuadra\">" }]

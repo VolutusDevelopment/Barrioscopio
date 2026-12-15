@@ -1,0 +1,356 @@
+# PLANTILLA de modelo.toml: un modelo mínimo y válido, para reemplazar por el de la corrida.
+# El formato completo está en referencias/formato-modelo.md, dentro del plugin. Hay un ejemplo completo en el
+# repositorio, fuera del plugin: https://github.com/DiegoPyLL/statfish/tree/plugin-statfish/banco/corrida
+# Si escribes el modelo por partes en modelo/*.toml, este archivo no se usa.
+# Orden: parámetros y distribuciones (fijan los sorteos), variables (orden de evaluación), personas, restricciones y
+# coherencia, reglas con evidencia, cadena de uso con [cadena.cumple], métricas, perfiles, cobertura, sensibilidad,
+# hipótesis y nombres.
+# Las citas «a.js:1» son de relleno: cada una se cambia por un archivo:línea real con su extracto.
+[modelo]
+nombre = "PLANTILLA: reemplaza este modelo"
+
+[corrida]
+semilla = 20261120
+# poblacion = 120000
+# representativos = 12
+# sorteos_parametros = 200
+# usuarios_incertidumbre = 3000
+# usuarios_hipotesis = 20000
+
+[[parametros]]
+id = "movil"
+p50 = 0.5
+p10 = 0.3
+p90 = 0.7
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "escribe"
+p50 = 0.4
+p10 = 0.2
+p90 = 0.6
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "falla_movil"
+p50 = 0.2
+p10 = 0.1
+p90 = 0.4
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "mult_tec_bajo"                # el nivel tecnológico bajo baja las probabilidades con un factor con rango
+texto = "Factor sobre escribir, con nivel tecnológico bajo"
+p50 = 0.7
+p10 = 0.5
+p90 = 0.9
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "arreglo"
+interruptor = true
+
+[[distribuciones]]
+id = "canal"
+valores = { google = 0.6, redes = 0.4 }
+kappa = 20
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "nse"
+texto = "Nivel socioeconómico (en Chile, los GSE de AIM o los quintiles de CASEN)"
+valores = { alto = 0.2, medio = 0.5, bajo = 0.3 }
+kappa = 20
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "edad"
+valores = { "18-34" = 0.4, "35-54" = 0.4, "55+" = 0.2 }
+kappa = 20
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "genero"
+valores = { mujer = 0.5, hombre = 0.48, otro = 0.02 }
+kappa = 20
+fuente = "prior:elicitacion"
+
+[[variables]]
+id = "canal"
+valores = ["google", "redes"]
+soporte = [{ cita = "a.js:1", extracto = "uno" }]
+  [[variables.casos]]
+  dist = "canal"
+
+[[variables]]
+id = "nse"
+valores = ["alto", "medio", "bajo"]
+relato = true                       # no toca la cadena: condiciona a otras variables
+  [[variables.casos]]
+  dist = "nse"
+
+[[variables]]
+id = "edad"
+valores = ["18-34", "35-54", "55+"]
+relato = true
+  [[variables.casos]]
+  dist = "edad"
+
+[[variables]]
+id = "genero"
+valores = ["mujer", "hombre", "otro"]
+relato = true                       # el género solo toca el flujo con un efecto declarado con fuente
+  [[variables.casos]]
+  dist = "genero"
+
+[[variables]]
+id = "zona"
+valores = ["urbana", "rural"]
+relato = true
+  [[variables.casos]]
+  si = "nse == 'bajo'"
+  dist = { urbana = "0.7", rural = "0.3" }
+  [[variables.casos]]
+  dist = { urbana = "0.9", rural = "0.1" }
+
+[[variables]]
+id = "nivel_tec"
+valores = ["alto", "medio", "bajo"]
+soporte = [{ cita = "a.js:1", extracto = "uno" }]
+  [[variables.casos]]
+  si = "edad == '55+' or nse == 'bajo'"
+  dist = { alto = "0.15", medio = "0.45", bajo = "0.4" }
+  [[variables.casos]]
+  dist = { alto = "0.5", medio = "0.4", bajo = "0.1" }
+
+[[variables]]
+id = "objetivo"
+valores = ["basico", "premium"]     # los objetivos de descubrimientos/objetivos.toml
+soporte = [{ cita = "a.js:1", extracto = "uno" }]
+  [[variables.casos]]
+  si = "nse == 'bajo'"
+  dist = { basico = "0.97", premium = "0.03" }
+  [[variables.casos]]
+  si = "edad == '18-34'"
+  dist = { basico = "0.8", premium = "0.2" }
+  [[variables.casos]]
+  dist = { basico = "0.65", premium = "0.35" }
+
+[[variables]]
+id = "necesidad"
+valores = ["urgente", "planificada"]
+soporte = [{ cita = "a.js:1", extracto = "uno" }]
+  [[variables.casos]]
+  si = "objetivo == 'premium'"
+  dist = { urgente = "0.2", planificada = "0.8" }
+  [[variables.casos]]
+  si = "nse == 'bajo'"
+  dist = { urgente = "0.6", planificada = "0.4" }
+  [[variables.casos]]
+  dist = { urgente = "0.4", planificada = "0.6" }
+
+[[variables]]
+id = "dispositivo"
+valores = ["escritorio", "movil"]
+soporte = [{ cita = "a.js:1", extracto = "uno" }]
+  [[variables.casos]]
+  si = "nse == 'bajo'"
+  dist = { movil = "min(1, p.movil + 0.2)", escritorio = "1 - min(1, p.movil + 0.2)" }
+  [[variables.casos]]
+  dist = { movil = "p.movil", escritorio = "1 - p.movil" }
+
+[[variables]]
+id = "pantalla"
+valores = ["360x800", "1366x768"]   # ANCHOxALTO en px CSS: el motor deriva ancho y alto
+soporte = [{ cita = "a.js:1", extracto = "uno" }]
+  [[variables.casos]]
+  valor = "'360x800' if dispositivo == 'movil' else '1366x768'"
+
+[personas]                          # qué variable cumple cada dimensión base
+genero = "genero"
+edad = "edad"
+nivel_socioeconomico = "nse"
+nivel_tecnologico = "nivel_tec"
+ubicacion = "zona"
+objetivo = "objetivo"
+necesidad = "necesidad"
+dispositivo = "dispositivo"
+pantalla = "pantalla"
+
+[personas.depende]                  # la tabla por defecto: ajústala a lo descubierto; validar revisa que se cumpla
+objetivo = ["nivel_socioeconomico", "edad"]
+necesidad = ["objetivo", "nivel_socioeconomico"]
+nivel_tecnologico = ["edad", "nivel_socioeconomico"]
+dispositivo = ["nivel_socioeconomico"]
+ubicacion = ["nivel_socioeconomico"]
+pantalla = ["dispositivo"]
+
+[[restricciones]]                   # lo imposible: P = 0
+texto = "En escritorio la pantalla mide 768 px o más"
+expr = "dispositivo == 'movil' or ancho >= 768"
+evidencia = [{ cita = "a.js:1", extracto = "uno" }]
+
+[[coherencia]]                      # lo improbable: una cota sobre P(expr | dado) (F18)
+id = "C1"
+texto = "Con NSE bajo, casi nadie busca el plan premium"
+expr = "objetivo == 'premium'"
+dado = "nse == 'bajo'"
+maximo = 0.06
+fuente = "prior:elicitacion"
+
+[[reglas]]
+id = "R1"
+texto = "En celular el envío falla"
+friccion = true
+cw = ["sí", "sí", "sí", "no"]
+nota_cw = "No ve por qué falla."
+evidencia = [{ cita = "a.js:2", extracto = "dos" }]
+
+[cadena]
+inicio = "inicio"
+atribuibles = ["abandono_por_friccion", "basico_con_friccion", "premium_con_friccion"]
+perdida = ["abandono_por_friccion"]
+con_friccion = { basico = "basico_con_friccion", premium = "premium_con_friccion" }
+
+[cadena.desenlaces]
+basico = "Pide el plan básico"
+basico_con_friccion = "Pide el plan básico después de una fricción"
+premium = "Pide el plan premium"
+premium_con_friccion = "Pide el plan premium después de una fricción"
+abandono = "Se va"
+abandono_por_friccion = "Se va por fricción"
+
+[cadena.cumple]                     # qué objetivo cumple cada desenlace; ruta = "otra" si llega por otro camino
+basico = { objetivo = "basico", ruta = "prevista" }
+basico_con_friccion = { objetivo = "basico", ruta = "prevista" }
+premium = { objetivo = "premium", ruta = "prevista" }
+premium_con_friccion = { objetivo = "premium", ruta = "prevista" }
+
+[[estados]]
+id = "inicio"
+nombre = "Llegada"
+superficies = ["portada"]
+locales = { e = "min(1, p.escribe * (p.mult_tec_bajo if nivel_tec == 'bajo' else 1))" }
+  [[estados.ramas]]
+  prob = "e"
+  va = "envio"
+  accion = "escribe por {canal}"
+  arco = "escribe"
+  [[estados.ramas]]
+  prob = "1 - e"
+  va = "FIN:abandono"
+  accion = "se va"
+
+[[estados]]
+id = "envio"
+nombre = "Envío"
+superficies = ["formulario"]
+locales = { f = "p.falla_movil if dispositivo == 'movil' and not p.arreglo else 0.0" }
+  [[estados.ramas]]
+  si = "objetivo == 'basico'"
+  prob = "1 - f"
+  va = "FIN:basico"
+  accion = "envía la solicitud del plan básico"
+  [[estados.ramas]]
+  si = "objetivo == 'premium'"
+  prob = "1 - f"
+  va = "FIN:premium"
+  accion = "envía la solicitud del plan premium"
+  [[estados.ramas]]
+  prob = "f * 0.5"
+  va = "reintento"
+  accion = "falla y reintenta"
+  regla = "R1"
+  [[estados.ramas]]
+  prob = "f * 0.5"
+  va = "FIN:abandono_por_friccion"
+  accion = "falla y se va"
+  regla = "R1"
+
+[[estados]]
+id = "reintento"
+nombre = "Reintento"
+  [[estados.ramas]]
+  si = "objetivo == 'basico'"
+  prob = "1.0"
+  va = "FIN:basico"
+  accion = "reintenta y pide el plan básico"
+  [[estados.ramas]]
+  si = "objetivo == 'premium'"
+  prob = "1.0"
+  va = "FIN:premium"
+  accion = "reintenta y pide el plan premium"
+
+[[metricas]]
+id = "pide_total"
+expr = "basico + basico_con_friccion + premium + premium_con_friccion"
+
+[[metricas]]
+id = "perdida"
+expr = "abandono_por_friccion"
+
+[[perfiles]]
+id = "P1"
+nombre = "Celular"
+texto = "Entra desde el celular a pedir su plan."
+si = "dispositivo == 'movil'"
+
+[[perfiles]]
+id = "P2"
+nombre = "Escritorio"
+texto = "Entra desde un computador a pedir su plan."
+si = "True"
+
+[[factores]]
+id = "canal"
+expr = "canal"
+
+[[factores]]
+id = "dispositivo"
+expr = "dispositivo"
+
+[[superficies]]
+id = "portada"
+
+[[superficies]]
+id = "formulario"
+
+[cobertura]
+candidatos_universo = 200
+candidatos_por_vuelta = 50
+universo_arcos = 100
+
+[cobertura.aplanada.parametros]
+movil = 0.5
+
+[sensibilidad]
+parametros = ["movil", "escribe", "falla_movil", "mult_tec_bajo"]
+metricas = ["pide_total", "perdida"]
+ordenar_por = "perdida"
+trayectorias = 3
+usuarios = 200
+
+[[hipotesis]]
+id = "arreglo"
+texto = "Arreglar el envío en celular"
+cambios = { arreglo = true }
+
+[nombres.listas]                    # no son de personas reales; separadas por género
+mujer = ["Camila", "Javiera", "Francisca", "Constanza", "Valentina", "Daniela"]
+hombre = ["Matías", "Sebastián", "Felipe", "Cristóbal", "Nicolás", "Tomás"]
+otro = ["Alex", "Ariel", "Dominique", "René", "Sasha", "Cris"]
+apellido = ["González", "Muñoz", "Rojas", "Díaz", "Pérez", "Soto"]
+
+[[nombres.casos]]                   # se aplica el primero que calza
+si = "genero == 'mujer'"
+sorteos = ["n:mujer", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'hombre'"
+sorteos = ["n:hombre", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+sorteos = ["n:otro", "a:apellido"]
+plantilla = "{n} {a}"

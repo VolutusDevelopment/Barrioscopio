@@ -1,0 +1,192 @@
+{
+  "lote": "L9",
+  "leidos": [
+    "hif/zona/api.py",
+    "hif/zona/investigar.py",
+    "hif/zona/publico.py",
+    "hif/zona/recolectar.py",
+    "hif/zona/lentes.py",
+    "hif/zona/clasificar.py",
+    "hif/zona/llm.py",
+    "hif/llaves.py",
+    "hif/consultas.py"
+  ],
+  "candidatos": [],
+  "reglas": [
+    {"texto": "Con ZONA_PUBLICO=1, cada IP tiene un tope de consultas (20 cada 10 minutos por defecto, ZONA_TOPE_IP). Pasado el tope, POST /api/investigar responde 429 «Hiciste muchas consultas seguidas. Espera unos minutos…» y la persona no obtiene reporte hasta que pasa la ventana. La IP se toma de X-Forwarded-For, así que quienes comparten salida (oficina, red móvil con NAT) comparten el cupo. Con salida: reintentar después.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/api.py:145-146", "extracto": "    if publico.limitado(request):\n        return _demasiadas()"},
+       {"cita": "hif/zona/api.py:121-122", "extracto": "def _demasiadas() -> JSONResponse:\n    return JSONResponse({\"error\": publico.DEMASIADAS}, status_code=429, headers={\"Retry-After\": str(publico.VENTANA_S)})"},
+       {"cita": "hif/zona/publico.py:123-124", "extracto": "        if len(cola) >= tope_por_ip() * max(1, veces):\n            return False"},
+       {"cita": "hif/zona/publico.py:34", "extracto": "DEMASIADAS = \"Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.\""}
+     ]},
+    {"texto": "El tope por IP cuenta cada consulta ya aceptada, aunque termine en aclaración o en error (el cupo se descuenta antes de leer el cuerpo y antes de ubicar el lugar): cada reintento tras «No encontramos…» o tras una aclaración gasta otra de las 20.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/publico.py:125", "extracto": "        cola.append(ahora)"},
+       {"cita": "hif/zona/api.py:145-150", "extracto": "    if publico.limitado(request):\n        return _demasiadas()\n    try:\n        cuerpo = await request.json()\n    except ValueError:\n        return JSONResponse({\"error\": \"JSON inválido\"}, status_code=400)"}
+     ]},
+    {"texto": "Sin pregunta el POST responde 400 «Escribe una pregunta.»: la consulta solo con lugar (o con la pregunta vacía) no avanza, aunque el lugar esté escrito. Lo valida el backend tras el tope por IP.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/api.py:155-156", "extracto": "    if not pregunta:\n        return JSONResponse({\"error\": \"Escribe una pregunta.\"}, status_code=400)"}
+     ]},
+    {"texto": "Cuerpo que no es JSON válido: 400 «JSON inválido» (lo ve la persona solo si la pantalla muestra el campo error de la respuesta; lo que muestre el front va en otro lote).",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/api.py:147-150", "extracto": "    try:\n        cuerpo = await request.json()\n    except ValueError:\n        return JSONResponse({\"error\": \"JSON inválido\"}, status_code=400)"}
+     ]},
+    {"texto": "La pregunta se corta en 500 caracteres y el lugar en 200, sin avisar: una dirección o pregunta más larga se recorta en silencio y puede ubicarse mal o responderse a medias.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/api.py:151-152", "extracto": "    pregunta = str(cuerpo.get(\"pregunta\") or \"\").strip()[:LARGO_MAXIMO]\n    lugar = str(cuerpo.get(\"lugar\") or \"\").strip()[:200]"}
+     ]},
+    {"texto": "Una excepción no capturada dentro de la investigación llega a la pantalla como evento «error» con el texto técnico «Algo falló en la investigación: {exc}»; el HTTP ya salió 200, y el stream termina sin evento «fin». La persona debe reintentar sin saber la causa.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/api.py:158-164", "extracto": "    def eventos():\n        try:\n            for e in investigar.investigar(pregunta, lugar, perfil, lente=lente):\n                yield _linea(e)\n        except Exception as exc:  # noqa: BLE001  (el error llega a la pantalla como evento)\n            log.exception(\"investigación falló\")\n            yield _linea({\"evento\": \"error\", \"mensaje\": f\"Algo falló en la investigación: {exc}\"})"}
+     ]},
+    {"texto": "Si Nominatim (OpenStreetMap) no encuentra la dirección o comuna en Chile, la investigación se corta en la etapa 2 con el error «No encontramos «X» en Chile. Prueba con calle y número, o con el nombre de la comuna.» No hay sugerencias ni lista de opciones, y el stream termina sin evento «fin». Afecta a direcciones mal escritas, sectores o localidades que OSM no tiene.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/recolectar.py:197-198", "extracto": "    if not resultados:\n        raise SinLugar(f\"No encontramos «{texto}» en Chile. Prueba con calle y número, o con el nombre de la comuna.\")"},
+       {"cita": "hif/zona/investigar.py:326-330", "extracto": "    try:\n        ubicado = recolectar.geocodificar(c.lugar)\n    except recolectar.SinLugar as exc:\n        yield _evento(\"error\", mensaje=str(exc))\n        return"}
+     ]},
+    {"texto": "Un lugar relativo sin base («cerca del aeropuerto») que no es un nombre propio no se ubica: error «puede estar en cualquier parte de Chile. Dinos la comuna o el sector». Quien no escribe comuna debe reintentar.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/recolectar.py:336-338", "extracto": "        if not ref.es_nombre_propio(referencia):\n            raise SinLugar(f\"«{texto}» puede estar en cualquier parte de Chile. Dinos la comuna o el sector: por \"\n                           f\"ejemplo, «Quilicura, {relacion} {referencia}».\")"}
+     ]},
+    {"texto": "Si Nominatim no responde (ServiceError: caído, lento o bloqueado), la consulta termina con «No pudimos ubicar el lugar (OpenStreetMap no respondió…)» y sin reporte. Nominatim se consulta de a una petición por segundo (candado global) y con timeout de 25 s (8 s de conexión): con varias personas a la vez, cada geocodificación espera su turno y puede demorar. Un resultado con buen aviso, pero sin reintento automático.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:331-333", "extracto": "    except ServiceError as exc:\n        yield _evento(\"error\", mensaje=f\"No pudimos ubicar el lugar (OpenStreetMap no respondió: {exc}).\")\n        return"},
+       {"cita": "hif/zona/recolectar.py:32", "extracto": "TIMEOUT = httpx.Timeout(25.0, connect=8.0)"},
+       {"cita": "hif/zona/recolectar.py:66", "extracto": "        espera = 1.05 - (time.monotonic() - _ultima_osm[0])"}
+     ]},
+    {"texto": "Con ZONA_PUBLICO=1, un lugar que queda a más de 25 km del centro de cualquier comuna precargada (data/lentes/*/resumen.json) no obtiene reporte: se detiene con una aclaración bloqueante «Este sitio responde solo sobre las comunas que ya tenemos cargadas…». Aplica a comunas sin carpeta de precarga, cuyo punto además no cae cerca de otra. Con salida: elegir una comuna de los botones.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:334-338", "extracto": "    if publico.activo() and not lentes.precarga_para(ubicado.comuna, ubicado.lat, ubicado.lon):\n        yield _evento(\"aclaracion\", campo=\"lugar\", bloquea=True, pregunta=publico.FUERA_DE_PRECARGAS,\n                      opciones=_opciones_lugar())\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return"},
+       {"cita": "hif/zona/lentes.py:44", "extracto": "RADIO_PRECARGA_M = 25000"},
+       {"cita": "hif/zona/lentes.py:86-92", "extracto": "    if comuna and slug(comuna) in todas:\n        return todas[slug(comuna)]\n    if lat is None or lon is None:\n        return None\n    cerca = [(distancia_m(lat, lon, *p[\"centroide\"]), p) for p in todas.values() if p.get(\"centroide\")]\n    cerca = [x for x in cerca if x[0] <= RADIO_PRECARGA_M]\n    return min(cerca, key=lambda x: x[0])[1] if cerca else None"}
+     ]},
+    {"texto": "Las opciones de la aclaración de lugar son solo las comunas de la demo (las precargas con lente asignada); las otras precargadas se tienen que escribir. Y el texto de FUERA_DE_PRECARGAS lista 16 capitales, Gran Santiago, Mejillones, Calbuco y Colina «entre otras»: quien tiene una comuna fuera de la lista no sabe si está cubierta.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:281-285", "extracto": "def _opciones_lugar() -> list[dict[str, str]]:\n    \"\"\"Los botones para elegir lugar: las comunas de la demo (las otras 48 precargadas se escriben).\"\"\"\n    return [{\"valor\": p[\"comuna\"], \"etiqueta\": f\"{lentes.LENTES[p['lente']]['icono']} {p['comuna']}\"}\n            for s, p in lentes.precargas().items() if s in lentes.LENTE_DE_PRECARGA]"},
+       {"cita": "hif/zona/publico.py:30-32", "extracto": "FUERA_DE_PRECARGAS = (\"Este sitio responde solo sobre las comunas que ya tenemos cargadas: las 16 capitales \"\n                      \"regionales, el Gran Santiago, Mejillones, Calbuco y Colina, entre otras. Escribe una de ellas \"\n                      \"o una dirección dentro de una.\")"}
+     ]},
+    {"texto": "Si la consulta no trae lugar y la clasificación tampoco lo deduce, la investigación se detiene con una aclaración bloqueante «¿Dónde? Escribe una dirección, un sector o una comuna.» (la persona debe volver a enviar con lugar). Sin IA (sitio público sin ZONA_PUBLICO_IA, o sin llave), el lugar se deduce solo por reglas: una comuna conocida o una palabra con mayúscula tras «en/de/cerca de»; una pregunta en minúsculas o sin esa forma no lo encuentra.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:314-319", "extracto": "    if not c.lugar:\n        yield _evento(\"aclaracion\", campo=\"lugar\", bloquea=True,\n                      pregunta=\"¿Dónde? Escribe una dirección, un sector o una comuna.\",\n                      opciones=_opciones_lugar())\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return"},
+       {"cita": "hif/zona/clasificar.py:68", "extracto": "    return m.group(1) if m else \"\""},
+       {"cita": "hif/zona/clasificar.py:88-89", "extracto": "        if not llm.disponible():\n            raise ServiceError(\"mistral\", \"sin llave\")"}
+     ]},
+    {"texto": "Preguntas que el clasificador marca «fuera_de_alcance» (precios, plusvalía, veredictos legales, política) no reciben reporte: solo el mensaje «Eso no lo podemos responder…». Sin IA, la clasificación es por palabras clave y puede descartar preguntas válidas.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:310-313", "extracto": "    if c.tipo == \"fuera_de_alcance\":\n        yield _evento(\"fuera_de_alcance\", mensaje=FUERA_DE_ALCANCE)\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return"},
+       {"cita": "hif/zona/investigar.py:47-49", "extracto": "FUERA_DE_ALCANCE = (\"Eso no lo podemos responder: no damos precios ni plusvalía, no damos veredictos legales sobre \"\n                    \"casos personales y no opinamos de política."}
+     ]},
+    {"texto": "Si falta el perfil (la persona no dice desde dónde pregunta), sale una aclaración no bloqueante «¿Desde dónde preguntas?»: un paso extra opcional, la búsqueda sigue.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:320-324", "extracto": "    if c.perfil == \"no_dice\":\n        yield _evento(\"aclaracion\", campo=\"perfil\", bloquea=False,\n                      pregunta=\"¿Desde dónde preguntas? Con eso ordenamos la respuesta y el siguiente paso.\","}
+     ]},
+    {"texto": "Una fuente de datos que falla en la etapa 2 (GeoIDE, INE, Sernageomin, noticias) no bota la consulta: la ficha sale con esa fuente en estado error y el motivo recortado a 200 caracteres. La persona obtiene un reporte incompleto, y solo lo ve si la pantalla muestra el estado de cada fuente.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:361-366", "extracto": "            try:\n                resultado = futuro.result()\n            except Exception as exc:  # noqa: BLE001  (una fuente caída no bota la investigación)\n                errores.append({\"id\": id_, \"nombre\": nombre, \"detalle\": str(exc)[:200]})\n                yield _evento(\"fuente\", id=id_, nombre=nombre, estado=\"error\", ms=ms, detalle=str(exc)[:200])\n                continue"}
+     ]},
+    {"texto": "No hay tiempo máximo global en la investigación: la etapa 2 espera con as_completed a todas las fuentes en paralelo, y cada servicio tiene su propio timeout (25 s en recolectar; 120 s en llm). Una fuente lenta mantiene la pantalla en «Investigar» hasta que responde o expira.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:355-358", "extracto": "    with ThreadPoolExecutor(max_workers=len(tareas)) as pool:\n        inicio = time.monotonic()\n        futuros = {pool.submit(t[2][0], *t[2][1:]): t for t in tareas}\n        for futuro in as_completed(futuros):"},
+       {"cita": "hif/zona/llm.py:148", "extracto": "        h.timeout = 120.0"}
+     ]},
+    {"texto": "Si fallan las herramientas de la lente (proyectos, tablero, aire, reportes, acciones), el mapa y el tablero no se dibujan: solo queda la ficha y un evento «fuente lente» en error. El reporte llega sin mapa de proyectos.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:378-382", "extracto": "    try:\n        extra = herramientas_lente(c, ubicado, datos)\n    except Exception as exc:  # noqa: BLE001  (las herramientas de la lente no botan la ficha)\n        extra = {}\n        yield _evento(\"fuente\", id=\"lente\", nombre=\"Herramientas de la lente\", estado=\"error\", ms=0, detalle=str(exc)[:200])"}
+     ]},
+    {"texto": "Con ZONA_PUBLICO=1 sin ZONA_PUBLICO_IA=1 (o sin llaves de Mistral/Gemini, o agotado el tope diario de ZONA_IA_LLAMADAS_DIA, 300): el reporte sale sin la explicación «En simple»: «La explicación en lenguaje simple no está disponible ahora. La ficha de abajo trae los datos…». Quien esperaba una respuesta redactada solo recibe la ficha. Tampoco hay búsqueda web (radar, pista) en modo público.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:239-242", "extracto": "def explicar(c: Clasificacion, ficha: Ficha, uso: llm.Uso | None = None) -> dict[str, Any]:\n    if not llm.disponible():\n        log.warning(\"Falta MISTRAL_API_KEY en .env: la ficha sale igual, sin la explicación.\")\n        return {\"disponible\": False, \"motivo\": SIN_EXPLICACION}"},
+       {"cita": "hif/zona/investigar.py:235-236", "extracto": "SIN_EXPLICACION = (\"La explicación en lenguaje simple no está disponible ahora. \"\n                   \"La ficha de abajo trae los datos, cada uno con su fuente.\")"},
+       {"cita": "hif/zona/llm.py:104-109", "extracto": "def disponible() -> bool:\n    \"\"\"Hay con qué redactar: Mistral o Gemini. En el sitio público (hif/zona/publico.py), solo con ZONA_PUBLICO_IA=1 y\n    mientras quede cupo del día; si no, no se llama a ninguna IA, aunque estén las llaves.\"\"\"\n    if not (not config.missing(\"mistral\") or con_respaldo()):\n        return False\n    return not publico.activo() or (publico.ia() and _queda_cupo())"},
+       {"cita": "hif/zona/llm.py:112-114", "extracto": "def busqueda_web_disponible() -> bool:\n    \"\"\"La búsqueda web es solo de Mistral.\"\"\"\n    return not config.missing(\"mistral\") and not publico.activo()"}
+     ]},
+    {"texto": "Si la explicación con IA falla (servicio, JSON, clave) o ninguna cita del modelo se puede verificar, la persona recibe «No pudimos comprobar una explicación con las fuentes. Revisa la ficha» o la misma frase de SIN_EXPLICACION; hay un reintento si las citas no calzan. Con salida: la ficha sigue válida.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:399-401", "extracto": "    except (ServiceError, ValueError, KeyError) as exc:\n        log.warning(\"La explicación no se pudo generar (%s). La ficha sigue válida.\", exc)\n        respuesta = {\"disponible\": False, \"motivo\": SIN_EXPLICACION}"},
+       {"cita": "hif/zona/investigar.py:269-271", "extracto": "            \"respuesta\": titular if puntos else\n            \"No pudimos comprobar una explicación con las fuentes. Revisa la ficha: cada dato trae su fuente.\","}
+     ]},
+    {"texto": "Si el cliente llama a /api/investigar con una llave de API (hif.llave), no pasa por el tope por IP pero sí por el tope diario de la llave: pasado el tope, 429 con Retry-After hasta la medianoche; con API_LLAVES=exigir, sin llave válida el middleware responde 401. Solo aplica a /v1 y /mcp para el 401; para /api/investigar el tope por IP es el que importa.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/llaves.py:382-384", "extracto": "            await _responder(send, 429, TOPES[cuenta[\"motivo\"]],\n                             [(b\"retry-after\", str(segundos_a_medianoche()).encode()), *cupo])"},
+       {"cita": "hif/zona/publico.py:135-136", "extracto": "    if request.scope.get(\"hif.llave\"):  # quien trae llave de la API tiene su propio tope diario (hif/llaves.py)\n        return False"}
+     ]},
+    {"texto": "Una comuna o dirección fuera de las 345 comunas con carpeta en data/lentes (la comuna que falta de las 346) en modo local sigue respondiendo con servicios en vivo, pero sin datos precargados (SEIA, SMA): la ficha sale con menos datos (lente «ciudad» por defecto). En modo público ni siquiera responde si queda a más de 25 km de otra precarga. Qué comuna falta no se pudo confirmar en este lote.",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "hif/zona/lentes.py:101-108", "extracto": "def elegir(dicha: str, comuna: str = \"\", lat: float | None = None, lon: float | None = None) -> tuple[str, str]:\n    \"\"\"La lente final y por qué: la que dice la pregunta; si no dice, la del territorio precargado; si no, ciudad.\"\"\"\n    if dicha in LENTES:\n        return dicha, \"la pregunta\"\n    p = precarga_para(comuna, lat, lon)\n    if p:\n        return p[\"lente\"], f\"los datos precargados de {p['comuna']}\"\n    return \"ciudad\", \"por defecto\""},
+       {"cita": "hif/zona/comunas.py:1", "extracto": "\"\"\"Comunas comparadas (#128): el índice comparativo de las 346 comunas (hif/zona/indice.py, #119) sobre sus límites"}
+     ]},
+    {"texto": "Una consulta por sol («¿va a haber sol mañana?») o por ranking de seguridad se responde sin IA, y la clasificación por IA que la descarta como «fuera de alcance» se corrige por regla; sin esas reglas esas preguntas caían en «no lo podemos responder» (ya parcheado).",
+     "friccion": false,
+     "evidencia": [
+       {"cita": "hif/zona/investigar.py:304-305", "extracto": "    if c.tipo == \"fuera_de_alcance\" and asoleo.detectar(c.pregunta):\n        c.tipo, c.motivo = \"general\", \"Quiere saber si va a haber sol en un punto a una hora.\""}
+     ]},
+    {"texto": "El modo público está pensado para no gastar: sin ZONA_PUBLICO_IA ni NOTICIAS ni VOZ no se llama a ningún servicio pagado aunque haya llaves; las respuestas anonimizan titulares personas naturales (el nombre del titular de un proyecto aparece como «titular persona natural»).",
+     "friccion": false,
+     "evidencia": [
+       {"cita": "hif/zona/publico.py:5-7", "extracto": "- solo se responde sobre las comunas precargadas (data/lentes/, o un punto a menos de 25 km de una);\n- no se llama a ningún servicio pagado, aunque sus llaves estén en el entorno: ni la IA (la ficha sale sin la"}
+     ]}
+  ],
+  "objetivos": [
+    {"id": "obtener_reporte", "texto": "Obtener el reporte de una comuna o dirección (ficha, mapa de proyectos y explicación en simple)",
+     "entrada": "/ (caja de consulta de la portada → POST /api/investigar)",
+     "exito": "eventos de etapa 1 a 4, ficha, proyectos y respuesta, hasta el evento «fin»",
+     "rutas": ["comuna", "dirección", "sector con referencia («cerca de…»)", "esquina («A con B»)"],
+     "requisitos": [
+       {"texto": "Una pregunta no vacía (hasta 500 caracteres)",
+        "evidencia": [{"cita": "hif/zona/api.py:155-156", "extracto": "    if not pregunta:\n        return JSONResponse({\"error\": \"Escribe una pregunta.\"}, status_code=400)"}]},
+       {"texto": "Un lugar que OpenStreetMap ubique en Chile (comuna, dirección o sector)",
+        "evidencia": [{"cita": "hif/zona/recolectar.py:197-198", "extracto": "    if not resultados:\n        raise SinLugar(f\"No encontramos «{texto}» en Chile."}]},
+       {"texto": "En el sitio público, un lugar dentro de una comuna precargada o a menos de 25 km de una",
+        "evidencia": [{"cita": "hif/zona/investigar.py:334", "extracto": "    if publico.activo() and not lentes.precarga_para(ubicado.comuna, ubicado.lat, ubicado.lon):"}]},
+       {"texto": "No superar 20 consultas por IP cada 10 minutos en el sitio público",
+        "evidencia": [{"cita": "hif/zona/publico.py:96-100", "extracto": "    \"\"\"Consultas por IP cada 10 minutos (ZONA_TOPE_IP, 20 por defecto).\"\"\"\n    try:\n        return max(1, int(os.environ.get(\"ZONA_TOPE_IP\", \"20\")))"}]}
+     ],
+     "evidencia": [{"cita": "hif/zona/api.py:603", "extracto": "    Route(\"/api/investigar\", investigar_ruta, methods=[\"POST\"]),"}]}
+  ],
+  "pantallas": [
+    {"id": "stream_investigar", "ruta": "POST /api/investigar", "texto": "Respuesta NDJSON, un evento por línea: etapa, clasificacion, lugar, lente, fuente, ficha, proyectos, afectacion, tablero, promesa, acciones, reportes_vecinos, cielo, respuesta, fin; también aclaracion, fuera_de_alcance y error.",
+     "como_llegar": [],
+     "elementos": [],
+     "evidencia": [{"cita": "hif/zona/api.py:166-167", "extracto": "    return StreamingResponse(eventos(), media_type=\"application/x-ndjson\",\n                             headers={\"Cache-Control\": \"no-store\", \"X-Accel-Buffering\": \"no\"})"}]}
+  ],
+  "entorno": [
+    {"id": "zona_publico", "texto": "ZONA_PUBLICO=1 enciende el modo público: solo lo precargado, sin servicios pagados, con tope por IP; sin la variable es la demo local sin topes",
+     "valores": ["ZONA_PUBLICO=1", "sin ZONA_PUBLICO"],
+     "evidencia": [{"cita": "hif/zona/publico.py:39-40", "extracto": "def activo() -> bool:\n    return os.environ.get(\"ZONA_PUBLICO\", \"\").strip().lower() in (\"1\", \"true\", \"si\", \"sí\")"}]}
+  ],
+  "audiencia": [
+    {"texto": "Vecinos que preguntan por su casa o barrio («¿Qué van a construir cerca de mi casa?», «Soy pescador…»): los ejemplos y perfiles hablan en lenguaje cotidiano, con perfiles vivo_aqui, busco_vivir, trabajo_aqui y construyo.",
+     "evidencia": [{"cita": "hif/zona/api.py:101-103", "extracto": "EJEMPLOS = [\n    {\"lugar\": \"Buin\", \"pregunta\": \"¿Qué van a construir cerca de mi casa?\", \"perfil\": \"vivo_aqui\"},"}]}
+  ],
+  "pendientes": [
+    "No pude confirmar cuál es la comuna que falta de las 346 (hay 345 carpetas con resumen.json o un número cercano; data/comunas/cabeceras.json tiene 344 entradas): la comparación de listas quedó sin ejecutar.",
+    "No sé cuántas consultas reales por IP pasan de 20 en 10 minutos ni cuántos usuarios comparten IP (NAT móvil, oficinas): es un dato de producción.",
+    "Qué muestra el front del evento «error», de «aclaracion» y del 429/400 se decide en el dashboard (otro lote); aquí solo consta lo que el backend emite.",
+    "Si Nominatim bloquea o limita la IP del servidor en producción (1 petición/s, User-Agent genérico «hif-zona-prototipo/0.1») no se sabe desde el código.",
+    "Qué variables hay realmente en producción (ZONA_PUBLICO, ZONA_PUBLICO_IA, MISTRAL_API_KEY) no está en el repo: docs/DESPLIEGUE.md no se abrió en este lote.",
+    "El motor listó 41 candidatos (34 en api.py, 7 en investigar.py) sin id; no hay respuesta por id, se revisaron a mano y cada fricción va en reglas."
+  ]
+}

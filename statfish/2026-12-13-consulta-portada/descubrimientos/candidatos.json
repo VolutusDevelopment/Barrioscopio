@@ -1,0 +1,3419 @@
+{
+ "version": 1,
+ "tope_por_lote": 140,
+ "flujo": [
+  "dashboard/src/App.tsx",
+  "dashboard/src/api.ts",
+  "dashboard/src/componentes/BarraConsulta.tsx",
+  "dashboard/src/componentes/Inicio.tsx",
+  "dashboard/src/componentes/Reporte.tsx",
+  "hif/zona/api.py",
+  "hif/zona/investigar.py"
+ ],
+ "resumen": {
+  "encontrados": 966,
+  "fuera_del_flujo": 559,
+  "candidatos": 366,
+  "fuera_del_tope": 41,
+  "por_tipo": {
+   "si_falta": 134,
+   "captura": 49,
+   "espera": 49,
+   "salida": 42,
+   "dependencia": 41,
+   "aviso": 26,
+   "error_http": 23,
+   "estado_url": 16,
+   "bloqueo": 15,
+   "validacion": 12,
+   "limite": 5,
+   "oculto": 1
+  }
+ },
+ "tipos": {
+  "error_http": "una respuesta 4xx o 5xx, o el código que la revisa",
+  "captura": "un error capturado: puede perderse en silencio",
+  "aviso": "un aviso de error que ve el usuario",
+  "espera": "una espera, un tope de tiempo o una cuenta regresiva",
+  "validacion": "una validación que puede rechazar lo que escribe el usuario",
+  "limite": "un límite de uso o un estado que impide seguir",
+  "si_falta": "si falta un dato, no muestra o no hace nada, y no avisa",
+  "salida": "una salida del sitio: otra pestaña, otra app u otro dominio",
+  "dependencia": "algo que puede faltar: un script ajeno, un permiso o una API del navegador",
+  "estado_url": "un estado que viaja entre páginas y se puede perder",
+  "sin_js": "algo que no existe, o no responde, hasta que corre el JavaScript",
+  "bloqueo": "un control que se apaga o un paso que no avanza",
+  "oculto": "algo que se esconde en algún tamaño de pantalla",
+  "enlace_roto": "un enlace interno a una página que no está en el repo"
+ },
+ "seguimiento": {
+  "imports": [
+   "css",
+   "html",
+   "js",
+   "mjs",
+   "ts",
+   "tsx"
+  ],
+  "tipos": [],
+  "sin_seguir": [
+   "py",
+   "rs"
+  ]
+ },
+ "candidatos": [
+  {
+   "id": "C1",
+   "lote": "L1",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/BarraConsulta.tsx:42",
+   "extracto": "if (!otro.trim()) return;"
+  },
+  {
+   "id": "C2",
+   "lote": "L1",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/BarraConsulta.tsx:103",
+   "extracto": "<input id=\"otro-lugar\" autoFocus value={otro} maxLength={200} placeholder=\"Otro lugar, p. ej. Copiapó\""
+  },
+  {
+   "id": "C3",
+   "lote": "L1",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/BarraConsulta.tsx:106",
+   "extracto": "<button type=\"submit\" disabled={!otro.trim()}>Agregar</button>"
+  },
+  {
+   "id": "C4",
+   "lote": "L1",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:53",
+   "extracto": "onClick={inv && onLugar ? () => onLugar(inv) : undefined} disabled={!inv || !onLugar}>"
+  },
+  {
+   "id": "C5",
+   "lote": "L1",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:91",
+   "extracto": "if (!el) return;"
+  },
+  {
+   "id": "C6",
+   "lote": "L1",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:112",
+   "extracto": "if (!texto.trim()) return;"
+  },
+  {
+   "id": "C7",
+   "lote": "L1",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:120",
+   "extracto": ": estado === \"error\" ? (compacta ? \"AnIA no respondió. Escribe de nuevo para reintentar.\" : `No pudimos hablar con AnIA: ${error}`)"
+  },
+  {
+   "id": "C8",
+   "lote": "L1",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:144",
+   "extracto": "<ol className={recortar ? \"hilo hilo-plegado\" : \"hilo\"} ref={hilo} aria-live=\"polite\" aria-label=\"Conversación con el agente\">"
+  },
+  {
+   "id": "C9",
+   "lote": "L1",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:156",
+   "extracto": "{agente.sinMicrofono && <p className=\"aviso aviso-microfono\" role=\"alert\">{agente.sinMicrofono}</p>}"
+  },
+  {
+   "id": "C10",
+   "lote": "L1",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:166",
+   "extracto": "<textarea id={compacta ? \"mensaje-panel\" : \"mensaje\"} className=\"caja-texto\" rows={compacta ? 1 : 2} maxLength={1000}"
+  },
+  {
+   "id": "C11",
+   "lote": "L1",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Conversacion.tsx:199",
+   "extracto": "<button className=\"enviar\" type=\"submit\" disabled={!texto.trim()} aria-label=\"Enviar\">"
+  },
+  {
+   "id": "C12",
+   "lote": "L1",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Inicio.tsx:21",
+   "extracto": "if (!perfiles.length) return null;"
+  },
+  {
+   "id": "C13",
+   "lote": "L1",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Inicio.tsx:87",
+   "extracto": "if (!salud) return null;"
+  },
+  {
+   "id": "C14",
+   "lote": "L1",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/Inicio.tsx:130",
+   "extracto": "<textarea id=\"pregunta\" className=\"caja-texto\" rows={2} maxLength={500} value={pregunta} autoFocus"
+  },
+  {
+   "id": "C15",
+   "lote": "L1",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/Inicio.tsx:143",
+   "extracto": "<input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200}"
+  },
+  {
+   "id": "C16",
+   "lote": "L1",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Inicio.tsx:146",
+   "extracto": "<button className=\"enviar\" type=\"submit\" disabled={!listo} aria-label=\"Investigar\">"
+  },
+  {
+   "id": "C17",
+   "lote": "L1",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/Valoracion.tsx:21",
+   "extracto": "} catch {"
+  },
+  {
+   "id": "C18",
+   "lote": "L1",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Valoracion.tsx:31",
+   "extracto": "if (paso === \"error\") return <p className=\"valoracion nota\">No pudimos guardar tu respuesta. Igual, gracias.</p>;"
+  },
+  {
+   "id": "C19",
+   "lote": "L1",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/Valoracion.tsx:36",
+   "extracto": "<textarea id={`falta-${consulta}`} rows={2} maxLength={600} value={comentario} onChange={(e) => setComentario(e.target.value)}"
+  },
+  {
+   "id": "C20",
+   "lote": "L1",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Valoracion.tsx:39-40",
+   "extracto": "<button type=\"submit\" className=\"boton-secundario\" disabled={paso === \"enviando\"}>Enviar</button>"
+  },
+  {
+   "id": "C21",
+   "lote": "L1",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Valoracion.tsx:48-49",
+   "extracto": "<button type=\"button\" className=\"valoracion-boton\" disabled={paso === \"enviando\"} onClick={() => void enviar(true)}>Sí</button>"
+  },
+  {
+   "id": "C22",
+   "lote": "L2",
+   "tipos": [
+    "oculto"
+   ],
+   "cita": "dashboard/src/componentes/actuar.css:19",
+   "extracto": ".actuar-datos summary::-webkit-details-marker { display: none; }"
+  },
+  {
+   "id": "C23",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/App.tsx:48",
+   "extracto": "const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === \"1\";"
+  },
+  {
+   "id": "C24",
+   "lote": "L5",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/App.tsx:120",
+   "extracto": "const q = new URLSearchParams(window.location.search);"
+  },
+  {
+   "id": "C25",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/App.tsx:131",
+   "extracto": "const pedido = useRef<AbortController | null>(null);"
+  },
+  {
+   "id": "C26",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/App.tsx:138-139",
+   "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));"
+  },
+  {
+   "id": "C27",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/App.tsx:187",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C28",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/App.tsx:191",
+   "extracto": "if (control.signal.aborted) return;"
+  },
+  {
+   "id": "C29",
+   "lote": "L5",
+   "tipos": [
+    "captura",
+    "si_falta",
+    "aviso"
+   ],
+   "cita": "dashboard/src/App.tsx:200-202",
+   "extracto": "}).catch((e) => {"
+  },
+  {
+   "id": "C30",
+   "lote": "L5",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/App.tsx:344",
+   "extracto": "if (window.location.search) window.history.replaceState(null, \"\", window.location.pathname);"
+  },
+  {
+   "id": "C31",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/App.tsx:350",
+   "extracto": "if (!base) return;"
+  },
+  {
+   "id": "C32",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/App.tsx:360",
+   "extracto": "if (!s.aclaracion || !actual) return;"
+  },
+  {
+   "id": "C33",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/App.tsx:369",
+   "extracto": "if (!p) return;"
+  },
+  {
+   "id": "C34",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/App.tsx:376",
+   "extracto": "if (!es.length) return;"
+  },
+  {
+   "id": "C35",
+   "lote": "L5",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/App.tsx:415",
+   "extracto": "<p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>"
+  },
+  {
+   "id": "C36",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/actuar.ts:8",
+   "extracto": "const API = `${import.meta.env.BASE_URL}api`;"
+  },
+  {
+   "id": "C37",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/actuar.ts:61",
+   "extracto": "const detalle = await r.json().catch(() => ({}));"
+  },
+  {
+   "id": "C38",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/actuar.ts:65",
+   "extracto": "export async function pedirPlan(cuerpo: unknown, senal?: AbortSignal): Promise<PlanAccion> {"
+  },
+  {
+   "id": "C39",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/actuar.ts:69",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C40",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/actuar.ts:78",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C41",
+   "lote": "L5",
+   "tipos": [
+    "dependencia",
+    "captura"
+   ],
+   "cita": "dashboard/src/actuar.ts:141-142",
+   "extracto": "return { ...SIN_DATOS, ...JSON.parse(localStorage.getItem(CLAVE_DATOS) ?? \"{}\") };"
+  },
+  {
+   "id": "C42",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/actuar.ts:148-149",
+   "extracto": "if (d) localStorage.setItem(CLAVE_DATOS, JSON.stringify(d));"
+  },
+  {
+   "id": "C43",
+   "lote": "L5",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/actuar.ts:218",
+   "extracto": "const n = /^\\D*(\\d{1,2})\\D*$/.exec(t);"
+  },
+  {
+   "id": "C44",
+   "lote": "L5",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/actuar.ts:277",
+   "extracto": "return `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;"
+  },
+  {
+   "id": "C45",
+   "lote": "L5",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/actuar.ts:280",
+   "extracto": "export const whatsapp = (texto: string) => `https://wa.me/?text=${encodeURIComponent(texto)}`;"
+  },
+  {
+   "id": "C46",
+   "lote": "L5",
+   "tipos": [
+    "salida",
+    "si_falta"
+   ],
+   "cita": "dashboard/src/actuar.ts:284-285",
+   "extracto": "const w = window.open(\"\", \"_blank\", \"width=820,height=900\");"
+  },
+  {
+   "id": "C47",
+   "lote": "L5",
+   "tipos": [
+    "estado_url",
+    "dependencia"
+   ],
+   "cita": "dashboard/src/actuar.ts:298-299",
+   "extracto": "const q = new URLSearchParams({ lugar, pregunta });"
+  },
+  {
+   "id": "C48",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/actuar.ts:319",
+   "extracto": "const t = JSON.parse(localStorage.getItem(CLAVE_TRAMITES) ?? \"[]\");"
+  },
+  {
+   "id": "C49",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/actuar.ts:321",
+   "extracto": "} catch {"
+  },
+  {
+   "id": "C50",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/actuar.ts:327",
+   "extracto": "localStorage.setItem(CLAVE_TRAMITES, JSON.stringify(t));"
+  },
+  {
+   "id": "C51",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/actuar.ts:360",
+   "extracto": "setTimeout(() => URL.revokeObjectURL(url), 1000);"
+  },
+  {
+   "id": "C52",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/actuar.ts:369-371",
+   "extracto": "if (!puedeAvisar()) return false;"
+  },
+  {
+   "id": "C53",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/actuar.ts:378",
+   "extracto": "if (!puedeAvisar() || Notification.permission !== \"granted\") return;"
+  },
+  {
+   "id": "C54",
+   "lote": "L5",
+   "tipos": [
+    "limite"
+   ],
+   "cita": "dashboard/src/actuar.ts:384-386",
+   "extracto": "const toca = faltan < 0 ? \"vencido\" : faltan <= 1 ? \"vence-pronto\" : \"\";"
+  },
+  {
+   "id": "C55",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/actuar.ts:391",
+   "extracto": "} catch {"
+  },
+  {
+   "id": "C56",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/actuar.ts:404",
+   "extracto": "const reloj = window.setInterval(revisar, 60 * 60 * 1000);"
+  },
+  {
+   "id": "C57",
+   "lote": "L5",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/agente.ts:21",
+   "extracto": "const m = /^\\/mejoras?(?=$|[\\s:,.-])[\\s:,.-]*/i.exec(texto.trim());"
+  },
+  {
+   "id": "C58",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/agente.ts:45",
+   "extracto": "const ESPERA_RESPUESTA = 10_000; // ms: si AnIA no responde (p. ej. usó skip_turn), el turnero no se queda esperando"
+  },
+  {
+   "id": "C59",
+   "lote": "L5",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/agente.ts:55",
+   "extracto": "const POR_TURNOS = typeof window !== \"undefined\" && new URLSearchParams(window.location.search).get(\"microfono\") === \"turnos\";"
+  },
+  {
+   "id": "C60",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/agente.ts:86",
+   "extracto": "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {"
+  },
+  {
+   "id": "C61",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/agente.ts:90",
+   "extracto": "const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });"
+  },
+  {
+   "id": "C62",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/agente.ts:93",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C63",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:181",
+   "extracto": "if (!message?.trim()) return;"
+  },
+  {
+   "id": "C64",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:187",
+   "extracto": "if (normal(message) === normal(ref.current.saludo)) return; // el saludo ya está en el hilo"
+  },
+  {
+   "id": "C65",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:193-194",
+   "extracto": "if (message.trimStart().startsWith(AVISO)) return; // el eco de un aviso: en el hilo ya está «✓ Copiapó listo»"
+  },
+  {
+   "id": "C66",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:241",
+   "extracto": "if (!ref.current.voz || c.status !== \"connected\" || !c.isSpeaking) return;"
+  },
+  {
+   "id": "C67",
+   "lote": "L5",
+   "tipos": [
+    "si_falta",
+    "espera"
+   ],
+   "cita": "dashboard/src/agente.ts:249-250",
+   "extracto": "if (hablando || !callada) return;"
+  },
+  {
+   "id": "C68",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/agente.ts:253",
+   "extracto": "}, 500);"
+  },
+  {
+   "id": "C69",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:258",
+   "extracto": "if (e.key !== \"Escape\") return;"
+  },
+  {
+   "id": "C70",
+   "lote": "L5",
+   "tipos": [
+    "si_falta",
+    "espera"
+   ],
+   "cita": "dashboard/src/agente.ts:275-276",
+   "extracto": "if (!narrando || !voz || !conectado) return;"
+  },
+  {
+   "id": "C71",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/agente.ts:289",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C72",
+   "lote": "L5",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/agente.ts:314-315",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C73",
+   "lote": "L5",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/agente.ts:322-323",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C74",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/agente.ts:327-329",
+   "extracto": "if (import.meta.env.DEV) (window as unknown as { __anIA: unknown }).__anIA = herramientas.current; // pruebas de punta a punta"
+  },
+  {
+   "id": "C75",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/agente.ts:346",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C76",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:355",
+   "extracto": "if (avisos.current.some((x) => x.clave === a.clave)) return;"
+  },
+  {
+   "id": "C77",
+   "lote": "L5",
+   "tipos": [
+    "si_falta",
+    "espera"
+   ],
+   "cita": "dashboard/src/agente.ts:361-362",
+   "extracto": "if (!hayAvisos) return;"
+  },
+  {
+   "id": "C78",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:377",
+   "extracto": "if (ocupado) return;"
+  },
+  {
+   "id": "C79",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/agente.ts:387",
+   "extracto": "}, 400);"
+  },
+  {
+   "id": "C80",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/agente.ts:394",
+   "extracto": "const t = setInterval(() => {"
+  },
+  {
+   "id": "C81",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:396-397",
+   "extracto": "if (c.status !== \"connected\" || c.isSpeaking || avisos.current.length) return;"
+  },
+  {
+   "id": "C82",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/agente.ts:405",
+   "extracto": "if (!t) return;"
+  },
+  {
+   "id": "C83",
+   "lote": "L5",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/agente.ts:417",
+   "extracto": ".catch((e) => agregar({ id: id(), tipo: \"aviso\", texto: `No pudimos guardar tu sugerencia: ${(e as Error).message}` }));"
+  },
+  {
+   "id": "C84",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/api.ts:7",
+   "extracto": "const API = `${import.meta.env.BASE_URL}api`;"
+  },
+  {
+   "id": "C85",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/api.ts:12-15",
+   "extracto": "let s = localStorage.getItem(\"lqv:sesion\");"
+  },
+  {
+   "id": "C86",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/api.ts:18",
+   "extracto": "} catch {"
+  },
+  {
+   "id": "C87",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:25",
+   "extracto": "if (!r.ok) throw new Error(`La API respondió ${r.status}`);"
+  },
+  {
+   "id": "C88",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:32",
+   "extracto": "if (!r.ok) throw new Error(`La API respondió ${r.status}`);"
+  },
+  {
+   "id": "C89",
+   "lote": "L5",
+   "tipos": [
+    "estado_url",
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:38-39",
+   "extracto": "const r = await fetch(`${API}/comunas?${new URLSearchParams(q as Record<string, string>)}`);"
+  },
+  {
+   "id": "C90",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:46",
+   "extracto": "if (!r.ok) throw new Error(`La API respondió ${r.status}`);"
+  },
+  {
+   "id": "C91",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:54",
+   "extracto": "senal?: AbortSignal,"
+  },
+  {
+   "id": "C92",
+   "lote": "L5",
+   "tipos": [
+    "error_http",
+    "captura"
+   ],
+   "cita": "dashboard/src/api.ts:63-64",
+   "extracto": "if (!r.ok || !r.body) {"
+  },
+  {
+   "id": "C93",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/api.ts:84",
+   "extracto": "const detalle = await r.json().catch(() => ({}));"
+  },
+  {
+   "id": "C94",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:91",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C95",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:100",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C96",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:110",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C97",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:119",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C98",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:124",
+   "extracto": "export async function comparar(cuerpo: unknown, senal?: AbortSignal): Promise<{ resumen: string; con_ia: boolean; motivo?: string }> {"
+  },
+  {
+   "id": "C99",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:128",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C100",
+   "lote": "L5",
+   "tipos": [
+    "espera",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/api.ts:133-134",
+   "extracto": "export async function cuadra(lat: number, lon: number, radio: number, senal?: AbortSignal): Promise<Cuadra> {"
+  },
+  {
+   "id": "C101",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:136",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C102",
+   "lote": "L5",
+   "tipos": [
+    "espera",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/api.ts:141-142",
+   "extracto": "export async function edificiosCuadra(lat: number, lon: number, radio: number, senal?: AbortSignal): Promise<EdificiosCuadra> {"
+  },
+  {
+   "id": "C103",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:144",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C104",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:149",
+   "extracto": "export async function simularEdificio(entrada: EntradaSimulacion, senal?: AbortSignal): Promise<Simulacion> {"
+  },
+  {
+   "id": "C105",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:153",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C106",
+   "lote": "L5",
+   "tipos": [
+    "estado_url"
+   ],
+   "cita": "dashboard/src/api.ts:158",
+   "extracto": "new URLSearchParams({ lat: String(lat), lon: String(lon), radio: String(radio) });"
+  },
+  {
+   "id": "C107",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:161",
+   "extracto": "export async function expedienteSeia(id: string, senal?: AbortSignal): Promise<ExpedienteSeia> {"
+  },
+  {
+   "id": "C108",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:163",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C109",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:168",
+   "extracto": "export async function normaCuadra(lat: number, lon: number, radio: number, senal?: AbortSignal): Promise<NormaCuadra> {"
+  },
+  {
+   "id": "C110",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:170",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C111",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:175",
+   "extracto": "export async function alturasCuadra(lat: number, lon: number, radio: number, senal?: AbortSignal): Promise<AlturasCuadra> {"
+  },
+  {
+   "id": "C112",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:177",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C113",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/api.ts:184",
+   "extracto": "senal?: AbortSignal): Promise<InterpretacionCuadra> {"
+  },
+  {
+   "id": "C114",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:188",
+   "extracto": "if (!r.ok) throw await error(r);"
+  },
+  {
+   "id": "C115",
+   "lote": "L5",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/api.ts:199",
+   "extracto": "if (!r.ok) throw new Error(`La API respondió ${r.status}`);"
+  },
+  {
+   "id": "C116",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/carga.ts:6-8",
+   "extracto": "const MINIMO_MS = 1200;"
+  },
+  {
+   "id": "C117",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/carga.ts:14",
+   "extracto": "if (pedida) return;"
+  },
+  {
+   "id": "C118",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/carga.ts:19-22",
+   "extracto": "window.setTimeout(() => {"
+  },
+  {
+   "id": "C119",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/carga.ts:26",
+   "extracto": "window.setTimeout(quitarCarga, MAXIMO_MS);"
+  },
+  {
+   "id": "C120",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/clima.ts:40",
+   "extracto": "if (!hay.length) return null;"
+  },
+  {
+   "id": "C121",
+   "lote": "L5",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/comunas.ts:36",
+   "extracto": "return `${import.meta.env.BASE_URL}indice${comuna ? `?${new URLSearchParams({ comuna })}` : \"\"}`;"
+  },
+  {
+   "id": "C122",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/hoja.ts:37",
+   "extracto": "if (!g) return;"
+  },
+  {
+   "id": "C123",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/hoja.ts:41",
+   "extracto": "if (!g.movio || cancelado) return;"
+  },
+  {
+   "id": "C124",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/hoja.ts:50",
+   "extracto": "window.setTimeout(() => { ignorarClic.current = false; }, 350);"
+  },
+  {
+   "id": "C125",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/hoja.ts:62",
+   "extracto": "if (!hoja || !window.matchMedia(MOVIL).matches) return;"
+  },
+  {
+   "id": "C126",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/hoja.ts:68-69",
+   "extracto": "if (!g || !el) return;"
+  },
+  {
+   "id": "C127",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:46",
+   "extracto": "if (!t) return false;"
+  },
+  {
+   "id": "C128",
+   "lote": "L5",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:65",
+   "extracto": "const controles = useRef(new Map<string, AbortController>());"
+  },
+  {
+   "id": "C129",
+   "lote": "L5",
+   "tipos": [
+    "si_falta",
+    "espera"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:81-82",
+   "extracto": "if (!inv) return;"
+  },
+  {
+   "id": "C130",
+   "lote": "L5",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:93",
+   "extracto": ".catch((err) => {"
+  },
+  {
+   "id": "C131",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:98",
+   "extracto": "if (control.signal.aborted) return; // la quitaron o empezó una consulta nueva: no se avisa"
+  },
+  {
+   "id": "C132",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:112",
+   "extracto": "if (!proxima || corriendo >= MAX_EN_CURSO) return;"
+  },
+  {
+   "id": "C133",
+   "lote": "L5",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/investigaciones.ts:148",
+   "extracto": "if (!vieja) return;"
+  },
+  {
+   "id": "C134",
+   "lote": "L5",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/main.tsx:11",
+   "extracto": "if (new URLSearchParams(window.location.search).has(\"diag\")) mostrarDiagnostico();"
+  },
+  {
+   "id": "C135",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/main.tsx:14",
+   "extracto": "(window as unknown as { CESIUM_BASE_URL: string }).CESIUM_BASE_URL = `${import.meta.env.BASE_URL}cesium/`;"
+  },
+  {
+   "id": "C136",
+   "lote": "L5",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/main.tsx:24",
+   "extracto": "const ruta = window.location.pathname.slice(import.meta.env.BASE_URL.length - 1).replace(/\\/+$/, \"\");"
+  },
+  {
+   "id": "C137",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Acciones.tsx:6",
+   "extracto": "if (!items.length) return null;"
+  },
+  {
+   "id": "C138",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Acciones.tsx:34",
+   "extracto": "<strong>{d.url ? <a href={d.url} target=\"_blank\" rel=\"noreferrer\">{d.nombre}</a> : d.nombre}</strong>"
+  },
+  {
+   "id": "C139",
+   "lote": "L6",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Acciones.tsx:50",
+   "extracto": "<button key={o.valor} type=\"button\" className=\"chip\" disabled={deshabilitado} onClick={() => onElegir(o.valor)}>"
+  },
+  {
+   "id": "C140",
+   "lote": "L6",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:35",
+   "extracto": "const [recordar, setRecordar] = useState(() => !!localStorage.getItem(\"hif.actuar.datos\"));"
+  },
+  {
+   "id": "C141",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:40",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C142",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:42",
+   "extracto": "pedirPlan(cuerpo, control.signal).then(setPlan).catch((e) => {"
+  },
+  {
+   "id": "C143",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:60",
+   "extracto": "if (!pedido || !plan) return;"
+  },
+  {
+   "id": "C144",
+   "lote": "L6",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:82",
+   "extracto": "{error && <p className=\"aviso aviso-error\">No pudimos armar los pasos: {error}</p>}"
+  },
+  {
+   "id": "C145",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:106",
+   "extracto": "<a key={e.numero} href={`tel:${e.numero}`} className=\"chip chip-tel\">{e.numero} · {e.nombre}</a>"
+  },
+  {
+   "id": "C146",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:179",
+   "extracto": "if (!pedido) return;"
+  },
+  {
+   "id": "C147",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:185",
+   "extracto": "setTimeout(() => li.current?.scrollIntoView({ behavior: \"smooth\", block: \"start\" }), 60);"
+  },
+  {
+   "id": "C148",
+   "lote": "L6",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:199",
+   "extracto": "await navigator.clipboard.writeText(texto);"
+  },
+  {
+   "id": "C149",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:202",
+   "extracto": "setTimeout(() => setCopiado(false), 1800);"
+  },
+  {
+   "id": "C150",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:218",
+   "extracto": "if (anotado || p.tipo === \"prevencion\") return;"
+  },
+  {
+   "id": "C151",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:223-225",
+   "extracto": "if (!salio) return;"
+  },
+  {
+   "id": "C152",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:227",
+   "extracto": "setTimeout(() => seguimiento.current?.scrollIntoView({ behavior: \"smooth\", block: \"center\" }), 60);"
+  },
+  {
+   "id": "C153",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:268",
+   "extracto": "? <a className=\"reporte-fuente\" href={x.url || undefined} target=\"_blank\" rel=\"noreferrer\">✔ {x.fuente}</a>"
+  },
+  {
+   "id": "C154",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:279-282",
+   "extracto": "{c.web && <a className=\"boton-principal\" href={c.web.url} target=\"_blank\" rel=\"noreferrer\" onClick={irAEnviar}>{c.web.etiqueta} ↗</a>}"
+  },
+  {
+   "id": "C155",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:288",
+   "extracto": "<a className=\"boton-secundario\" href={c.buscar.url} target=\"_blank\" rel=\"noreferrer\""
+  },
+  {
+   "id": "C156",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:304",
+   "extracto": "{d.url && <> <a href={d.url} target=\"_blank\" rel=\"noreferrer\">↗</a></>}"
+  },
+  {
+   "id": "C157",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:319",
+   "extracto": "{c.si_no_responden.url && <> <a href={c.si_no_responden.url} target=\"_blank\" rel=\"noreferrer\">{c.si_no_responden.organismo} ↗</a></>}"
+  },
+  {
+   "id": "C158",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:357",
+   "extracto": "<a className=\"boton-secundario\" href={whatsapp(invitacion)} target=\"_blank\" rel=\"noreferrer\">Invitar vecinos por WhatsApp</a>"
+  },
+  {
+   "id": "C159",
+   "lote": "L6",
+   "tipos": [
+    "limite"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:373",
+   "extracto": "<strong>¿Ya lo enviaste a {p.destinatario}?</strong>{\" \"}"
+  },
+  {
+   "id": "C160",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:466",
+   "extracto": "if (!lista.length) return null;"
+  },
+  {
+   "id": "C161",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:481",
+   "extracto": "<a href={t.escalar.url} target=\"_blank\" rel=\"noreferrer\">Ir a reclamar ↗</a>"
+  },
+  {
+   "id": "C162",
+   "lote": "L6",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:508",
+   "extracto": "await navigator.clipboard.writeText(enlace);"
+  },
+  {
+   "id": "C163",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:510",
+   "extracto": "setTimeout(() => setCopiado(false), 1800);"
+  },
+  {
+   "id": "C164",
+   "lote": "L6",
+   "tipos": [
+    "dependencia",
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:512-513",
+   "extracto": "const compartir = typeof navigator.share === \"function\""
+  },
+  {
+   "id": "C165",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:518",
+   "extracto": "<a className=\"boton-secundario\" href={whatsapp(texto)} target=\"_blank\" rel=\"noreferrer\">Enviar por WhatsApp</a>"
+  },
+  {
+   "id": "C166",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:536",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C167",
+   "lote": "L6",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:543",
+   "extracto": "<textarea className=\"paso-carta\" rows={3} maxLength={600} value={texto} aria-label=\"Mensaje a los vecinos\""
+  },
+  {
+   "id": "C168",
+   "lote": "L6",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/Actuar.tsx:547",
+   "extracto": "<button type=\"button\" className=\"boton-secundario\" disabled={!texto.trim() || estado === \"enviando\"} onClick={enviar}>"
+  },
+  {
+   "id": "C169",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/AsaHoja.tsx:13",
+   "extracto": "if (!hoja || !window.matchMedia(MOVIL).matches || (e.target as HTMLElement).closest(\"button\")) return;"
+  },
+  {
+   "id": "C170",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/AsaHoja.tsx:25",
+   "extracto": "if (!g) return;"
+  },
+  {
+   "id": "C171",
+   "lote": "L6",
+   "tipos": [
+    "si_falta",
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/ControlAfectacion.tsx:47-48",
+   "extracto": "if (!andando || horas.length < 2) return;"
+  },
+  {
+   "id": "C172",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/ControlAfectacion.tsx:130",
+   "extracto": "Viento: <a href={a.viento.url} target=\"_blank\" rel=\"noreferrer\">{a.viento.fuente}</a>"
+  },
+  {
+   "id": "C173",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/ControlCapas.tsx:76",
+   "extracto": "if (!prendidas.length) return null;"
+  },
+  {
+   "id": "C174",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/ControlCapas.tsx:121",
+   "extracto": "if (!todas.length) return null;"
+  },
+  {
+   "id": "C175",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/ControlClima.tsx:41",
+   "extracto": "if (!activa) return;"
+  },
+  {
+   "id": "C176",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/ControlClima.tsx:44",
+   "extracto": "if (!pronostico) pedirClima().then((m) => { if (vivo) setPronostico(m); }).catch((e: Error) => { if (vivo) setError(e.message); });"
+  },
+  {
+   "id": "C177",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/ControlClima.tsx:48",
+   "extracto": ".catch((e: Error) => { if (vivo) setError(e.message); });"
+  },
+  {
+   "id": "C178",
+   "lote": "L6",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/ControlClima.tsx:148",
+   "extracto": "disabled={id === \"region\" && !comuna} onClick={() => setAmbito(id)}>{texto}</button>"
+  },
+  {
+   "id": "C179",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/ControlClima.tsx:207",
+   "extracto": "<a href={pronostico.url} target=\"_blank\" rel=\"noreferrer\">{pronostico.fuente}</a> · {pronostico.licencia}"
+  },
+  {
+   "id": "C180",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/ControlComunas.tsx:56",
+   "extracto": "if (!pedido) return;"
+  },
+  {
+   "id": "C181",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/ControlComunas.tsx:66",
+   "extracto": "if (!activa || mapa) return;"
+  },
+  {
+   "id": "C182",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/ControlComunas.tsx:71",
+   "extracto": ".catch((e: Error) => { if (vivo) setError(e.message); });"
+  },
+  {
+   "id": "C183",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/ControlComunas.tsx:239",
+   "extracto": "<a className=\"enlace-indice\" href={enlaceIndice(comuna)} target=\"_blank\" rel=\"noreferrer\">"
+  },
+  {
+   "id": "C184",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Donar.tsx:31",
+   "extracto": "? <a className=\"donar-boton\" href={enlace} target=\"_blank\" rel=\"noreferrer\">Donar</a>"
+  },
+  {
+   "id": "C185",
+   "lote": "L6",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/FichaVista.tsx:24",
+   "extracto": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return iso;"
+  },
+  {
+   "id": "C186",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/FichaVista.tsx:38",
+   "extracto": "{d.url ? <a href={d.url} target=\"_blank\" rel=\"noreferrer\">{d.fuente}</a> : d.fuente}"
+  },
+  {
+   "id": "C187",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/FichaVista.tsx:56",
+   "extracto": "<span key={r.url}>{i ? \" · \" : \"\"}<a href={r.url} target=\"_blank\" rel=\"noreferrer\" title={r.titulo}>{r.medio || r.titulo}</a></span>"
+  },
+  {
+   "id": "C188",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/FichaVista.tsx:67",
+   "extracto": "if (!anos.length) return null;"
+  },
+  {
+   "id": "C189",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/FichaVista.tsx:114",
+   "extracto": "if (!datos.length && !hechos.length && capa !== \"alertas\") return null;"
+  },
+  {
+   "id": "C190",
+   "lote": "L6",
+   "tipos": [
+    "captura",
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/Guia.tsx:6",
+   "extracto": "try { return window.localStorage.getItem(CLAVE) === \"1\"; } catch { return true; } // sin almacenamiento: no insistir"
+  },
+  {
+   "id": "C191",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Guia.tsx:15",
+   "extracto": "if (!abierta) return null;"
+  },
+  {
+   "id": "C192",
+   "lote": "L6",
+   "tipos": [
+    "captura",
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/Guia.tsx:17",
+   "extracto": "try { window.localStorage.setItem(CLAVE, \"1\"); } catch { /* modo privado: se cierra igual */ }"
+  },
+  {
+   "id": "C193",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/PedirMejora.tsx:13",
+   "extracto": "if (!pregunta.trim()) return null;"
+  },
+  {
+   "id": "C194",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/PedirMejora.tsx:24",
+   "extracto": "} catch {"
+  },
+  {
+   "id": "C195",
+   "lote": "L6",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/componentes/PedirMejora.tsx:31",
+   "extracto": "<button type=\"button\" className=\"boton-secundario\" disabled={paso === \"enviando\"} onClick={() => void pedir()}>"
+  },
+  {
+   "id": "C196",
+   "lote": "L6",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/PedirMejora.tsx:34",
+   "extracto": "{paso === \"error\" && <small className=\"nota\">No pudimos anotarla ahora. Intenta de nuevo en un momento.</small>}"
+  },
+  {
+   "id": "C197",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Proyectos.tsx:17",
+   "extracto": "<strong>{p.url ? <a href={p.url} target=\"_blank\" rel=\"noreferrer\">{p.nombre}</a> : p.nombre}</strong>"
+  },
+  {
+   "id": "C198",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Proyectos.tsx:60",
+   "extracto": "if (!items.length) return null;"
+  },
+  {
+   "id": "C199",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Proyectos.tsx:73",
+   "extracto": "<strong><a href={u.url} target=\"_blank\" rel=\"noreferrer\">{u.unidad}</a></strong>"
+  },
+  {
+   "id": "C200",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Proyectos.tsx:80",
+   "extracto": "<ul>{u.compromiso_rca.map((r, i) => <li key={`${r.descripcion}-${i}`}><a href={r.url} target=\"_blank\" rel=\"noreferrer\">{r.descripcion}</a></li>)}</ul>"
+  },
+  {
+   "id": "C201",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Proyectos.tsx:89",
+   "extracto": "<a href={s.url} target=\"_blank\" rel=\"noreferrer\">{s.expediente}</a> · {s.estado}"
+  },
+  {
+   "id": "C202",
+   "lote": "L6",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Recorrido.tsx:34",
+   "extracto": "<ul className=\"fuentes\" aria-live=\"polite\">"
+  },
+  {
+   "id": "C203",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/Reporte.tsx:20",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C204",
+   "lote": "L6",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/componentes/Reporte.tsx:47",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C205",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Reporte.tsx:81",
+   "extracto": "target=\"_blank\" rel=\"noreferrer\" title={`«${cita.texto_citado}»`}>"
+  },
+  {
+   "id": "C206",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Reporte.tsx:122",
+   "extracto": "<small><a href={c.prensa.url} target=\"_blank\" rel=\"noreferrer\">{c.prensa.medio}</a>"
+  },
+  {
+   "id": "C207",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Reporte.tsx:138",
+   "extracto": "<small><a href={x.url} target=\"_blank\" rel=\"noreferrer\">{x.medio}</a>{x.fecha ? ` · ${fechaCorta(x.fecha)}` : \"\"}</small>"
+  },
+  {
+   "id": "C208",
+   "lote": "L6",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/ReporteConjunto.tsx:61",
+   "extracto": "<p className=\"nota nota-error\">{resumen.motivo ?? \"No pudimos armar el resumen.\"}</p>"
+  },
+  {
+   "id": "C209",
+   "lote": "L6",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/Simple.tsx:5",
+   "extracto": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return iso;"
+  },
+  {
+   "id": "C210",
+   "lote": "L6",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/Simple.tsx:17",
+   "extracto": "{c.url ? <a href={c.url} target=\"_blank\" rel=\"noreferrer\">{c.titulo}</a> : c.titulo}"
+  },
+  {
+   "id": "C211",
+   "lote": "L6",
+   "tipos": [
+    "si_falta",
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/Simple.tsx:45-46",
+   "extracto": "if (!paso?.borrador) return;"
+  },
+  {
+   "id": "C212",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/Simple.tsx:48",
+   "extracto": "setTimeout(() => setCopiado(false), 1800);"
+  },
+  {
+   "id": "C213",
+   "lote": "L6",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/componentes/Simple.tsx:51",
+   "extracto": "<section className=\"tarjeta simple\" aria-live=\"polite\">"
+  },
+  {
+   "id": "C214",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/componentes/Tablero.tsx:35",
+   "extracto": "if (a === null || b === null || b === a) return null;"
+  },
+  {
+   "id": "C215",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/vista.ts:32",
+   "extracto": "if (alto === anterior || alto <= 0) return;"
+  },
+  {
+   "id": "C216",
+   "lote": "L6",
+   "tipos": [
+    "dependencia",
+    "espera"
+   ],
+   "cita": "dashboard/src/vista.ts:40-41",
+   "extracto": "window.visualViewport?.addEventListener(\"resize\", medir);"
+  },
+  {
+   "id": "C217",
+   "lote": "L6",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/vista.ts:81",
+   "extracto": "window.setInterval(pintar, 700);"
+  },
+  {
+   "id": "C218",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:33",
+   "extracto": "if (desbloqueado || desbloqueando || typeof Audio === \"undefined\") return;"
+  },
+  {
+   "id": "C219",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:37",
+   "extracto": "if (audio === a) return; // está leyendo: ya suena"
+  },
+  {
+   "id": "C220",
+   "lote": "L6",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/voces.ts:45",
+   "extracto": "}).catch(() => { /* sin toque válido todavía: se intenta en el siguiente */ })"
+  },
+  {
+   "id": "C221",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:81",
+   "extracto": "if (mio !== turno) return; // se detuvo mientras cargaba"
+  },
+  {
+   "id": "C222",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:87",
+   "extracto": "if (mio !== turno) return;"
+  },
+  {
+   "id": "C223",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:93",
+   "extracto": "if (mio !== turno) return;"
+  },
+  {
+   "id": "C224",
+   "lote": "L6",
+   "tipos": [
+    "captura",
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:95-96",
+   "extracto": "} catch (e) {"
+  },
+  {
+   "id": "C225",
+   "lote": "L6",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/voces.ts:111",
+   "extracto": "if (estado.sonando === p.clave || estado.cargando === p.clave || cola.some((x) => x.clave === p.clave)) return;"
+  },
+  {
+   "id": "C226",
+   "lote": "L7",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/componentes/comun.tsx:31",
+   "extracto": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(iso)) return iso;"
+  },
+  {
+   "id": "C227",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/comun.tsx:52",
+   "extracto": "{url ? <a href={url} target=\"_blank\" rel=\"noreferrer\">{fuente}</a> : fuente}"
+  },
+  {
+   "id": "C228",
+   "lote": "L7",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/componentes/comun.tsx:63",
+   "extracto": "await navigator.clipboard.writeText(valor);"
+  },
+  {
+   "id": "C229",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/componentes/comun.tsx:65",
+   "extracto": "setTimeout(() => setCopiado(false), 1800);"
+  },
+  {
+   "id": "C230",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/componentes/comun.tsx:72",
+   "extracto": "{url && <a href={url} target=\"_blank\" rel=\"noreferrer\">Abrir el canal ↗</a>}"
+  },
+  {
+   "id": "C231",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:96",
+   "extracto": "if (!c) return null;"
+  },
+  {
+   "id": "C232",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:145",
+   "extracto": "if (!fuente) return null;"
+  },
+  {
+   "id": "C233",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:149",
+   "extracto": "{url ? <a href={url} target=\"_blank\" rel=\"noreferrer\">{fuente}</a> : fuente}{fecha ? ` · ${fechaCorta(fecha)}` : \"\"}"
+  },
+  {
+   "id": "C234",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:222",
+   "extracto": "if (!pedido) return;"
+  },
+  {
+   "id": "C235",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:241",
+   "extracto": "if (!eligiendo) return;"
+  },
+  {
+   "id": "C236",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:247",
+   "extracto": "if (!p) return;"
+  },
+  {
+   "id": "C237",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:265",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C238",
+   "lote": "L7",
+   "tipos": [
+    "captura",
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:270-271",
+   "extracto": ".catch((e) => {"
+  },
+  {
+   "id": "C239",
+   "lote": "L7",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:274",
+   "extracto": "setError((e as Error).message || \"No pudimos leer este punto.\");"
+  },
+  {
+   "id": "C240",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:282",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C241",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:286",
+   "extracto": ".catch(() => { if (!control.signal.aborted) { setNorma(null); setNormaEstado(\"error\"); } });"
+  },
+  {
+   "id": "C242",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:291",
+   "extracto": "if (!punto) return;"
+  },
+  {
+   "id": "C243",
+   "lote": "L7",
+   "tipos": [
+    "espera",
+    "captura",
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:298-300",
+   "extracto": "const espera = new Promise<null>((listo) => setTimeout(() => listo(null), 2500));"
+  },
+  {
+   "id": "C244",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:308-309",
+   "extracto": "if (!punto) return;"
+  },
+  {
+   "id": "C245",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:317",
+   "extracto": "if (!punto) return;"
+  },
+  {
+   "id": "C246",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:377",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C247",
+   "lote": "L7",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:381",
+   "extracto": ".catch((e) => { if (!control.signal.aborted) setErrorEdificios((e as Error).message || \"No pudimos traer los edificios.\"); });"
+  },
+  {
+   "id": "C248",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:388",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C249",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:392",
+   "extracto": ".catch(() => { if (!control.signal.aborted) { setAlturas(null); setAlturasEstado(\"error\"); } });"
+  },
+  {
+   "id": "C250",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:401",
+   "extracto": "if (!edificios || !verEdificios) return;"
+  },
+  {
+   "id": "C251",
+   "lote": "L7",
+   "tipos": [
+    "espera",
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:413-414",
+   "extracto": "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));"
+  },
+  {
+   "id": "C252",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:418",
+   "extracto": "if (!vivo || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C253",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:474",
+   "extracto": "if (!sim || !sim.sombra.planta) return;"
+  },
+  {
+   "id": "C254",
+   "lote": "L7",
+   "tipos": [
+    "espera",
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:491-492",
+   "extracto": "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));"
+  },
+  {
+   "id": "C255",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:495",
+   "extracto": "if (!vivo || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C256",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:511",
+   "extracto": "if (!p) return;"
+  },
+  {
+   "id": "C257",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:522",
+   "extracto": "if (!punto) return;"
+  },
+  {
+   "id": "C258",
+   "lote": "L7",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:534",
+   "extracto": ".catch((e) => { setSim(null); setErrorSim((e as Error).message || \"No pudimos simular.\"); })"
+  },
+  {
+   "id": "C259",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:540",
+   "extracto": "if (!simPendiente.current || !punto) return;"
+  },
+  {
+   "id": "C260",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:547",
+   "extracto": "if (!punto) return;"
+  },
+  {
+   "id": "C261",
+   "lote": "L7",
+   "tipos": [
+    "captura",
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:555",
+   "extracto": ".catch((e) => { setLectura(null); setErrorLectura((e as Error).message || \"No pudimos interpretar este punto.\"); })"
+  },
+  {
+   "id": "C262",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:563-565",
+   "extracto": "if (!lecturaPendiente.current || !punto || !datos || cargando || simulando || simPendiente.current) return;"
+  },
+  {
+   "id": "C263",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:591",
+   "extracto": "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles"
+  },
+  {
+   "id": "C264",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:667",
+   "extracto": "<a href={p.url} target=\"_blank\" rel=\"noreferrer\">{p.nombre}</a>"
+  },
+  {
+   "id": "C265",
+   "lote": "L7",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:676",
+   "extracto": "<input type=\"checkbox\" checked={verEdificios && puedeEdificios} disabled={!puedeEdificios}"
+  },
+  {
+   "id": "C266",
+   "lote": "L7",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:694-696",
+   "extracto": "disabled={!hayDesde} onClick={() => setPintar(\"desde\")}>Nuevos</button>"
+  },
+  {
+   "id": "C267",
+   "lote": "L7",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:731",
+   "extracto": "{alturasEstado === \"error\" && \"No pudimos estimar la altura del resto ahora.\"}"
+  },
+  {
+   "id": "C268",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:734-735",
+   "extracto": "<a href={edificios.url} target=\"_blank\" rel=\"noreferrer\">{edificios.licencia}</a>"
+  },
+  {
+   "id": "C269",
+   "lote": "L7",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:752",
+   "extracto": "<button type=\"button\" className=\"boton-secundario\" disabled={simulando} onClick={simular}>"
+  },
+  {
+   "id": "C270",
+   "lote": "L7",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:757",
+   "extracto": "<div className=\"cuadra-resultado\" aria-live=\"polite\">"
+  },
+  {
+   "id": "C271",
+   "lote": "L7",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:789",
+   "extracto": "<section className=\"cuadra-lectura\" aria-live=\"polite\">"
+  },
+  {
+   "id": "C272",
+   "lote": "L7",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:795",
+   "extracto": "<button type=\"button\" className=\"boton-secundario\" disabled={leyendo || !datos} onClick={interpretar}>"
+  },
+  {
+   "id": "C273",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Cuadra.tsx:835",
+   "extracto": "? <a href={c.url} target=\"_blank\" rel=\"noreferrer\">{c.fuente}</a> : c.fuente}</small></li>"
+  },
+  {
+   "id": "C274",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Division.tsx:31",
+   "extracto": "credit: new Credit(`<a href=\"${URL_EOX}\" target=\"_blank\" rel=\"noreferrer\">Sentinel-2 cloudless ${anio}</a> de EOX `"
+  },
+  {
+   "id": "C275",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Division.tsx:53",
+   "extracto": "if (!activa || !puede) return;"
+  },
+  {
+   "id": "C276",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Division.tsx:62",
+   "extracto": "if (viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C277",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Division.tsx:69",
+   "extracto": "if (!activa || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C278",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Division.tsx:77",
+   "extracto": "if (!c || viewer.camera.positionCartographic.height >= DISTANCIA_UTIL * 0.6) return;"
+  },
+  {
+   "id": "C279",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Division.tsx:125",
+   "extracto": "<small className=\"dato-fuente\"><a href={URL_EOX} target=\"_blank\" rel=\"noreferrer\">Sentinel-2 cloudless, de EOX</a> ·"
+  },
+  {
+   "id": "C280",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Expediente.tsx:21",
+   "extracto": "{d.url ? <a href={d.url} target=\"_blank\" rel=\"noreferrer\">{d.documento}</a> : d.documento}"
+  },
+  {
+   "id": "C281",
+   "lote": "L7",
+   "tipos": [
+    "espera",
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Expediente.tsx:33-34",
+   "extracto": "const corte = new AbortController();"
+  },
+  {
+   "id": "C282",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Expediente.tsx:37",
+   "extracto": "if (!e?.disponible) return null;"
+  },
+  {
+   "id": "C283",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Expediente.tsx:76",
+   "extracto": "<a href={e.url} target=\"_blank\" rel=\"noreferrer\">SEIA · expediente completo</a>"
+  },
+  {
+   "id": "C284",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:92",
+   "extracto": "if (!globo) { window.setTimeout(quitarCarga, 2500); return; }"
+  },
+  {
+   "id": "C285",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:96",
+   "extracto": "if (!pidio) return;"
+  },
+  {
+   "id": "C286",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:99",
+   "extracto": "window.setTimeout(quitarCarga, 250);"
+  },
+  {
+   "id": "C287",
+   "lote": "L7",
+   "tipos": [
+    "espera",
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:121-122",
+   "extracto": "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));"
+  },
+  {
+   "id": "C288",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:202",
+   "extracto": "} catch {"
+  },
+  {
+   "id": "C289",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:207",
+   "extracto": "if (cancelado || !div.current) return;"
+  },
+  {
+   "id": "C290",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:218",
+   "extracto": "} catch (err) {"
+  },
+  {
+   "id": "C291",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:227",
+   "extracto": "if (v!.isDestroyed()) return;"
+  },
+  {
+   "id": "C292",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:230",
+   "extracto": "}).catch(() => {});"
+  },
+  {
+   "id": "C293",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:242",
+   "extracto": "if (!explorable.current || v!.isDestroyed()) return;"
+  },
+  {
+   "id": "C294",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:249",
+   "extracto": "if (capturando.current) return; // «Tu cuadra» está eligiendo un punto"
+  },
+  {
+   "id": "C295",
+   "lote": "L7",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:262",
+   "extracto": "if (import.meta.env.DEV) (window as unknown as { __globo: Viewer }).__globo = v; // pruebas de punta a punta"
+  },
+  {
+   "id": "C296",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:273",
+   "extracto": "if (!viewer || modo !== \"ion\" || vista === \"satelite\") return;"
+  },
+  {
+   "id": "C297",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:285",
+   "extracto": "if (viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C298",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:303",
+   "extracto": "if (!viewer) return;"
+  },
+  {
+   "id": "C299",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:321",
+   "extracto": "if (!viewer || !inactivo) return;"
+  },
+  {
+   "id": "C300",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:326-327",
+   "extracto": "if (!viewer || !inactivo || explorando) return;"
+  },
+  {
+   "id": "C301",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:353",
+   "extracto": "if (!viewer || !inactivo) return;"
+  },
+  {
+   "id": "C302",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:391",
+   "extracto": "if (!viewer || !lugares?.length) return;"
+  },
+  {
+   "id": "C303",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:411",
+   "extracto": "if (!viewer || !encuadre?.length) return;"
+  },
+  {
+   "id": "C304",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:421",
+   "extracto": "if (!viewer) return;"
+  },
+  {
+   "id": "C305",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:430",
+   "extracto": "if (!viewer || !lugar) return;"
+  },
+  {
+   "id": "C306",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:467",
+   "extracto": "if (!vivo || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C307",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:487",
+   "extracto": "}).catch(() => {});"
+  },
+  {
+   "id": "C308",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:508",
+   "extracto": "if (viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C309",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:517",
+   "extracto": "if (!viewer || !lugar || !viewer.scene.globe) return;"
+  },
+  {
+   "id": "C310",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:525",
+   "extracto": "if (!vivo || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C311",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:532",
+   "extracto": "}).catch(() => {});"
+  },
+  {
+   "id": "C312",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:549",
+   "extracto": "if (!viewer || !afectacion) return;"
+  },
+  {
+   "id": "C313",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:554",
+   "extracto": "if (!vivo || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C314",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:564",
+   "extracto": "if (!pos.length) return;"
+  },
+  {
+   "id": "C315",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:578",
+   "extracto": "if (!viewer || !afectacion || !fuentes.length || !suelos.current) return;"
+  },
+  {
+   "id": "C316",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:599",
+   "extracto": "if (!pl) return;"
+  },
+  {
+   "id": "C317",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:638",
+   "extracto": "if (!pl) return;"
+  },
+  {
+   "id": "C318",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:649",
+   "extracto": "if (!viewer || !afectacion || !suelos.current) return;"
+  },
+  {
+   "id": "C319",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:701",
+   "extracto": "if (viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C320",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:709",
+   "extracto": "if (!viewer || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C321",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:714-715",
+   "extracto": "if (sel?.tipo === \"fuente\" && apagadas[CAPAS_AIRE.fuentes]) return null;"
+  },
+  {
+   "id": "C322",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:729",
+   "extracto": "if (!geo || !c || !viewer || viewer.isDestroyed()) return;"
+  },
+  {
+   "id": "C323",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:752",
+   "extracto": "if (!viewer || !featuresComunas?.length) return;"
+  },
+  {
+   "id": "C324",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:817",
+   "extracto": "if (!viewer || !featuresComunas?.length) return;"
+  },
+  {
+   "id": "C325",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:824-827",
+   "extracto": "if (cuadro) return;"
+  },
+  {
+   "id": "C326",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:844",
+   "extracto": "if (!viewer || !capaEtiquetas.current) return;"
+  },
+  {
+   "id": "C327",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:854",
+   "extracto": "if (!viewer || !marca) return;"
+  },
+  {
+   "id": "C328",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:920",
+   "extracto": "if (s.tipo === \"comuna\" && (!comuna || !comunas)) return null;"
+  },
+  {
+   "id": "C329",
+   "lote": "L7",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:922",
+   "extracto": "<aside className=\"globo-ficha tarjeta\" aria-live=\"polite\">"
+  },
+  {
+   "id": "C330",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:939",
+   "extracto": "{p.url ? <a href={p.url} target=\"_blank\" rel=\"noreferrer\">{p.nombre}</a> : p.nombre}"
+  },
+  {
+   "id": "C331",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:962",
+   "extracto": "<small className=\"dato-fuente\"><a href={s.e.url} target=\"_blank\" rel=\"noreferrer\">SINCA · MMA</a> · promedios anuales orientativos</small>"
+  },
+  {
+   "id": "C332",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:992",
+   "extracto": "<a href={enlaceIndice(comuna.comuna)} target=\"_blank\" rel=\"noreferrer\">cómo se calcula</a></li>}"
+  },
+  {
+   "id": "C333",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:1006",
+   "extracto": "<h3>{s.p.url ? <a href={s.p.url} target=\"_blank\" rel=\"noreferrer\">{s.p.nombre}</a> : s.p.nombre}</h3>"
+  },
+  {
+   "id": "C334",
+   "lote": "L7",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:1017",
+   "extracto": "const habitacional = /casa|vivienda|departamento|edificio o bloque|habitacional/i.test(s.p.nombre ?? \"\");"
+  },
+  {
+   "id": "C335",
+   "lote": "L7",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "dashboard/src/globo/Globo.tsx:1057",
+   "extracto": "<small className=\"dato-fuente\"><a href={mapa.url} target=\"_blank\" rel=\"noreferrer\">{mapa.fuente}</a> · {mapa.licencia} ·"
+  },
+  {
+   "id": "C336",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/Navegacion.tsx:44",
+   "extracto": "if (!ayuda) return;"
+  },
+  {
+   "id": "C337",
+   "lote": "L7",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/globo/ambiente.ts:70",
+   "extracto": "const reloj = window.setInterval(() => {"
+  },
+  {
+   "id": "C338",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/enlace.ts:11",
+   "extracto": "if (!texto) return null;"
+  },
+  {
+   "id": "C339",
+   "lote": "L7",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/globo/enlace.ts:18-19",
+   "extracto": "export function leerEnlace(fragmento: string = window.location.hash): { vista?: Vista; punto?: PuntoEnlace } {"
+  },
+  {
+   "id": "C340",
+   "lote": "L7",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/globo/enlace.ts:31",
+   "extracto": "const q = new URLSearchParams(window.location.hash.replace(/^#/, \"\"));"
+  },
+  {
+   "id": "C341",
+   "lote": "L7",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/globo/enlace.ts:44-46",
+   "extracto": "const destino = `${window.location.pathname}${window.location.search}${fragmento ? `#${fragmento}` : \"\"}`;"
+  },
+  {
+   "id": "C342",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/etiquetas.ts:74",
+   "extracto": "if (v.isDestroyed()) return;"
+  },
+  {
+   "id": "C343",
+   "lote": "L7",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/globo/pluma.ts:64",
+   "extracto": "if (!total) return;"
+  },
+  {
+   "id": "C344",
+   "lote": "L7",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/globo/vistas.ts:28",
+   "extracto": "const v = window.localStorage.getItem(CLAVE);"
+  },
+  {
+   "id": "C345",
+   "lote": "L7",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/globo/vistas.ts:30",
+   "extracto": "} catch { return \"satelite\"; }"
+  },
+  {
+   "id": "C346",
+   "lote": "L7",
+   "tipos": [
+    "captura",
+    "dependencia"
+   ],
+   "cita": "dashboard/src/globo/vistas.ts:34",
+   "extracto": "try { window.localStorage.setItem(CLAVE, v); } catch { /* modo privado: no se recuerda */ }"
+  },
+  {
+   "id": "C347",
+   "lote": "L8",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:8",
+   "extracto": "const API = `${import.meta.env.BASE_URL}api`;"
+  },
+  {
+   "id": "C348",
+   "lote": "L8",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:88",
+   "extracto": "return `${import.meta.env.BASE_URL}?${new URLSearchParams({ lugar: l.comuna, pregunta })}`;"
+  },
+  {
+   "id": "C349",
+   "lote": "L8",
+   "tipos": [
+    "error_http"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:109",
+   "extracto": ".then((r) => (r.ok ? r.json() : Promise.reject(new Error(`La API respondió ${r.status}`))))"
+  },
+  {
+   "id": "C350",
+   "lote": "L8",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:111",
+   "extracto": ".catch((e: Error) => setError(e.message));"
+  },
+  {
+   "id": "C351",
+   "lote": "L8",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:119-120",
+   "extracto": "const inicio = import.meta.env.BASE_URL;"
+  },
+  {
+   "id": "C352",
+   "lote": "L8",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:141",
+   "extracto": "{error && <p className=\"aviso aviso-error\">No pudimos leer las métricas: {error}</p>}"
+  },
+  {
+   "id": "C353",
+   "lote": "L8",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:331",
+   "extracto": "const [record, setRecord] = useState(() => Number(localStorage.getItem(RECORD) || 0));"
+  },
+  {
+   "id": "C354",
+   "lote": "L8",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:333",
+   "extracto": "if (!ronda) return null;"
+  },
+  {
+   "id": "C355",
+   "lote": "L8",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:338",
+   "extracto": "if (elegida) return;"
+  },
+  {
+   "id": "C356",
+   "lote": "L8",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:343",
+   "extracto": "if (racha > record) { setRecord(racha); localStorage.setItem(RECORD, String(racha)); }"
+  },
+  {
+   "id": "C357",
+   "lote": "L8",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:347",
+   "extracto": "<section className=\"met-seccion met-juego\" aria-live=\"polite\">"
+  },
+  {
+   "id": "C358",
+   "lote": "L8",
+   "tipos": [
+    "bloqueo"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:362",
+   "extracto": "disabled={!!elegida} aria-pressed={elegida === l.slug}>"
+  },
+  {
+   "id": "C359",
+   "lote": "L8",
+   "tipos": [
+    "limite"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:723",
+   "extracto": "function estado(t: Tramite): \"respondido\" | \"vencido\" | \"pronto\" | \"en_plazo\" | \"sin_plazo\" {"
+  },
+  {
+   "id": "C360",
+   "lote": "L8",
+   "tipos": [
+    "limite"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:727",
+   "extracto": "return faltan < 0 ? \"vencido\" : faltan <= 2 ? \"pronto\" : \"en_plazo\";"
+  },
+  {
+   "id": "C361",
+   "lote": "L8",
+   "tipos": [
+    "limite"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:733",
+   "extracto": "{ k: \"vencido\", t: \"Vencidos: se puede reclamar\", icono: \"✕\", clase: \"serio\" },"
+  },
+  {
+   "id": "C362",
+   "lote": "L8",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:820",
+   "extracto": "href: import.meta.env.BASE_URL, cta: \"Probar en el globo →\","
+  },
+  {
+   "id": "C363",
+   "lote": "L8",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:825",
+   "extracto": "const SEGUNDOS = 8;"
+  },
+  {
+   "id": "C364",
+   "lote": "L8",
+   "tipos": [
+    "si_falta",
+    "espera"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:833-834",
+   "extracto": "if (pausa) return;"
+  },
+  {
+   "id": "C365",
+   "lote": "L8",
+   "tipos": [
+    "dependencia",
+    "estado_url"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:842",
+   "extracto": "else if (e.key === \"Escape\" && !document.fullscreenElement) window.location.search = \"\";"
+  },
+  {
+   "id": "C366",
+   "lote": "L8",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "dashboard/src/metricas/Metricas.tsx:863",
+   "extracto": "<article key={i} className=\"met-pres-lamina\" aria-live=\"polite\">"
+  }
+ ],
+ "fuera_del_tope": [
+  {
+   "lote": "sin lote",
+   "archivo": "hif/zona/api.py",
+   "candidatos": 34
+  },
+  {
+   "lote": "sin lote",
+   "archivo": "hif/zona/investigar.py",
+   "candidatos": 7
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+# Contexto de la corrida: lo escribe `statfish contexto` (determinista).
+
+[corrida]
+pregunta = "¿Quién no logra obtener el reporte de su comuna o dirección, en qué paso y por qué?"
+pais = "CL"
+publico = "personas en Chile que quieren saber qué proyectos vienen cerca de su casa: vecinos, dirigentes, pescadores, periodistas"
+fecha = 2026-12-13
+idioma = "es"
+
+[repo]
+nombre = "VolutusDevelopment/Barrioscopio"
+ruta = "../.."
+commit = "ba7bc83227bdf7c02d1e779b66d8177defacb033"
+commit_corto = "ba7bc83"
+cambios_locales = false
+
+[stack]
+rasgos = ["almacenamiento-local", "docker", "movimiento-reducido", "post-nativo", "python", "sin-analitica", "whatsapp"]
+formularios = 6
+paginas = 0
+origin_trial = false
+idioma = "es"
+archivos = 8317
+
+[stack.lenguajes]
+json = 4593
+py = 256
+mjs = 41
+tsx = 36
+ts = 28
+css = 6
+js = 3
+html = 2
+toml = 2
+jsonc = 1

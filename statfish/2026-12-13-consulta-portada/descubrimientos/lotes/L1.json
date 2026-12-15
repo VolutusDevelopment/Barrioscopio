@@ -1,0 +1,168 @@
+{
+  "lote": "L1",
+  "leidos": [
+    "dashboard/index.html",
+    "dashboard/src/componentes/BarraConsulta.tsx",
+    "dashboard/src/componentes/Inicio.tsx",
+    "dashboard/src/componentes/Conversacion.tsx",
+    "dashboard/src/componentes/Valoracion.tsx",
+    "dashboard/vite.config.ts",
+    "dashboard/vercel.json",
+    "render.yaml",
+    "dashboard/src/App.tsx (solo 115-245, 300-345, 336-485; lo exige entender cuándo se ve Inicio o Conversacion)",
+    "dashboard/src/investigaciones.ts (1-170; lo exige entender conReporte, el cupo y lanzar)",
+    "dashboard/src/api.ts (1-125; lo exige entender el POST /api/investigar y su error)"
+  ],
+  "candidatos": [
+    {"id": "C1", "respuesta": "sin_friccion", "motivo": "el envío vacío de «Otro lugar» no hace nada, pero el botón ya está apagado y la persona no tiene nada que enviar"},
+    {"id": "C2", "respuesta": "sin_friccion", "motivo": "maxLength 200 en un nombre de lugar: ninguna comuna o dirección real lo alcanza"},
+    {"id": "C3", "respuesta": "sin_friccion", "motivo": "el botón «Agregar» se apaga solo mientras el campo está vacío, que es lo esperable"},
+    {"id": "C4", "respuesta": "sin_friccion", "motivo": "el botón «listo» se apaga solo si el ítem no trae investigación (p. ej. el aviso del conjunto); el texto ya dice el resultado y el lugar sale por la pestaña"},
+    {"id": "C5", "respuesta": "fuera_del_flujo", "motivo": "es el scroll automático del hilo de conversación, no toca obtener el reporte"},
+    {"id": "C6", "respuesta": "sin_friccion", "motivo": "enviar un mensaje vacío a AnIA no hace nada y el botón de enviar ya está apagado"},
+    {"id": "C7", "respuesta": "regla", "motivo": "si AnIA falla, la persona pierde el intento: en el panel solo dice «Escribe de nuevo para reintentar» y en la portada ofrece «Buscar sin el agente»; con salida pero con pérdida"},
+    {"id": "C8", "respuesta": "fuera_del_flujo", "motivo": "es el aria-live del hilo (accesibilidad), no un aviso de fallo"},
+    {"id": "C9", "respuesta": "regla", "motivo": "si no hay micrófono o permiso, solo avisa y la voz no funciona; con salida (seguir por texto) pero quien quería hablar pierde el intento. Falta confirmar en un navegador cuándo sale el aviso (viene de agente.ts, otro lote)"},
+    {"id": "C10", "respuesta": "sin_friccion", "motivo": "maxLength 1000 en el mensaje a AnIA: más que suficiente para una pregunta"},
+    {"id": "C11", "respuesta": "sin_friccion", "motivo": "el botón de enviar se apaga solo con el mensaje vacío"},
+    {"id": "C12", "respuesta": "sin_friccion", "motivo": "sin la lista de perfiles el chip «¿Quién pregunta?» no sale, pero la consulta parte igual con el perfil «vivo_aqui» por defecto"},
+    {"id": "C13", "respuesta": "regla", "motivo": "sin `salud` (API lenta o caída) no hay casos de ejemplo y nada lo explica; además, cuando salud llega con voz, la portada cambia de Inicio a la conversación con AnIA y lo escrito en la caja se pierde. Falta confirmar en un navegador con la API lenta"},
+    {"id": "C14", "respuesta": "regla", "motivo": "la pregunta es obligatoria para investigar (la caja de «Investigar» exige texto en esta caja, no en la de lugar); y maxLength 500 corta en silencio. Quien solo escribe una comuna queda sin poder enviar"},
+    {"id": "C15", "respuesta": "sin_friccion", "motivo": "el campo de lugar es opcional y de 200 caracteres: una comuna o dirección cabe de sobra; el motor ubica el lugar o pide aclarar"},
+    {"id": "C16", "respuesta": "regla", "motivo": "el botón «Investigar» se apaga sin decir por qué cuando la pregunta está vacía o cuando `sinApi` es verdadero (y sinApi no se vuelve a falso hasta recargar)"},
+    {"id": "C17", "respuesta": "fuera_del_flujo", "motivo": "falla el guardado de «¿Te sirvió?», que ocurre después de tener el reporte"},
+    {"id": "C18", "respuesta": "fuera_del_flujo", "motivo": "aviso post-reporte («No pudimos guardar tu respuesta. Igual, gracias.»): no impide ni retrasa el reporte"},
+    {"id": "C19", "respuesta": "fuera_del_flujo", "motivo": "el comentario de la valoración es posterior al reporte"},
+    {"id": "C20", "respuesta": "fuera_del_flujo", "motivo": "botón de la valoración, posterior al reporte"},
+    {"id": "C21", "respuesta": "fuera_del_flujo", "motivo": "botón de la valoración, posterior al reporte"}
+  ],
+  "reglas": [
+    {"texto": "«Investigar» solo se enciende con una pregunta escrita y la API disponible; el lugar es opcional. Una persona que escribe solo su comuna o dirección en el campo de lugar ve el botón apagado y sin explicación", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/componentes/Inicio.tsx:116", "extracto": "const listo = !!pregunta.trim() && !sinApi;"},
+       {"cita": "dashboard/src/componentes/Inicio.tsx:146", "extracto": "<button className=\"enviar\" type=\"submit\" disabled={!listo} aria-label=\"Investigar\">"}
+     ]},
+    {"texto": "Si la carga de `salud` falla (aunque sea un corte pasajero), `sinApi` queda verdadero y «Investigar» y las sugerencias quedan inertes hasta recargar; el aviso que ve el público es de desarrollo («Corre pnpm dev»)", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/App.tsx:138", "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));"},
+       {"cita": "dashboard/src/componentes/Inicio.tsx:154-157", "extracto": "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>."},
+       {"cita": "dashboard/src/componentes/Inicio.tsx:163", "extracto": "onConsulta={(x) => { if (!sinApi) onBuscar({ ...x, perfil: x.perfil || perfil }); }} />"}
+     ]},
+    {"texto": "La portada cambia según llegue `salud`: sin salud.voz se ve Inicio (caja de pregunta y lugar); cuando llega con voz, se reemplaza por la conversación con AnIA y se desmonta Inicio, con lo que ya se escribió. En la conversación la pregunta no se investiga directo: la decide AnIA (onInvestigar)", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/App.tsx:229", "extracto": "const conAgente = !!salud?.voz;"},
+       {"cita": "dashboard/src/App.tsx:447", "extracto": "{conAgente ? ("},
+       {"cita": "dashboard/src/App.tsx:469", "extracto": "<Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />"},
+       {"cita": "dashboard/src/App.tsx:231-232", "extracto": "onInvestigar: (c) => {\n      const r = inv.lanzar({ ...c, origen: \"agente\" });"}
+     ]},
+    {"texto": "Si AnIA falla, el botón «Buscar sin el agente, con lo que escribiste» solo se pasa a la portada (onDirecto); en el panel compacto no existe y la persona solo ve «Escribe de nuevo para reintentar»", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/componentes/Conversacion.tsx:150-154", "extracto": "{estado === \"error\" && onDirecto && ultimaPersona && (\n        <button type=\"button\" className=\"boton-secundario directo\" onClick={() => onDirecto(ultimaPersona)}>\n          Buscar sin el agente, con lo que escribiste"},
+       {"cita": "dashboard/src/componentes/Conversacion.tsx:120", "extracto": ": estado === \"error\" ? (compacta ? \"AnIA no respondió. Escribe de nuevo para reintentar.\" : `No pudimos hablar con AnIA: ${error}`)"}
+     ]},
+    {"texto": "Solo hay 3 investigaciones a la vez; las demás quedan «en espera» hasta que termine otra, y no avisa cuánto falta", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/investigaciones.ts:26", "extracto": "export const MAX_EN_CURSO = 3;"},
+       {"cita": "dashboard/src/componentes/BarraConsulta.tsx:23", "extracto": "if (x.enEspera) return { texto: \"en espera\", clase: \"espera\", titulo: \"Empieza apenas termine otro lugar\" };"}
+     ]},
+    {"texto": "«+ Otro lugar» con el mismo lugar y la misma pregunta que otra investigación sin error no lanza nada nuevo, y el formulario se cierra igual: la persona no ve que se repitió", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/investigaciones.ts:127-130", "extracto": "const igual = listaRef.current.find((x) => clave(x.consulta) === clave(consulta) && x.s.fase !== \"error\");\n    if (igual) {\n      if (opciones.enfocar) enfocar(igual.id);\n      return { inv: igual, nueva: false };"},
+       {"cita": "dashboard/src/componentes/BarraConsulta.tsx:43-45", "extracto": "onAgregar(otro.trim());\n    setOtro(\"\");\n    setAgregando(false);"}
+     ]},
+    {"texto": "Con un solo lugar no hay fila de pestañas, así que el estado de ese lugar (⚠ aclarar, fuera de alcance, no se pudo terminar) no se ve en la barra; el motivo del fallo solo sale como tooltip (title) de la pestaña cuando hay varios lugares. El mensaje de fallo de un solo lugar depende del panel (fuera de este lote)", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/componentes/BarraConsulta.tsx:39", "extracto": "const conPestanas = investigaciones.length > 1 || listos >= 2 || agregando;"},
+       {"cita": "dashboard/src/componentes/BarraConsulta.tsx:25-28", "extracto": "if (s.aclaracion?.bloquea) return { texto: \"⚠\", clase: \"aviso\", titulo: s.aclaracion.pregunta };\n  if (s.fuera) return { texto: \"⚠\", clase: \"aviso\", titulo: \"Fuera de alcance\" };\n  if (conReporte(s)) return { texto: \"✓\", clase: \"listo\", titulo: \"Listo\" };\n  return { texto: \"⚠\", clase: \"aviso\", titulo: s.error ?? \"No se pudo terminar\" };"}
+     ]},
+    {"texto": "Quién no obtiene reporte: lo decide conReporte. Falla si la investigación terminó con error sin ficha, si quedó «fuera de alcance» o si el motor necesita aclarar el lugar (aclaracion.bloquea)", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/investigaciones.ts:40-41", "extracto": "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;"}
+     ]},
+    {"texto": "Si el POST /api/investigar responde con error HTTP, o la conexión se corta antes de terminar, la investigación queda en error con el mensaje del servidor (detalle.error) o «La API respondió <código>» / «La investigación se cortó antes de terminar.»; la persona debe volver a preguntar", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/src/api.ts:63-65", "extracto": "if (!r.ok || !r.body) {\n    const detalle = await r.json().catch(() => ({}));\n    throw new Error(detalle.error ?? `La API respondió ${r.status}`);"},
+       {"cita": "dashboard/src/investigaciones.ts:99", "extracto": "if (final.fase === \"corriendo\") aplicar({ tipo: \"fallo\", mensaje: \"La investigación se cortó antes de terminar.\" });"}
+     ]},
+    {"texto": "El tope por IP (ZONA_TOPE_IP=20) y el modo público (ZONA_PUBLICO=1) los aplica la API en Render, no el front: lo decide el backend. Qué ve la persona al pasarlo depende de hif/zona/api.py (otro lote)", "friccion": true,
+     "evidencia": [
+       {"cita": "render.yaml:13-16", "extracto": "- key: ZONA_PUBLICO\n        value: \"1\"\n      - key: ZONA_TOPE_IP\n        value: \"20\""}
+     ]},
+    {"texto": "En producción /api/* no lo atiende el front: Vercel lo reescribe a la API en Render (lo-que-viene-api.onrender.com); si la API cae, las llamadas fallan. En desarrollo lo hace el proxy de Vite al puerto 8765", "friccion": false,
+     "evidencia": [
+       {"cita": "dashboard/vercel.json:8", "extracto": "{ \"source\": \"/api/:path*\", \"destination\": \"https://lo-que-viene-api.onrender.com/api/:path*\" },"},
+       {"cita": "dashboard/vite.config.ts:9", "extracto": "server: { port: 5173, proxy: { \"/api\": { target: API, changeOrigin: true } } },"}
+     ]},
+    {"texto": "Una pantalla de carga (#carga) tapa la portada hasta que el globo trae su primera vista (a más tardar a los 15 s, o a los 25 s si el código no corre); mientras tanto no se puede escribir. Esa regla vive en un comentario y en el CSS de index.html; la quita src/carga.ts (fuera de este lote)", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/index.html:19-21", "extracto": "<!-- Pantalla de carga: está escrita aquí, sin depender del código ni de la letra, para que se vea al instante.\n         La quita src/carga.ts cuando el globo ya trajo su primera vista (o, a más tardar, a los 15 s). Si el código\n         no llega a correr, se va sola a los 25 s. -->"},
+       {"cita": "dashboard/index.html:87", "extracto": "<p class=\"carga-texto\">Cargando el mapa de Chile…</p>"}
+     ]},
+    {"texto": "La portada es una app de React: sin JavaScript solo queda la pantalla de carga y un #raiz vacío; no hay <noscript> ni contenido alternativo", "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/index.html:91-92", "extracto": "<div id=\"raiz\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>"}
+     ]}
+  ],
+  "objetivos": [
+    {"id": "obtener_reporte", "texto": "Obtener el reporte de una comuna o dirección (qué proyectos vienen, qué pasa en la zona) desde la portada",
+     "entrada": "/", "exito": "una investigación termina con reporte (conReporte) y se muestra el mapa 3D y el panel",
+     "rutas": ["caja de pregunta y lugar de Inicio (POST /api/investigar)", "conversación con AnIA (texto o voz)", "casos de ejemplo de la portada", "+ Otro lugar en la barra", "enlace ?lugar=&pregunta="],
+     "requisitos": [
+       {"texto": "Hay que escribir una pregunta; el lugar es opcional", "evidencia": [{"cita": "dashboard/src/componentes/Inicio.tsx:116", "extracto": "const listo = !!pregunta.trim() && !sinApi;"}]},
+       {"texto": "La API debe responder (salud)", "evidencia": [{"cita": "dashboard/src/App.tsx:138", "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));"}]}
+     ],
+     "evidencia": [
+       {"cita": "dashboard/src/componentes/Inicio.tsx:128", "extracto": "<form className=\"caja\" onSubmit={enviar}>"},
+       {"cita": "dashboard/src/api.ts:57", "extracto": "const r = await fetch(`${API}/investigar`, {"}
+     ]}
+  ],
+  "pantallas": [
+    {"id": "inicio", "ruta": "/", "texto": "Portada sin agente: «¿Qué pasa en tu zona?», caja de pregunta, campo de lugar opcional, perfiles y casos de ejemplo",
+     "como_llegar": [],
+     "elementos": [
+       {"id": "pregunta", "selector": "#pregunta", "texto": "Tu pregunta"},
+       {"id": "lugar", "selector": "input[placeholder='Comuna o dirección (opcional)']", "texto": "Comuna o dirección (opcional)"},
+       {"id": "investigar", "selector": "button[aria-label='Investigar']", "texto": "Investigar"}
+     ],
+     "evidencia": [{"cita": "dashboard/src/componentes/Inicio.tsx:125", "extracto": "<h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>"}]},
+    {"id": "inicio_agente", "ruta": "/", "texto": "Portada con AnIA (cuando salud trae voz): mismo lugar, pero la caja le escribe a AnIA",
+     "como_llegar": [],
+     "elementos": [
+       {"id": "mensaje", "selector": "#mensaje", "texto": "Tu mensaje"},
+       {"id": "enviar", "selector": "button[aria-label='Enviar']", "texto": "Enviar"},
+       {"id": "hablar", "selector": "button[aria-label='Hablar con AnIA']", "texto": "Hablar"}
+     ],
+     "evidencia": [{"cita": "dashboard/src/componentes/Conversacion.tsx:166", "extracto": "<textarea id={compacta ? \"mensaje-panel\" : \"mensaje\"} className=\"caja-texto\" rows={compacta ? 1 : 2} maxLength={1000}"}]},
+    {"id": "barra_consulta", "ruta": "/ (con investigaciones)", "texto": "La barra sobre el globo: lugar, pregunta, pestañas por lugar, «+ Otro lugar» y «Nueva consulta»",
+     "como_llegar": [{"accion": "click", "selector": "button[aria-label='Investigar']"}],
+     "elementos": [
+       {"id": "otro_lugar", "selector": "button[aria-label='Agregar otro lugar']", "texto": "Otro lugar"},
+       {"id": "nueva", "selector": "button[aria-label='Nueva consulta']", "texto": "Nueva consulta"}
+     ],
+     "evidencia": [{"cita": "dashboard/src/componentes/BarraConsulta.tsx:71", "extracto": "<button type=\"button\" className=\"boton-nueva\" onClick={onNueva} aria-label=\"Nueva consulta\">"}]}
+  ],
+  "producto": [
+    {"campo": "nombre", "valor": "Barrioscopio", "evidencia": [{"cita": "dashboard/index.html:6", "extracto": "<title>Barrioscopio · ¿Qué pasa en tu zona?</title>"}]},
+    {"campo": "propuesta", "valor": "Qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente", "evidencia": [{"cita": "dashboard/index.html:7", "extracto": "<meta name=\"description\" content=\"Barrioscopio: qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente.\" />"}]},
+    {"campo": "idioma_pais", "valor": "español, Chile (345 comunas)", "evidencia": [{"cita": "dashboard/index.html:2", "extracto": "<html lang=\"es\" class=\"cargando\">"}]}
+  ],
+  "marca": [
+    {"campo": "colores", "valor": "amarillo #ffd60a sobre fondo oscuro #141414", "evidencia": [{"cita": "dashboard/index.html:13", "extracto": "<meta name=\"theme-color\" content=\"#ffd60a\" />"}]},
+    {"campo": "voz", "valor": "tuteo, cercano y sencillo: «Cuéntanos qué te preocupa… te lo explicamos en simple»", "evidencia": [{"cita": "dashboard/src/componentes/Inicio.tsx:126", "extracto": "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>"}]}
+  ],
+  "audiencia": [
+    {"texto": "Vecinos y vecinas sin nivel técnico: un lugar y una pregunta propia («¿Qué van a construir cerca de mi casa?»), con perfiles de «¿Quién pregunta?»", "evidencia": [{"cita": "dashboard/src/componentes/Inicio.tsx:131", "extracto": "placeholder=\"Ej.: ¿Qué van a construir cerca de mi casa?\""}]}
+  ],
+  "entorno": [
+    {"id": "movimiento_reducido", "texto": "Con prefers-reduced-motion el scroll de la conversación y las animaciones de carga se vuelven instantáneas", "valores": ["reduce", "no-preference"],
+     "evidencia": [{"cita": "dashboard/src/componentes/Conversacion.tsx:4", "extracto": "const suave = (): ScrollBehavior => (matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"auto\" : \"smooth\");"}]},
+    {"id": "sin_js", "texto": "Sin JavaScript la portada no existe: solo la pantalla de carga estática", "valores": ["con JS", "sin JS"],
+     "evidencia": [{"cita": "dashboard/index.html:91-92", "extracto": "<div id=\"raiz\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>"}]}
+  ],
+  "pendientes": [
+    "Qué ve la persona cuando hif/zona/api.py rechaza una consulta (tope por IP, lugar fuera de Chile, pregunta sin lugar): lo decide el backend (otro lote)",
+    "Cuánto demora el globo en traer la primera vista y quitar la pantalla de carga: depende de la red y del dispositivo (carga.ts, otro lote)",
+    "Si el POST /api/investigar en streaming (NDJSON) aguanta el rewrite de Vercel a Render sin cortarse: no se puede ver en el código; comprobar en un navegador",
+    "Dockerfile y wrangler no se leyeron: no están en los archivos del flujo que alcanzaron este lote o no se pudieron abrir sin Glob/Grep"
+  ]
+}

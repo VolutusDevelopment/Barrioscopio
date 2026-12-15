@@ -1,0 +1,84 @@
+{
+  "lote": "L8",
+  "leidos": [
+    "dashboard/worker/index.js",
+    "dashboard/src/metricas/Metricas.tsx",
+    "dashboard/wrangler.jsonc",
+    "dashboard/src/main.tsx",
+    "dashboard/src/App.tsx"
+  ],
+  "candidatos": [
+    {"id": "C347", "respuesta": "fuera_del_flujo", "motivo": "solo define la base de la API para /api/metricas de la página de métricas, no toca la caja de consulta"},
+    {"id": "C348", "respuesta": "regla", "motivo": "es una entrada al flujo: el enlace abre la portada con ?lugar=<comuna>&pregunta=<texto> y la portada lo lee (App.tsx:121); si la comuna o la pregunta no resuelven en /api/investigar la persona cae en el mismo fallo que desde la caja; falta confirmar en navegador si lanza la consulta sola"},
+    {"id": "C349", "respuesta": "fuera_del_flujo", "motivo": "rechaza la carga de /metricas si la API no responde ok; es otra pantalla, no el reporte de una comuna o dirección"},
+    {"id": "C350", "respuesta": "fuera_del_flujo", "motivo": "captura el fallo de la carga de métricas y lo muestra en esa página; no afecta la consulta de la portada"},
+    {"id": "C351", "respuesta": "fuera_del_flujo", "motivo": "solo calcula la URL de inicio para los enlaces «Volver al globo» y «Salud de los datos» de la página de métricas"},
+    {"id": "C352", "respuesta": "fuera_del_flujo", "motivo": "aviso de error de la página de métricas; la persona puede volver al globo con el botón de la cabecera"},
+    {"id": "C353", "respuesta": "fuera_del_flujo", "motivo": "récord del minijuego «¿Cuál tiene más?» guardado en localStorage; nada que ver con el reporte"},
+    {"id": "C354", "respuesta": "fuera_del_flujo", "motivo": "el minijuego no se dibuja si no hay ronda; es un adorno de /metricas"},
+    {"id": "C355", "respuesta": "fuera_del_flujo", "motivo": "ignora un segundo clic en el minijuego; no es parte del flujo de consulta"},
+    {"id": "C356", "respuesta": "fuera_del_flujo", "motivo": "guarda el récord del minijuego en localStorage; no toca el flujo"},
+    {"id": "C357", "respuesta": "fuera_del_flujo", "motivo": "región aria-live del minijuego, solo accesibilidad de /metricas"},
+    {"id": "C358", "respuesta": "fuera_del_flujo", "motivo": "los botones del minijuego se apagan tras elegir; es parte del juego, no de la consulta"},
+    {"id": "C359", "respuesta": "fuera_del_flujo", "motivo": "clasifica los trámites guardados de la persona (plazos), después de tener un reporte; no decide si obtiene el reporte"},
+    {"id": "C360", "respuesta": "fuera_del_flujo", "motivo": "umbral de «pronto» y «vencido» de los trámites en /metricas; no toca la consulta"},
+    {"id": "C361", "respuesta": "fuera_del_flujo", "motivo": "etiqueta de trámites vencidos en /metricas; no toca la consulta"},
+    {"id": "C362", "respuesta": "fuera_del_flujo", "motivo": "enlace de cierre de la lámina de presentación hacia la portada; es navegación, no una pérdida para quien consulta"},
+    {"id": "C363", "respuesta": "fuera_del_flujo", "motivo": "duración de cada lámina del modo presentación de /metricas"},
+    {"id": "C364", "respuesta": "fuera_del_flujo", "motivo": "pausa del avance automático del modo presentación; no toca la consulta"},
+    {"id": "C365", "respuesta": "fuera_del_flujo", "motivo": "tecla Escape que sale del modo presentación de /metricas"},
+    {"id": "C366", "respuesta": "fuera_del_flujo", "motivo": "región aria-live de la lámina de presentación; solo accesibilidad de /metricas"}
+  ],
+  "reglas": [
+    {"texto": "Si el Worker no logra conectar con la API de Python (el fetch lanza una excepción), responde 502 con el JSON «El servidor de datos no responde ahora. Intenta de nuevo en un momento.»: con salida, reintentar. Aplica también a POST /api/investigar, así que quien consulta una comuna o dirección en ese momento no obtiene mapa ni reporte; qué muestra la portada con ese JSON está en otro lote",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/worker/index.js:31-35", "extracto": "    } catch (error) {\n      console.error(\"La API no respondió\", destino.pathname, error);\n      return Response.json({ error: \"El servidor de datos no responde ahora. Intenta de nuevo en un momento.\" },\n        { status: 502 });\n    }"}
+     ]},
+    {"texto": "El Worker solo cubre la excepción de fetch: si la API o el túnel de Cloudflare responden con un error HTTP (5xx), la respuesta se pasa tal cual, sin leerla ni convertirla al JSON de error; el cliente recibe lo que sea que devuelva el origen, que puede no ser JSON ni NDJSON. No hay tiempo límite propio",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/worker/index.js:25-30", "extracto": "      return await fetch(destino, {\n        method: peticion.method,\n        headers: cabeceras,\n        body: [\"GET\", \"HEAD\"].includes(peticion.method) ? undefined : peticion.body,\n        redirect: \"manual\",\n      });"}
+     ]},
+    {"texto": "El tope por IP del modo público lo aplica la API (hif/zona/publico.py), no el Worker: el Worker solo pisa X-Forwarded-For con la IP que vio Cloudflare (cf-connecting-ip). Quien comparte IP con otros (red de oficina, universidad, datos móviles compartidos) comparte también el tope y puede quedar bloqueado sin haber consultado; lo decide el backend y el límite exacto no está en este lote",
+     "friccion": true,
+     "evidencia": [
+       {"cita": "dashboard/worker/index.js:17-20", "extracto": "    // El tope por IP del modo público (hif/zona/publico.py) lee X-Forwarded-For: se reemplaza por la IP que vio\n    // Cloudflare, para que nadie se salte el tope inventando la cabecera.\n    const ip = peticion.headers.get(\"cf-connecting-ip\");\n    if (ip) cabeceras.set(\"x-forwarded-for\", ip);"}
+     ]},
+    {"texto": "El Worker solo se ejecuta para /api, /v1 y /mcp; todo lo demás lo sirve Cloudflare desde dist/. /api/investigar se reenvía sin leerse y su respuesta en vivo (NDJSON) pasa tal cual, de modo que lo que la persona ve mientras espera lo decide la API y el cliente",
+     "friccion": false,
+     "evidencia": [
+       {"cita": "dashboard/worker/index.js:8", "extracto": "const RUTAS_API = /^\\/(api|v1|mcp)(\\/|$)/;"},
+       {"cita": "dashboard/worker/index.js:13", "extracto": "    if (!RUTAS_API.test(url.pathname)) return env.ASSETS.fetch(peticion);"}
+     ]},
+    {"texto": "Cualquier ruta que no sea un archivo (por ejemplo /metricas, /indice, /salud-datos, /consultas o una URL mal escrita) cae en index.html por la regla de aplicación de una sola página, y la app la arma en main.tsx; no hay página 404 propia en el Worker",
+     "friccion": false,
+     "evidencia": [
+       {"cita": "dashboard/wrangler.jsonc:19", "extracto": "    \"not_found_handling\": \"single-page-application\","},
+       {"cita": "dashboard/src/main.tsx:26", "extracto": "if ([\"/metricas\", \"/indice\", \"/consultas\", \"/salud-datos\"].includes(ruta)) requestAnimationFrame(quitarCarga);"}
+     ]},
+    {"texto": "Desde /metricas hay enlaces de entrada a la portada con la consulta ya armada (?lugar=<comuna>&pregunta=<texto>), con la pregunta del caso o la de su lente; la portada los lee de la URL",
+     "friccion": false,
+     "evidencia": [
+       {"cita": "dashboard/src/metricas/Metricas.tsx:86-89", "extracto": "function enlaceGlobo(l: Lente): string {\n  const pregunta = CASOS[l.slug]?.pregunta ?? PREGUNTA_LENTE[l.lente] ?? PREGUNTA_LENTE.ciudad;\n  return `${import.meta.env.BASE_URL}?${new URLSearchParams({ lugar: l.comuna, pregunta })}`;\n}"},
+       {"cita": "dashboard/src/App.tsx:121", "extracto": "    return { lugar: q.get(\"lugar\") ?? \"\", pregunta: q.get(\"pregunta\") ?? \"\", perfil: q.get(\"perfil\") ?? \"\","}
+     ]}
+  ],
+  "pantallas": [
+    {"id": "metricas", "ruta": "/metricas",
+     "texto": "Página propia de métricas de lo que Barrioscopio tiene listo; lee /api/metricas y enlaza al globo con la consulta ya hecha. No es el flujo de la caja de consulta",
+     "como_llegar": [],
+     "elementos": [
+       {"id": "volver_globo", "selector": "a.boton-secundario[href='/']", "texto": "← Volver al globo"}
+     ],
+     "evidencia": [
+       {"cita": "dashboard/src/metricas/Metricas.tsx:137", "extracto": "          <a className=\"boton-secundario\" href={inicio}>← Volver al globo</a>"}
+     ]}
+  ],
+  "pendientes": [
+    "Qué muestra la portada cuando /api/investigar devuelve el 502 JSON del Worker o una respuesta que no es NDJSON (App.tsx y el lector de eventos están en otros lotes)",
+    "El límite del tope por IP del modo público vive en hif/zona/publico.py, fuera de este lote",
+    "Si la portada lanza sola la consulta al abrir ?lugar=&pregunta= o solo rellena la caja, y qué pasa si la comuna no resuelve",
+    "El Worker no fija tiempo límite: si una consulta larga a la API supera el tope de Cloudflare no se sabe qué ve la persona; depende de la plataforma, no del código"
+  ]
+}

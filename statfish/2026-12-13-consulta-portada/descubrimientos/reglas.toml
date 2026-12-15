@@ -1,0 +1,620 @@
+# Las reglas de negocio: validaciones, límites, precios y permisos.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[reglas]]
+id = "RN1"
+texto = "La bitácora de Rust avisa a Python en segundo plano; si Python no responde, la respuesta al usuario no espera ni falla. No toca al usuario."
+friccion = false
+evidencia = [{ cita = "api-rust/src/bitacora.rs:3-4", extracto = "limpieza. Así la bitácora tiene un solo dueño mientras conviven las dos APIs. El aviso va aparte: si Python no" }]
+
+[[reglas]]
+id = "RN2"
+texto = "La bitácora no limita ni rechaza consultas: es un middleware que deja pasar la solicitud, anota (fire and forget a Python, con timeout de 10 s y solo un warn si falla) y devuelve la respuesta. Si la respondió Python, no la toca. No hay límite de tasa en este archivo"
+friccion = false
+evidencia = [{ cita = "api-rust/src/bitacora.rs:79-82", extracto = "let mut respuesta = next.run(req).await;\n    if respuesta.extensions().get::<Delegada>().is_some() {\n        return respuesta; // la respondió Python: ya quedó en su bitácora\n    }" }]
+
+[[reglas]]
+id = "RN3"
+texto = "«Tu cuadra» (la consulta por dirección) espera en paralelo la población y el consultorio del MINSAL con un tope de 25 s; si el servicio no responde, la fila del consultorio simplemente no aparece (Err → None) sin aviso al usuario. Si falta sae.csv, tampoco aparece la fila de colegios. El reporte llega, pero con una fila menos y sin explicación; con un MINSAL lento la espera puede acercarse a esos 25 s la primera vez (luego queda en caché en disco por punto). Los reintentos de externo::get_json no se verificaron"
+friccion = true
+evidencia = [{ cita = "api-rust/src/capacidad.rs:129-131", extracto = "let datos = externo::get_json(\"minsal\", &format!(\"{TERRITORIOS}/query\"), &params, 25)\n        .await\n        .map_err(|e| cuadra::SinServicio(externo::corto(&e, 200)))?;" }, { cita = "api-rust/src/capacidad.rs:153", extracto = "let Ok(Some(c)) = consultorio(lat, lon).await else { return (None, None) };" }, { cita = "api-rust/src/capacidad.rs:36", extracto = "let Ok(mut lector) = csv::Reader::from_path(carpeta.join(\"sae.csv\")) else { return (Vec::new(), Map::new()) };" }, { cita = "api-rust/src/cuadra.rs:806", extracto = "let (gente, consultorio) = tokio::join!(poblacion(lat, lon, radio_m), crate::capacidad::dato_consultorio(lat, lon));" }]
+
+[[reglas]]
+id = "RN4"
+texto = "Si data/comunas/ no está o no se pudo leer (o la tarea de carga falla: unwrap_or_default), /api/comunas responde disponible:false con el motivo técnico «Falta data/comunas/ (scripts/precargar_comunas.py).» y /api/indice/metodo igual: nadie obtiene mapa de comunas ni índice, y el texto no es para el público."
+friccion = true
+evidencia = [{ cita = "api-rust/src/comunas.rs:236-239", extracto = "let Some(datos) = self.comunas() else {\n            return json!({\"disponible\": false, \"motivo\": \"Falta data/comunas/ (scripts/precargar_comunas.py).\"," }, { cita = "api-rust/src/main.rs:59", extracto = "tokio::task::spawn_blocking(move || comunas::Comunas::cargar(&datos)).await.unwrap_or_default()" }]
+
+[[reglas]]
+id = "RN5"
+texto = "Una comuna que Rust no reconoce no da error: /api/comunas devuelve 200 con disponible:false y cero features, sin mensaje para la persona (solo existe «motivo» cuando falta todo data/comunas/). El globo recibe un mapa vacío y la persona no sabe que el nombre no se entendió. Lo que se haga con eso en la portada es del front (fuera del lote)."
+friccion = true
+evidencia = [{ cita = "api-rust/src/comunas.rs:246-247", extracto = "let r = if region.is_empty() { self.region_de(comuna) } else { region.to_string() };\n            if codigos.contains(&r.as_str()) { vec![r] } else { vec![] }" }, { cita = "api-rust/src/comunas.rs:288", extracto = "salida.insert(\"disponible\".into(), (!features.is_empty()).into());" }]
+
+[[reglas]]
+id = "RN6"
+texto = "Las rutas de «Tu cuadra» rechazan con 400 un punto fuera de Chile (lat -57 a -17, lon -110 a -66) o sin lat/lon: «El punto queda fuera de Chile.» / «Falta lat y lon (el punto del mapa).». Una dirección mal geocodificada (o territorio antártico) no obtiene datos de la cuadra; con salida: corregir el punto."
+friccion = true
+evidencia = [{ cita = "api-rust/src/cuadra.rs:104-109", extracto = "let falta = || \"Falta lat y lon (el punto del mapa).\".to_string();\n    let la = lat.and_then(py::decimal_de).ok_or_else(falta)?;\n    let lo = lon.and_then(py::decimal_de).ok_or_else(falta)?;\n    if !(la.is_finite() && lo.is_finite()) || !((-57.0..=-17.0).contains(&la) && (-110.0..=-66.0).contains(&lo)) {\n        return Err(\"El punto queda fuera de Chile.\".into());" }]
+
+[[reglas]]
+id = "RN7"
+texto = "Los edificios del mapa 3D dependen de Overpass: prueba hasta 5 servidores × 2 vueltas con 30 s cada uno y 1,5 s entre vueltas; en el peor caso la persona espera varios minutos antes del 502 «OpenStreetMap no respondió ahora. Prueba de nuevo en un momento.» (con salida: reintentar)."
+friccion = true
+evidencia = [{ cita = "api-rust/src/edificios.rs:41-46", extracto = "for url in SERVIDORES {\n            let servidor = url.split('/').nth(2).unwrap_or(url);\n            let r = externo::CLIENTE\n                .post(url)\n                .form(&[(\"data\", consulta.as_str())])\n                .timeout(Duration::from_secs(30))" }, { cita = "api-rust/src/rutas_cuadra.rs:53", extracto = "error(StatusCode::BAD_GATEWAY, \"OpenStreetMap no respondió ahora. Prueba de nuevo en un momento.\")" }]
+
+[[reglas]]
+id = "RN8"
+texto = "El healthcheck de Docker y /rust/salud responden aunque Python esté caído (solo con --sano /api/salud se comprueba el salto a Python); Rust puede figurar «sano» mientras /api/investigar devuelve 502 a todos. Solo en comentario y config; lo hace cumplir el orquestador."
+friccion = true
+evidencia = [{ cita = "api-rust/src/main.rs:103-104", extracto = "// para Docker: responde aunque Python esté caído\n        .route(\"/rust/salud\", get(salud_propia))" }, { cita = "api-rust/Dockerfile:39", extracto = "HEALTHCHECK --interval=30s --timeout=6s --start-period=5s CMD [\"barrioscopio\", \"--sano\"]" }]
+
+[[reglas]]
+id = "RN9"
+texto = "El cliente hacia Python solo tiene tiempo límite de conexión (5 s) y de ocio del pool; no hay tiempo límite de lectura ni total. Si Python acepta la conexión y se cuelga sin responder, la consulta de la portada queda esperando sin fin desde Rust (el corte lo pondría Cloudflare o el navegador, fuera del lote)."
+friccion = true
+evidencia = [{ cita = "api-rust/src/main.rs:166-172", extracto = "let cliente = reqwest::Client::builder()\n        .connect_timeout(Duration::from_secs(5))\n        .pool_idle_timeout(Duration::from_secs(60))\n        .redirect(reqwest::redirect::Policy::none())\n        .no_proxy()\n        .build()" }]
+
+[[reglas]]
+id = "RN10"
+texto = "Si ni la llave de Google ni el token de Cesium están configurados, /api/mapa/config cae a proveedor «osm»: el mapa 3D fotorrealista no carga y la persona ve un globo/mapa más pobre, sin aviso en este código."
+friccion = true
+evidencia = [{ cita = "api-rust/src/mapa.rs:19-25", extracto = "let proveedor = if google.is_some() {\n        \"google3d\"\n    } else if ion.is_some() {\n        \"ion\"\n    } else {\n        \"osm\"\n    };" }]
+
+[[reglas]]
+id = "RN11"
+texto = "Si Python no responde (caído, reiniciando, o sin conectar en 5 s), /api/investigar devuelve 502 con «El servidor no respondió. Intenta de nuevo en unos segundos.»: la persona pierde el intento y solo puede reintentar. No dice qué falló ni cuánto esperar; el aviso lo decide el front según lo que haga con el 502 (fuera del lote)."
+friccion = true
+evidencia = [{ cita = "api-rust/src/proxy.rs:62-69", extracto = "let respuesta = match pedido.send().await {\n        Ok(r) => r,\n        Err(error) => {\n            tracing::warn!(%error, ruta, \"la API de Python no respondió\");\n            let mut r = (\n                StatusCode::BAD_GATEWAY,\n                Json(json!({\"error\": \"El servidor no respondió. Intenta de nuevo en unos segundos.\"}))," }, { cita = "api-rust/src/main.rs:167", extracto = ".connect_timeout(Duration::from_secs(5))" }]
+
+[[reglas]]
+id = "RN12"
+texto = "Si Python se cae a mitad del stream NDJSON de /api/investigar, Rust ya mandó el 200 y las cabeceras; el cuerpo se corta sin línea de error ni cierre. La persona ve un reporte a medias o una carga que termina sin resultado, sin mensaje y sin que Rust lo registre. Sin reintento automático."
+friccion = true
+evidencia = [{ cita = "api-rust/src/proxy.rs:76-82", extracto = "let estado = respuesta.status();\n    let cabeceras = copiar(respuesta.headers());\n    let mut salida = Response::new(Body::from_stream(respuesta.bytes_stream()));\n    *salida.status_mut() = estado;" }]
+
+[[reglas]]
+id = "RN13"
+texto = "Rust no cuenta ni limita /api/investigar: ese tope por IP (20 por 10 min, ZONA_TOPE_IP) lo aplica Python en hif/zona/publico.py, fuera del lote. Rust solo reenvía el 429 de Python tal cual. La IP que cuenta es la primera de X-Forwarded-For; detrás de una IP compartida (oficina, red móvil con CGNAT) varias personas gastan el mismo cupo."
+friccion = true
+evidencia = [{ cita = "api-rust/src/publico.rs:28-31", extracto = "/// Consultas por IP cada 10 minutos (ZONA_TOPE_IP, 20 por defecto).\nfn tope_por_ip() -> usize {\n    std::env::var(\"ZONA_TOPE_IP\").ok().and_then(|v| v.trim().parse::<i64>().ok()).map(|n| n.max(1) as usize).unwrap_or(20)" }, { cita = "api-rust/src/proxy.rs:50-54", extracto = "if !cabeceras.contains_key(\"x-forwarded-for\") {\n        if let Ok(v) = HeaderValue::from_str(&par.ip().to_string()) {" }]
+
+[[reglas]]
+id = "RN14"
+texto = "El nombre de la comuna se resuelve por igualdad exacta de «slug» (minúsculas, sin tildes ni apóstrofes, espacios a guion) más 12 alias fijos de OpenStreetMap/INE. No hay tolerancia a errores de tipeo, a abreviaturas («Sta. Cruz», «Pedro Aguirre Cerda» mal escrito) ni a puntuación; no se sugiere la comuna más cercana. Una dirección completa («Av. Apoquindo 3000, Las Condes») no es una comuna para este código: la resolución de direcciones no ocurre en Rust."
+friccion = true
+evidencia = [{ cita = "api-rust/src/py.rs:251-258", extracto = "pub fn slug(texto: &str) -> String {\n    let plano: String = texto\n        .to_lowercase()" }, { cita = "api-rust/src/py.rs:262-265", extracto = "pub fn clave(comuna: &str) -> String {\n    let k = slug(comuna);\n    ALIAS.iter().find(|(de, _)| *de == k).map(|(_, a)| a.to_string()).unwrap_or(k)" }, { cita = "api-rust/src/comunas.rs:184-191", extracto = ".find(|c| !texto(c.get(\"cut_reg\")).is_empty() && py::clave(texto(c.get(\"comuna\"))) == k)" }]
+
+[[reglas]]
+id = "RN15"
+texto = "Con ZONA_PUBLICO=1 (por defecto en la imagen) las rutas de «Tu cuadra» pasan por un tope por IP de 80 solicitudes cada 10 minutos (20 × 4); al pasarlo responde 429 «Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.» con retry-after 600. Con salida: esperar hasta 10 min. POST /api/cuadra/interpretar (IA, la responde Python) también cuenta en ese tope. La tabla de conteo está en memoria y no distingue personas tras una IP compartida."
+friccion = true
+evidencia = [{ cita = "api-rust/src/rutas_cuadra.rs:24", extracto = "const VECES_CUADRA: usize = 4;" }, { cita = "api-rust/src/publico.rs:66-69", extracto = "pub fn demasiadas() -> Response {\n    let mut r = (StatusCode::TOO_MANY_REQUESTS, Json(json!({\"error\": DEMASIADAS}))).into_response();\n    r.headers_mut().insert(\"retry-after\", HeaderValue::from_static(\"600\"));" }, { cita = "api-rust/src/rutas_cuadra.rs:101-105", extracto = "pub async fn interpretar(State(e): State<Estado>, par: ConnectInfo<SocketAddr>, req: Request) -> Response {\n    if publico::limitado(req.headers(), par.0, \"cuadra\", VECES_CUADRA) {" }]
+
+[[reglas]]
+id = "RN16"
+texto = "La altura estimada por satélite siempre se declara no disponible en este servidor (sin rasterio): /api/cuadra/alturas devuelve disponible:false y el globo solo usa las alturas anotadas en OpenStreetMap, así que muchos edificios salen sin altura real. Lo avisa una «nota»; no bloquea el reporte."
+friccion = false
+evidencia = [{ cita = "api-rust/src/rutas_cuadra.rs:67-69", extracto = "publico::respuesta(json!({\"disponible\": false, \"estimadas\": {}, \"fuente\": \"Google Research · Open Buildings 2.5D Temporal\"," }]
+
+[[reglas]]
+id = "RN17"
+texto = "La altura permitida por el plan regulador depende de GeoIDE (MINVU): si no responde, 502 «GeoIDE (MINVU) no respondió ahora. Prueba de nuevo en un momento.» (con salida: reintentar; el resto del reporte no depende de esto salvo que el front lo exija)."
+friccion = true
+evidencia = [{ cita = "api-rust/src/rutas_cuadra.rs:79-81", extracto = "Err(_) => {\n            tracing::warn!(\"GeoIDE no respondió para {lat},{lon}\");\n            error(StatusCode::BAD_GATEWAY, \"GeoIDE (MINVU) no respondió ahora. Prueba de nuevo en un momento.\")" }]
+
+[[reglas]]
+id = "RN18"
+texto = "Una pantalla de carga (#carga) tapa la portada hasta que el globo trae su primera vista (a más tardar a los 15 s, o a los 25 s si el código no corre); mientras tanto no se puede escribir. Esa regla vive en un comentario y en el CSS de index.html; la quita src/carga.ts (fuera de este lote)"
+friccion = true
+evidencia = [{ cita = "dashboard/index.html:19-21", extracto = "<!-- Pantalla de carga: está escrita aquí, sin depender del código ni de la letra, para que se vea al instante.\n         La quita src/carga.ts cuando el globo ya trajo su primera vista (o, a más tardar, a los 15 s). Si el código\n         no llega a correr, se va sola a los 25 s. -->" }, { cita = "dashboard/index.html:87", extracto = "<p class=\"carga-texto\">Cargando el mapa de Chile…</p>" }]
+
+[[reglas]]
+id = "RN19"
+texto = "La portada es una app de React: sin JavaScript solo queda la pantalla de carga y un #raiz vacío; no hay <noscript> ni contenido alternativo"
+friccion = true
+evidencia = [{ cita = "dashboard/index.html:91-92", extracto = "<div id=\"raiz\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>" }]
+
+[[reglas]]
+id = "RN20"
+texto = "Sin WebGL, un enlace con #v=… o #p=… (o tocar una tarjeta de caso de mapa de la portada, que llama setVerMapa(true)) deja la portada en modo mapa: el chat queda oculto (visibility hidden), inerte y aria-hidden, y el botón «Volver al chat» solo se dibuja si hay globo; la persona queda sin caja de consulta"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:116", extracto = "const [verMapa, setVerMapa] = useState(() => { const e = leerEnlace(); return !!(e.vista || e.punto); });" }, { cita = "dashboard/src/App.tsx:209", extracto = "setVerMapa(true);" }, { cita = "dashboard/src/App.tsx:446", extracto = "<main className=\"capa-inicio\" inert={verMapa} aria-hidden={verMapa}>" }, { cita = "dashboard/src/estilos.css:172", extracto = ".viendo-mapa .capa-inicio { opacity: 0; translate: 0 12px; visibility: hidden;" }, { cita = "dashboard/src/App.tsx:422", extracto = "{enInicio && config && !sinGlobo && (" }]
+
+[[reglas]]
+id = "RN21"
+texto = "El enlace ?lugar=…&pregunta=… solo corre solo si vienen los dos y /api/salud respondió; con solo uno, la portada sin agente lo precarga en la caja (la portada con agente ignora la semilla). Un enlace compartido de un reporte sin lugar (lugar vacío) no se auto-ejecuta, y no lleva perfil (se manda perfil vacío)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:119-123", extracto = "const [inicial] = useState<Consulta>(() => {\n    const q = new URLSearchParams(window.location.search);\n    return { lugar: q.get(\"lugar\") ?? \"\", pregunta: q.get(\"pregunta\") ?? \"\", perfil: q.get(\"perfil\") ?? \"\",\n             lente: q.get(\"lente\") ?? \"\" };\n  });" }, { cita = "dashboard/src/App.tsx:316-321", extracto = "useEffect(() => {\n    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {\n      autoCorrida.current = true;\n      buscar({ ...inicial, origen: \"enlace\" });\n    }\n  }, [salud]); // eslint-disable-line react-hooks/exhaustive-deps" }, { cita = "dashboard/src/App.tsx:125", extracto = "const [semilla, setSemilla] = useState<Consulta>(inicial);" }, { cita = "dashboard/src/actuar.ts:297-300", extracto = "export function enlaceReporte(lugar: string, pregunta: string): string {\n  const q = new URLSearchParams({ lugar, pregunta });\n  return `${window.location.origin}${window.location.pathname}?${q.toString()}`;\n}" }]
+
+[[reglas]]
+id = "RN22"
+texto = "Si la carga de `salud` falla (aunque sea un corte pasajero), `sinApi` queda verdadero y «Investigar» y las sugerencias quedan inertes hasta recargar; el aviso que ve el público es de desarrollo («Corre pnpm dev»)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:138", extracto = "pedirSalud().then(setSalud).catch(() => setSinApi(true));" }, { cita = "dashboard/src/componentes/Inicio.tsx:154-157", extracto = "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>." }, { cita = "dashboard/src/componentes/Inicio.tsx:163", extracto = "onConsulta={(x) => { if (!sinApi) onBuscar({ ...x, perfil: x.perfil || perfil }); }} />" }]
+
+[[reglas]]
+id = "RN23"
+texto = "Si /api/salud no responde, la pantalla queda con sinApi: en la portada sin agente el botón «Investigar» se apaga y el aviso dice «Corre pnpm dev en dashboard/» (texto para quien desarrolla, no para el público). Con salud sin cargar no hay agente (conAgente = salud?.voz), así que no hay otra vía; el auto-envío por enlace también espera a salud"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:138-139", extracto = "pedirSalud().then(setSalud).catch(() => setSinApi(true));\n    mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));" }, { cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" }, { cita = "dashboard/src/App.tsx:316-318", extracto = "useEffect(() => {\n    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {\n      autoCorrida.current = true;" }, { cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" }, { cita = "dashboard/src/componentes/Inicio.tsx:154-157", extracto = "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.\n        </p>" }, { cita = "dashboard/src/api.ts:24-25", extracto = "const r = await fetch(`${API}/salud`);\n  if (!r.ok) throw new Error(`La API respondió ${r.status}`);" }]
+
+[[reglas]]
+id = "RN24"
+texto = "La portada cambia según llegue `salud`: sin salud.voz se ve Inicio (caja de pregunta y lugar); cuando llega con voz, se reemplaza por la conversación con AnIA y se desmonta Inicio, con lo que ya se escribió. En la conversación la pregunta no se investiga directo: la decide AnIA (onInvestigar)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" }, { cita = "dashboard/src/App.tsx:447", extracto = "{conAgente ? (" }, { cita = "dashboard/src/App.tsx:469", extracto = "<Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />" }, { cita = "dashboard/src/App.tsx:231-232", extracto = "onInvestigar: (c) => {\n      const r = inv.lanzar({ ...c, origen: \"agente\" });" }]
+
+[[reglas]]
+id = "RN25"
+texto = "Si el globo 3D no abre (WebGL no disponible, workers de Cesium sin copiar) la persona recibe el aviso «El globo 3D no pudo abrir (…)» con el motivo técnico y queda el mapa plano; el reporte sigue. Si /api/mapa/config falla, cae a OSM sin avisar"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:413-418", extracto = "{sinGlobo && (\n          <div className=\"globo-respaldo\">\n            <p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>\n            <Mapa lugar={s.lugar} ficha={s.ficha} proyectos={s.proyectos} marca={marca} />\n          </div>\n        )}" }, { cita = "dashboard/src/App.tsx:139", extracto = "mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));" }, { cita = "dashboard/src/globo/Globo.tsx:219", extracto = "onFallo((err as Error).message || \"WebGL no disponible\");" }, { cita = "dashboard/src/main.tsx:14", extracto = "(window as unknown as { CESIUM_BASE_URL: string }).CESIUM_BASE_URL = `${import.meta.env.BASE_URL}cesium/`;" }]
+
+[[reglas]]
+id = "RN26"
+texto = "Con el agente de voz activo (salud.voz), la caja de la portada NO llama a /api/investigar: escribe a AnIA y la investigación solo parte si AnIA invoca la herramienta «investigar» (que exige pregunta; sin ella responde «Falta la pregunta»). Qué decide AnIA vive en el prompt de ElevenLabs, fuera del repo. El resultado llega al panel y a AnIA como aviso"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:457-458", extracto = "<Conversacion agente={agente}\n                            onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: \"\", perfil, lente: \"\" })} />" }, { cita = "dashboard/src/agente.ts:293-297", extracto = "investigar: async (p: Record<string, unknown>) => {\n      const consulta: Consulta = { lugar: String(p.lugar ?? \"\").trim(), pregunta: String(p.pregunta ?? \"\").trim(),\n                                   perfil: String(p.perfil ?? \"\") || ref.current.perfil, lente: \"\" };\n      if (!consulta.pregunta) return \"Falta la pregunta: pregúntale a la persona qué quiere saber.\";\n      const { inv, nueva, listo } = ref.current.onInvestigar(consulta);" }, { cita = "dashboard/src/agente.ts:307-309", extracto = "reporte_conjunto: async (p: Record<string, unknown>) =>\n      ref.current.onConjunto(Array.isArray(p.lugares) ? p.lugares.map(String).filter((x) => x.trim()) : []),\n    mostrar_lugar: async (p: Record<string, unknown>) => ref.current.onMostrar(String(p.lugar ?? \"\"))," }]
+
+[[reglas]]
+id = "RN27"
+texto = "El globo se carga con lazy() y solo hay un Suspense con «Cargando el globo…»; en el dashboard no hay ningún ErrorBoundary, así que si el trozo de Cesium no baja (red móvil cortada) la falla no tiene captura propia y podría tumbar la página entera (falta confirmar en un navegador)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/App.tsx:46", extracto = "const Globo = lazy(() => import(\"./globo/Globo\"));" }, { cita = "dashboard/src/App.tsx:404", extracto = "<Suspense fallback={<div className=\"globo-cargando\">Cargando el globo…</div>}>" }]
+
+[[reglas]]
+id = "RN28"
+texto = "«Toma acción» y «Ver todo el detalle» no salen en la versión VITE_SOLO_RESPUESTA=1"
+friccion = false
+evidencia = [{ cita = "dashboard/src/App.tsx:48", extracto = "const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === \"1\";" }]
+
+[[reglas]]
+id = "RN29"
+texto = "Con AnIA conectada, el resultado de una investigación se le cuenta a AnIA solo cuando nadie habla ni teclea (silencio de 1,5 s y no hay otra respuesta en curso); el reporte aparece en el panel sin esperar ese turno"
+friccion = false
+evidencia = [{ cita = "dashboard/src/agente.ts:43", extracto = "const SILENCIO = 1500; // ms sin voz ni teclas antes de entregar un aviso" }, { cita = "dashboard/src/agente.ts:373-377", extracto = "const ocupado = c.isSpeaking || narra\n        || (esperandoDesde.current > 0 && ahora - esperandoDesde.current < ESPERA_RESPUESTA)\n        || ahora - ultimaVoz.current < SILENCIO || ahora - ultimaTecla.current < SILENCIO\n        || ahora - ultimoAgente.current < 800;\n      if (ocupado) return;" }, { cita = "dashboard/src/App.tsx:146-159", extracto = "const alTerminar = (x: Investigacion, final: Estado) => {\n    const { agente: ag, salud: sa, inv: iv } = vivo.current;\n    const lista = iv?.actual() ?? [];\n    const c = condensar(final, hallazgosDe(x, ag?.hallazgos ?? [], lista), x.consulta.pregunta);\n    const lugar = etiquetaLugar(x);\n    const ok = conReporte(final);\n    if (ag?.conversando) {\n      ag.avisar({\n        clave: x.id, titulo: `Terminó la investigación #${x.n}: ${lugar}.`, ok, inv: x.id,\n        texto: textoAgente(c, final) + (ok && !SOLO_RESPUESTA ? \"\\nPara actuar: hay pasos listos en «Toma acción» (reclamar, denunciar, pedir \"\n          + \"información o participar, con la carta escrita). Ofrécelos y, si quiere, usa tomar_accion.\" : \"\"),\n        etiqueta: ok ? `${lugar} listo` : `${lugar}: ${final.aclaracion?.bloquea ? \"falta un dato\" : final.fuera ? \"fuera de alcance\" : \"no se pudo terminar\"}`,\n      });\n    }" }]
+
+[[reglas]]
+id = "RN30"
+texto = "Para hablar con AnIA hace falta micrófono: sin https, sin permiso, sin dispositivo o con otra app usándolo, la voz no abre y se muestra un texto de instrucciones; con salida: escribirle"
+friccion = true
+evidencia = [{ cita = "dashboard/src/agente.ts:86-88", extracto = "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {\n    return \"Este navegador no deja usar el micrófono en esta dirección (hace falta https). Puedes escribirle a AnIA.\";\n  }" }, { cita = "dashboard/src/agente.ts:90", extracto = "const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });" }, { cita = "dashboard/src/agente.ts:93-95", extracto = "} catch (e) {\n    const nombre = (e as DOMException).name;\n    if (nombre === \"NotAllowedError\" || nombre === \"SecurityError\") {" }, { cita = "dashboard/src/agente.ts:100-104", extracto = "if (nombre === \"NotFoundError\" || nombre === \"OverconstrainedError\") return \"No encontramos un micrófono en este equipo. Puedes escribirle a AnIA.\";\n    if (nombre === \"NotReadableError\" || nombre === \"AbortError\") {\n      return \"Otra aplicación está usando el micrófono (¿una llamada o una grabación?). Ciérrala y vuelve a tocar el micrófono.\";\n    }\n    return `No se pudo abrir el micrófono (${nombre || (e as Error).message}). Puedes escribirle a AnIA.`;" }]
+
+[[reglas]]
+id = "RN31"
+texto = "Si el POST /api/investigar responde con error HTTP, o la conexión se corta antes de terminar, la investigación queda en error con el mensaje del servidor (detalle.error) o «La API respondió <código>» / «La investigación se cortó antes de terminar.»; la persona debe volver a preguntar"
+friccion = true
+evidencia = [{ cita = "dashboard/src/api.ts:63-65", extracto = "if (!r.ok || !r.body) {\n    const detalle = await r.json().catch(() => ({}));\n    throw new Error(detalle.error ?? `La API respondió ${r.status}`);" }, { cita = "dashboard/src/investigaciones.ts:99", extracto = "if (final.fase === \"corriendo\") aplicar({ tipo: \"fallo\", mensaje: \"La investigación se cortó antes de terminar.\" });" }]
+
+[[reglas]]
+id = "RN32"
+texto = "Si POST /api/investigar responde con error HTTP, el cuerpo no es JSON o la conexión se corta, la investigación termina en fase «error» y la persona ve solo el mensaje en una línea roja («La API respondió 502» si no hay detalle); sin reporte, sin botón de reintento: debe volver a escribir (una consulta con error se reemplaza al repetirla). Con salida: reintentar a mano"
+friccion = true
+evidencia = [{ cita = "dashboard/src/api.ts:63-66", extracto = "if (!r.ok || !r.body) {\n    const detalle = await r.json().catch(() => ({}));\n    throw new Error(detalle.error ?? `La API respondió ${r.status}`);\n  }" }, { cita = "dashboard/src/investigaciones.ts:93-95", extracto = ".catch((err) => {\n        if ((err as Error).name !== \"AbortError\") aplicar({ tipo: \"fallo\", mensaje: (err as Error).message });\n      })" }, { cita = "dashboard/src/estado.ts:35", extracto = "if (a.tipo === \"fallo\") return { ...s, fase: \"error\", error: a.mensaje };" }, { cita = "dashboard/src/App.tsx:517", extracto = "{s.error && <p className=\"aviso aviso-error\">{s.error}</p>}" }, { cita = "dashboard/src/investigaciones.ts:127-135", extracto = "const igual = listaRef.current.find((x) => clave(x.consulta) === clave(consulta) && x.s.fase !== \"error\");\n    if (igual) {\n      if (opciones.enfocar) enfocar(igual.id);\n      return { inv: igual, nueva: false };\n    }\n    const reemplaza = listaRef.current.find((x) => x.s.fase !== \"corriendo\" && !x.enEspera && (\n      clave(x.consulta) === clave(consulta)\n      || (!!x.s.aclaracion?.bloquea && normal(x.consulta.pregunta) === normal(consulta.pregunta)\n          && (!normal(x.consulta.lugar) || normal(consulta.lugar).includes(normal(x.consulta.lugar))))));" }]
+
+[[reglas]]
+id = "RN33"
+texto = "Si el flujo NDJSON se corta antes del evento «fin» (red, servidor), la investigación queda «error» con «La investigación se cortó antes de terminar.»; una línea que no es JSON válido lanza SyntaxError y cae en el mismo aviso, con el texto técnico del error. Lo ya recibido (ficha) puede mostrarse igual"
+friccion = true
+evidencia = [{ cita = "dashboard/src/api.ts:76-80", extracto = "const lineas = resto.split(\"\\n\");\n    resto = lineas.pop() ?? \"\";\n    for (const linea of lineas) if (linea.trim()) alEvento(JSON.parse(linea));\n  }\n  if (resto.trim()) alEvento(JSON.parse(resto));" }, { cita = "dashboard/src/investigaciones.ts:99", extracto = "if (final.fase === \"corriendo\") aplicar({ tipo: \"fallo\", mensaje: \"La investigación se cortó antes de terminar.\" });" }, { cita = "dashboard/src/investigaciones.ts:40-41", extracto = "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;" }]
+
+[[reglas]]
+id = "RN34"
+texto = "Si la sesión con AnIA no se abre (/api/voz/sesion falla, ElevenLabs cae) el hilo queda en estado «error» y la persona debe tocar «Buscar sin el agente, con lo que escribiste»; esa búsqueda directa va con lugar vacío (la aclaración de lugar la pide después) y la pregunta cortada a 500 caracteres"
+friccion = true
+evidencia = [{ cita = "dashboard/src/api.ts:83-86", extracto = "async function error(r: Response): Promise<Error> {\n  const detalle = await r.json().catch(() => ({}));\n  return new Error(detalle.error ?? `La API respondió ${r.status}`);\n}" }, { cita = "dashboard/src/api.ts:89-92", extracto = "export async function vozSesion(): Promise<string> {\n  const r = await fetch(`${API}/voz/sesion`, { cache: \"no-store\" });\n  if (!r.ok) throw await error(r);\n  return (await r.json()).signed_url;" }, { cita = "dashboard/src/agente.ts:346-350", extracto = "} catch (e) {\n      setEstado(\"error\");\n      setError((e as Error).message);\n      setPensando(false);\n    }" }, { cita = "dashboard/src/agente.ts:177", extracto = "onError: (m) => { setEstado(\"error\"); setError(String(m)); setPensando(false); }," }, { cita = "dashboard/src/componentes/Conversacion.tsx:150-153", extracto = "{estado === \"error\" && onDirecto && ultimaPersona && (\n        <button type=\"button\" className=\"boton-secundario directo\" onClick={() => onDirecto(ultimaPersona)}>\n          Buscar sin el agente, con lo que escribiste\n        </button>" }, { cita = "dashboard/src/App.tsx:458", extracto = "onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: \"\", perfil, lente: \"\" })} />" }]
+
+[[reglas]]
+id = "RN35"
+texto = "La pantalla de carga tapa la portada al menos 1,2 s y, en la portada, hasta que el globo trae sus imágenes o pasan 15 s: con red lenta la caja de consulta se ve (o se usa) recién entonces"
+friccion = true
+evidencia = [{ cita = "dashboard/src/carga.ts:6-8", extracto = "const MINIMO_MS = 1200;\nconst MAXIMO_MS = 15000;\nconst SALIDA_MS = 500; // lo que dura el fundido de index.html (.carga-fuera)" }, { cita = "dashboard/src/carga.ts:19-23", extracto = "window.setTimeout(() => {\n    document.documentElement.classList.remove(\"cargando\"); // las animaciones de entrada de la app parten ahora\n    pantalla.classList.add(\"carga-fuera\");\n    window.setTimeout(() => pantalla.remove(), SALIDA_MS);\n  }, falta);" }, { cita = "dashboard/src/carga.ts:26", extracto = "window.setTimeout(quitarCarga, MAXIMO_MS);" }, { cita = "dashboard/src/App.tsx:84", extracto = "useEffect(() => { if (sinGlobo) quitarCarga(); }, [sinGlobo]);" }]
+
+[[reglas]]
+id = "RN36"
+texto = "La pantalla de carga tapa toda la portada (también la caja de consulta) hasta que el globo trae las teselas de su primera vista; en redes o equipos lentos puede durar hasta el tope de 15 s (25 s si el código no llega a correr)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/carga.ts:7", extracto = "const MAXIMO_MS = 15000;" }, { cita = "dashboard/src/carga.ts:26", extracto = "window.setTimeout(quitarCarga, MAXIMO_MS);" }, { cita = "dashboard/src/globo/Globo.tsx:94", extracto = "const dejar = globo.tileLoadProgressEvent.addEventListener((enCola: number) => {" }, { cita = "dashboard/index.html:25", extracto = "animation: carga-sola .5s ease 25s forwards; }" }]
+
+[[reglas]]
+id = "RN37"
+texto = "Copiar la carta, el enlace o el borrador usa navigator.clipboard.writeText sin catch ni aviso: si el navegador lo rechaza, el botón no hace nada visible"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Actuar.tsx:199", extracto = "await navigator.clipboard.writeText(texto);" }, { cita = "dashboard/src/componentes/Actuar.tsx:508", extracto = "await navigator.clipboard.writeText(enlace);" }, { cita = "dashboard/src/componentes/Simple.tsx:46", extracto = "await navigator.clipboard.writeText(paso.borrador);" }]
+
+[[reglas]]
+id = "RN38"
+texto = "«Toma acción» lee localStorage sin try/catch al montar; con almacenamiento bloqueado puede lanzar al renderizar y, si no hay límite de error (no se encontró ninguno en dashboard/src), tumbar la pantalla tras terminar el reporte. Falta confirmar en un navegador"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Actuar.tsx:35", extracto = "const [recordar, setRecordar] = useState(() => !!localStorage.getItem(\"hif.actuar.datos\"));" }, { cita = "dashboard/src/componentes/Guia.tsx:6", extracto = "try { return window.localStorage.getItem(CLAVE) === \"1\"; } catch { return true; } // sin almacenamiento: no insistir" }]
+
+[[reglas]]
+id = "RN39"
+texto = "«Toma acción»: si pedirPlan falla se ve «No pudimos armar los pasos: …» sin botón de reintento (con salida: el reporte sigue visible arriba)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Actuar.tsx:42-44", extracto = "pedirPlan(cuerpo, control.signal).then(setPlan).catch((e) => {\n      if (!control.signal.aborted) setError((e as Error).message);" }, { cita = "dashboard/src/componentes/Actuar.tsx:82", extracto = "{error && <p className=\"aviso aviso-error\">No pudimos armar los pasos: {error}</p>}" }]
+
+[[reglas]]
+id = "RN40"
+texto = "Con un solo lugar no hay fila de pestañas, así que el estado de ese lugar (⚠ aclarar, fuera de alcance, no se pudo terminar) no se ve en la barra; el motivo del fallo solo sale como tooltip (title) de la pestaña cuando hay varios lugares. El mensaje de fallo de un solo lugar depende del panel (fuera de este lote)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/BarraConsulta.tsx:39", extracto = "const conPestanas = investigaciones.length > 1 || listos >= 2 || agregando;" }, { cita = "dashboard/src/componentes/BarraConsulta.tsx:25-28", extracto = "if (s.aclaracion?.bloquea) return { texto: \"⚠\", clase: \"aviso\", titulo: s.aclaracion.pregunta };\n  if (s.fuera) return { texto: \"⚠\", clase: \"aviso\", titulo: \"Fuera de alcance\" };\n  if (conReporte(s)) return { texto: \"✓\", clase: \"listo\", titulo: \"Listo\" };\n  return { texto: \"⚠\", clase: \"aviso\", titulo: s.error ?? \"No se pudo terminar\" };" }]
+
+[[reglas]]
+id = "RN41"
+texto = "Si AnIA falla, el botón «Buscar sin el agente, con lo que escribiste» solo se pasa a la portada (onDirecto); en el panel compacto no existe y la persona solo ve «Escribe de nuevo para reintentar»"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Conversacion.tsx:150-154", extracto = "{estado === \"error\" && onDirecto && ultimaPersona && (\n        <button type=\"button\" className=\"boton-secundario directo\" onClick={() => onDirecto(ultimaPersona)}>\n          Buscar sin el agente, con lo que escribiste" }, { cita = "dashboard/src/componentes/Conversacion.tsx:120", extracto = ": estado === \"error\" ? (compacta ? \"AnIA no respondió. Escribe de nuevo para reintentar.\" : `No pudimos hablar con AnIA: ${error}`)" }]
+
+[[reglas]]
+id = "RN42"
+texto = "«Investigar» solo se enciende con una pregunta escrita y la API disponible; el lugar es opcional. Una persona que escribe solo su comuna o dirección en el campo de lugar ve el botón apagado y sin explicación"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" }, { cita = "dashboard/src/componentes/Inicio.tsx:146", extracto = "<button className=\"enviar\" type=\"submit\" disabled={!listo} aria-label=\"Investigar\">" }, { cita = "dashboard/src/componentes/Inicio.tsx:130", extracto = "<textarea id=\"pregunta\" className=\"caja-texto\" rows={2} maxLength={500} value={pregunta} autoFocus" }, { cita = "dashboard/src/componentes/Inicio.tsx:134", extracto = "if (e.key === \"Enter\" && !e.shiftKey && !e.nativeEvent.isComposing) enviar(e);" }, { cita = "dashboard/src/componentes/Inicio.tsx:143", extracto = "<input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200}" }]
+
+[[reglas]]
+id = "RN43"
+texto = "«Pedir que aprendamos a responderlo»: si falla, solo dice «No pudimos anotarla ahora. Intenta de nuevo en un momento.» (con salida: reintentar)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/PedirMejora.tsx:24", extracto = "} catch {" }, { cita = "dashboard/src/componentes/PedirMejora.tsx:34", extracto = "{paso === \"error\" && <small className=\"nota\">No pudimos anotarla ahora. Intenta de nuevo en un momento.</small>}" }]
+
+[[reglas]]
+id = "RN44"
+texto = "Aclaración que bloquea (falta el lugar o el perfil): la persona debe elegir uno de los chips ofrecidos, se apagan mientras corre y los pasos 2 a 4 quedan pendientes hasta que responde; no hay campo para escribir otro lugar aquí"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Recorrido.tsx:11", extracto = "if (s.aclaracion?.bloquea && n > 1) return \"pendiente\"; // falta el lugar: lo que sigue espera la respuesta" }, { cita = "dashboard/src/componentes/Acciones.tsx:49-51", extracto = "{a.opciones.map((o) => (\n        <button key={o.valor} type=\"button\" className=\"chip\" disabled={deshabilitado} onClick={() => onElegir(o.valor)}>" }]
+
+[[reglas]]
+id = "RN45"
+texto = "Cuando una fuente no responde, el recorrido lo dice («no respondió» con su detalle) y la etapa puede quedar «fallida» si el motor da error; el reporte sale con menos datos"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Recorrido.tsx:40", extracto = "{f.estado === \"error\" && f.detalle && <small className=\"fuente-detalle\">{f.detalle}</small>}" }, { cita = "dashboard/src/componentes/Recorrido.tsx:13", extracto = "if (s.etapa === n) return s.fase === \"error\" ? \"fallida\" : \"activa\";" }]
+
+[[reglas]]
+id = "RN46"
+texto = "Sin respuesta redactada (respuesta no disponible o sin IA) el reporte dice «No tenemos una respuesta redactada para esta pregunta» y solo deja los resultados de las fuentes; se ofrece «Pedir que aprendamos a responderlo»"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Reporte.tsx:125", extracto = ": <p className=\"nota\">No tenemos una respuesta redactada para esta pregunta. {c.noticias.length > 0" }, { cita = "dashboard/src/reporte.ts:122", extracto = "const respuesta = oficial ? acotar(r?.respuesta || r?.puntos?.[0]?.texto || \"\") : \"\";" }]
+
+[[reglas]]
+id = "RN47"
+texto = "«Escuchar» (voz del reporte): si falla muestra el error bajo el botón; si el navegador no deja sonar pide tocar otra vez; la narración automática fallida se descarta en silencio. El audio viene del servidor (leer) y en teléfonos depende de un toque previo"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Reporte.tsx:20-21", extracto = "} catch (e) {\n      setError((e as Error).message);" }, { cita = "dashboard/src/voces.ts:102", extracto = "if (nombre === \"NotAllowedError\") throw new Error(\"El navegador no dejó sonar el audio. Toca «Escuchar» otra vez.\");" }, { cita = "dashboard/src/voces.ts:105", extracto = "cola = []; // el navegador no deja sonar solo (sin un toque antes): quedan los botones «Escuchar»" }]
+
+[[reglas]]
+id = "RN48"
+texto = "Guardar un hallazgo anónimo: si falla, el botón se reemplaza por el mensaje de error y no queda cómo reintentar"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Reporte.tsx:47-48", extracto = "} catch (e) {\n      setGuardado((e as Error).message);" }, { cita = "dashboard/src/componentes/Reporte.tsx:70", extracto = ": <span className=\"nota nota-error\">{guardado}</span>}" }]
+
+[[reglas]]
+id = "RN49"
+texto = "Reporte de varios lugares: si el resumen falla muestra «No pudimos armar el resumen» y no hay reintento propio; «actualizar» solo aparece si hay lugares nuevos"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/ReporteConjunto.tsx:61", extracto = "<p className=\"nota nota-error\">{resumen.motivo ?? \"No pudimos armar el resumen.\"}</p>" }, { cita = "dashboard/src/componentes/ReporteConjunto.tsx:68", extracto = "{desactualizado && resumen?.estado !== \"cargando\" && (" }]
+
+[[reglas]]
+id = "RN50"
+texto = "Si el motor marca la respuesta como no disponible, «En simple» solo muestra el motivo, sin puntos ni citas"
+friccion = true
+evidencia = [{ cita = "dashboard/src/componentes/Simple.tsx:35-40", extracto = "if (!r.disponible) {\n    return (\n      <section className=\"tarjeta simple\">\n        <p className=\"antetitulo\">En simple</p>\n        <p>{r.motivo}</p>" }]
+
+[[reglas]]
+id = "RN51"
+texto = "Un lugar ambiguo o faltante («¿cuál San Pedro?», consulta sin lugar) emite una aclaración que bloquea: no hay reporte hasta que la persona elige una opción y la consulta se relanza (otra ronda completa); mientras corre, los botones se deshabilitan. La decisión de pedir aclaración la toma el backend"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estado.ts:80-83", extracto = "case \"aclaracion\": {\n      const { evento: _, ...a } = e;\n      return { ...s, aclaracion: a };\n    }" }, { cita = "dashboard/src/estado.ts:91", extracto = "return { ...s, fase: s.fase === \"error\" ? \"error\" : \"listo\", etapa: s.fuera || s.aclaracion?.bloquea ? 1 : 5, fin: { segundos: e.segundos, uso: e.uso } };" }, { cita = "dashboard/src/investigaciones.ts:40-41", extracto = "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;" }, { cita = "dashboard/src/App.tsx:359-362", extracto = "const aclarar = (valor: string) => {\n    if (!s.aclaracion || !actual) return;\n    inv.relanzar(actual.id, { [s.aclaracion.campo]: valor });\n  };" }, { cita = "dashboard/src/App.tsx:515-516", extracto = "<Recorrido s={s} aclaracion={s.aclaracion &&\n                    <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />" }]
+
+[[reglas]]
+id = "RN52"
+texto = "Una consulta fuera de alcance (lo decide el backend) termina con la tarjeta «Fuera de alcance» y sin reporte; la persona debe reformular"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estado.ts:84-85", extracto = "case \"fuera_de_alcance\":\n      return { ...s, fuera: e.mensaje };" }, { cita = "dashboard/src/estado.ts:91", extracto = "return { ...s, fase: s.fase === \"error\" ? \"error\" : \"listo\", etapa: s.fuera || s.aclaracion?.bloquea ? 1 : 5, fin: { segundos: e.segundos, uso: e.uso } };" }, { cita = "dashboard/src/App.tsx:518", extracto = "{s.fuera && <section className=\"tarjeta\"><p className=\"antetitulo\">Fuera de alcance</p><p>{s.fuera}</p></section>}" }]
+
+[[reglas]]
+id = "RN53"
+texto = "Si el motor emite el evento «error», la fase pasa a «error»; solo hay reporte si ya llegó la ficha. Sin ficha, la persona queda con el aviso de error y el Recorrido a medias"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estado.ts:86-87", extracto = "case \"error\":\n      return { ...s, fase: \"error\", error: e.mensaje };" }, { cita = "dashboard/src/investigaciones.ts:40-41", extracto = "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;" }, { cita = "dashboard/src/App.tsx:517", extracto = "{s.error && <p className=\"aviso aviso-error\">{s.error}</p>}" }]
+
+[[reglas]]
+id = "RN54"
+texto = "En el celular el reporte vive en una hoja inferior con tres alturas: 46 % de la vista por defecto, 48 px cerrada, y vista completa menos 60 px. Cerrada deja solo el asa y el reporte no se ve hasta tocar o arrastrar; el mapa 3D queda con 54 % de la pantalla. Quien no descubra el asa cree que no hubo reporte. En la portada la hoja mide 0"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estilos.css:1000-1003", extracto = ".app-globo { inset: 0 0 auto; height: var(--alto-vista); contain: layout; --alto-hoja: calc(var(--alto-vista) * 0.46); }\n  .app-globo.hoja-cerrada { --alto-hoja: 48px; }\n  .app-globo.hoja-completa { --alto-hoja: calc(var(--alto-vista) - 60px); }\n  .app-globo.en-inicio { --alto-hoja: 0px; }" }]
+
+[[reglas]]
+id = "RN55"
+texto = "Varias alturas siguen en `vh`, no en la altura visible medida (--alto-vista): el chat de la portada (.inicio .hilo, 52vh), la conversación del panel (38vh), la ficha del globo (100vh - 340px) y el panel en pantallas angostas (52vh, luego reemplazado por --alto-hoja). El propio CSS dice que en el navegador interno de Instagram en iOS 100vh mide más que lo visible y la barra de abajo tapaba el final de la hoja y de las listas: quien llega desde un enlace en Instagram puede no alcanzar el fondo de la conversación o de la ficha. Además `.inicio .hilo { max-height: 52vh }` (línea 890) viene después de la versión angosta de 50vh (línea 823) y la anula"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estilos.css:124-126", extracto = "/* El alto de lo que de verdad se ve (src/vista.ts lo mide y lo escribe en px). En un celular, 100vh puede medir más\n   que lo visible: en el navegador que abre Instagram en iOS, su barra de abajo tapaba el final de la hoja y de las\n   listas de opciones, y no se podía llegar a ellas." }, { cita = "dashboard/src/estilos.css:890", extracto = ".inicio .hilo { max-height: 52vh; }" }, { cita = "dashboard/src/estilos.css:823", extracto = "  .inicio .hilo { max-height: 50vh; }" }, { cita = "dashboard/src/estilos.css:707", extracto = "max-height: calc(100vh - 340px); overflow-y: auto; padding: 14px 16px; z-index: 1; }" }]
+
+[[reglas]]
+id = "RN56"
+texto = "En el celular la capa de portada pasa a recibir el puntero (antes era pointer-events none) para poder deslizarse con el dedo; el globo de atrás deja de recibir gestos y solo se mueve tras «Ver el mapa». La portada se desliza con padding inferior de 88 px para no quedar bajo el botón «Ver el mapa». Es una solución a un error anterior (no se podía bajar a las tarjetas de ejemplo en iOS), no una fricción activa"
+friccion = false
+evidencia = [{ cita = "dashboard/src/estilos.css:169-171", extracto = "@media (pointer: coarse), (max-width: 760px) {\n  .capa-inicio { pointer-events: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }\n}" }]
+
+[[reglas]]
+id = "RN57"
+texto = "La caja de texto de la portada crece sola solo donde existe `field-sizing: content` (Chrome/Edge recientes). Donde no existe (Firefox, Safari antiguo) queda en 3,2 em de alto y una dirección o pregunta larga se desplaza dentro de la caja, sin ver todo lo escrito (queda con scroll interno; no bloquea el envío)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estilos.css:183", extracto = ".caja-texto { width: 100%; min-height: 3.2em; max-height: 220px; field-sizing: content; resize: none;" }]
+
+[[reglas]]
+id = "RN58"
+texto = "En el celular (<=760 px o puntero táctil) el campo «lugar» de la caja de consulta usa 14 px, y el texto de la caja compacta 14,5 px: bajo 16 px Safari de iOS hace zoom al enfocarlos y la página queda ampliada. El propio CSS reconoce esa regla en otro campo (los selectores de comuna van a 17 px «para que el teléfono no haga zoom»)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estilos.css:191", extracto = ".caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }" }, { cita = "dashboard/src/estilos.css:905", extracto = ".conversacion-compacta .caja-texto { order: 2; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; max-height: 120px; padding: 7px 4px; font-size: 14.5px; }" }, { cita = "dashboard/src/estilos.css:1037", extracto = "  .campo-comunas .selector select { height: 52px; font-size: 17px; } /* 16 px o más: el teléfono no hace zoom al tocarlo */" }]
+
+[[reglas]]
+id = "RN59"
+texto = "Entre 761 px y aprox. 1000 px (tabletas, ventanas chicas de escritorio) se usa el diseño de escritorio: el panel de resultados fija entre 340 y 440 px a la derecha y la barra de consulta queda con el espacio restante (right = ancho del panel + 64 px); a 761 px la barra mide unos 345 px y el mapa unos 420 px. La hoja inferior solo aparece hasta 760 px"
+friccion = true
+evidencia = [{ cita = "dashboard/src/estilos.css:225", extracto = "position: absolute; top: 12px; left: 12px; right: calc(min(var(--ancho-panel), 100vw - 24px) + 64px); max-width: 760px;" }, { cita = "dashboard/src/estilos.css:50", extracto = "--ancho-panel: clamp(340px, 30vw, 440px);" }]
+
+[[reglas]]
+id = "RN60"
+texto = "Si /cuadra falla, «Tu cuadra» borra los datos y muestra el mensaje de la API sin botón de reintento para los datos del punto (los de norma y edificios sí lo tienen); hay que cambiar el radio o elegir otro punto"
+friccion = true
+evidencia = [{ cita = "dashboard/src/globo/Cuadra.tsx:270-274", extracto = ".catch((e) => {\n        if (control.signal.aborted) return;\n        setDatos(null);\n        setCargando(false);\n        setError((e as Error).message || \"No pudimos leer este punto.\");" }, { cita = "dashboard/src/globo/Cuadra.tsx:277", extracto = "}, [punto, radio]);" }, { cita = "dashboard/src/globo/Cuadra.tsx:627", extracto = "{error && <p className=\"aviso aviso-error\">{error}</p>}" }]
+
+[[reglas]]
+id = "RN61"
+texto = "«Tu cuadra» solo se monta cuando la portada tiene la ranura de controles (con el chat oculto tras «Ver el mapa» o ya en el reporte); con el chat a la vista no hay botón, y sin globo no existe"
+friccion = true
+evidencia = [{ cita = "dashboard/src/globo/Cuadra.tsx:591", extracto = "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles" }]
+
+[[reglas]]
+id = "RN62"
+texto = "Las alturas del relieve (chimeneas, estaciones, edificios 3D, edificio simulado) esperan hasta 8 s; la pluma y las fuentes de aire solo aparecen cuando terminan, y el encuadre automático sale después"
+friccion = true
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:121-122", extracto = "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));\n  const r = await Promise.race([muestra.catch(() => null), espera]);" }, { cita = "dashboard/src/globo/Globo.tsx:578", extracto = "if (!viewer || !afectacion || !fuentes.length || !suelos.current) return;" }]
+
+[[reglas]]
+id = "RN63"
+texto = "El visor se crea sin opciones de errores de dibujo: si se pierde el contexto WebGL (típico en celulares con poca memoria) o falla el dibujo, Cesium muestra su propio cuadro de error y detiene el mapa; el código no escucha la pérdida de contexto ni activa el mapa plano (falta confirmar en un celular)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:209", extracto = "v = new Viewer(div.current, {" }]
+
+[[reglas]]
+id = "RN64"
+texto = "Si el visor Cesium no se puede crear (sin WebGL o sin GPU), Globo avisa con onFallo y App muestra «El globo 3D no pudo abrir (…). Queda el mapa plano.» con el mensaje técnico del navegador; el reporte no depende del globo (el panel sale del estado de la consulta), pero se pierden los pines de ciudades de la portada, el botón «Ver el mapa», «Tu cuadra», «Antes y después», las capas y la pluma"
+friccion = true
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:219", extracto = "onFallo((err as Error).message || \"WebGL no disponible\");" }, { cita = "dashboard/src/App.tsx:415", extracto = "<p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>" }, { cita = "dashboard/src/App.tsx:422", extracto = "{enInicio && config && !sinGlobo && (" }, { cita = "dashboard/src/App.tsx:519", extracto = "{listoReporte && actual && (" }]
+
+[[reglas]]
+id = "RN65"
+texto = "Los pines de ciudades precargadas de la portada miden 14 px y son la vía para abrir un reporte desde el globo; en celular un toque que falla no abre nada (también se puede tocar su nombre, que escribe CapaEtiquetas en HTML)"
+friccion = false
+evidencia = [{ cita = "dashboard/src/globo/Globo.tsx:361", extracto = "point: { pixelSize: 14, color: Color.fromCssColorString(\"#f47230\"), outlineColor: Color.WHITE, outlineWidth: 3," }, { cita = "dashboard/src/globo/Globo.tsx:254", extracto = "if (info?.tipo === \"precarga\") alElegir.current(info.slug);" }]
+
+[[reglas]]
+id = "RN66"
+texto = "Los nombres de ciudades y lugares dependen de campos privados de Cesium (_labelCollection, _actualClampedPosition); si una versión los cambia, las etiquetas desaparecen sin error y solo quedan los puntos"
+friccion = true
+evidencia = [{ cita = "dashboard/src/globo/etiquetas.ts:91", extracto = "const coleccion = (ds.clustering as unknown as { _labelCollection?: LabelCollection })._labelCollection;" }, { cita = "dashboard/src/globo/etiquetas.ts:92", extracto = "if (!coleccion || coleccion.isDestroyed()) continue;" }]
+
+[[reglas]]
+id = "RN67"
+texto = "«+ Otro lugar» con el mismo lugar y la misma pregunta que otra investigación sin error no lanza nada nuevo, y el formulario se cierra igual: la persona no ve que se repitió"
+friccion = true
+evidencia = [{ cita = "dashboard/src/investigaciones.ts:127-130", extracto = "const igual = listaRef.current.find((x) => clave(x.consulta) === clave(consulta) && x.s.fase !== \"error\");\n    if (igual) {\n      if (opciones.enfocar) enfocar(igual.id);\n      return { inv: igual, nueva: false };" }, { cita = "dashboard/src/componentes/BarraConsulta.tsx:43-45", extracto = "onAgregar(otro.trim());\n    setOtro(\"\");\n    setAgregando(false);" }]
+
+[[reglas]]
+id = "RN68"
+texto = "Solo 3 investigaciones corren a la vez; las demás quedan «En fila» hasta que termine una, y en esa espera no se ve ningún avance del reporte"
+friccion = true
+evidencia = [{ cita = "dashboard/src/investigaciones.ts:24-26", extracto = "/** Corriendo a la vez como máximo: el navegador abre hasta 6 conexiones por servidor (3 investigaciones + la\n *  narración + el resumen comparativo caben) y las investigaciones comparten el cupo de Mistral y Firecrawl. */\nexport const MAX_EN_CURSO = 3;" }, { cita = "dashboard/src/investigaciones.ts:108-115", extracto = "siguienteRef.current = () => {\n    for (;;) {\n      const corriendo = listaRef.current.filter((x) => x.s.fase === \"corriendo\").length;\n      const proxima = listaRef.current.find((x) => x.enEspera);\n      if (!proxima || corriendo >= MAX_EN_CURSO) return;\n      correr(proxima.id);\n    }\n  };" }, { cita = "dashboard/src/App.tsx:512-514", extracto = "{actual?.enEspera && (\n                    <p className=\"aviso\">En fila: empieza apenas termine uno de los {MAX_EN_CURSO} lugares que se están revisando.</p>\n                  )}" }]
+
+[[reglas]]
+id = "RN69"
+texto = "Solo hay 3 investigaciones a la vez; las demás quedan «en espera» hasta que termine otra, y no avisa cuánto falta"
+friccion = true
+evidencia = [{ cita = "dashboard/src/investigaciones.ts:26", extracto = "export const MAX_EN_CURSO = 3;" }, { cita = "dashboard/src/componentes/BarraConsulta.tsx:23", extracto = "if (x.enEspera) return { texto: \"en espera\", clase: \"espera\", titulo: \"Empieza apenas termine otro lugar\" };" }]
+
+[[reglas]]
+id = "RN70"
+texto = "Quién no obtiene reporte: lo decide conReporte. Falla si la investigación terminó con error sin ficha, si quedó «fuera de alcance» o si el motor necesita aclarar el lugar (aclaracion.bloquea)"
+friccion = true
+evidencia = [{ cita = "dashboard/src/investigaciones.ts:40-41", extracto = "export const conReporte = (s: Estado) =>\n  (s.fase === \"listo\" || (s.fase === \"error\" && !!s.ficha)) && !s.fuera && !s.aclaracion?.bloquea;" }]
+
+[[reglas]]
+id = "RN71"
+texto = "Desde /metricas hay enlaces de entrada a la portada con la consulta ya armada (?lugar=<comuna>&pregunta=<texto>), con la pregunta del caso o la de su lente; la portada los lee de la URL"
+friccion = false
+evidencia = [{ cita = "dashboard/src/metricas/Metricas.tsx:86-89", extracto = "function enlaceGlobo(l: Lente): string {\n  const pregunta = CASOS[l.slug]?.pregunta ?? PREGUNTA_LENTE[l.lente] ?? PREGUNTA_LENTE.ciudad;\n  return `${import.meta.env.BASE_URL}?${new URLSearchParams({ lugar: l.comuna, pregunta })}`;\n}" }, { cita = "dashboard/src/App.tsx:121", extracto = "    return { lugar: q.get(\"lugar\") ?? \"\", pregunta: q.get(\"pregunta\") ?? \"\", perfil: q.get(\"perfil\") ?? \"\"," }]
+
+[[reglas]]
+id = "RN72"
+texto = "El reporte corto se arma solo con lo que llegó: cifras máx. 3, puntos máx. 3, noticias máx. 4; «No sabemos» muestra la primera y cuenta el resto"
+friccion = false
+evidencia = [{ cita = "dashboard/src/reporte.ts:38", extracto = "const MAX_CIFRAS = 3;" }, { cita = "dashboard/src/reporte.ts:65", extracto = "const MAX_PUNTOS = 3;" }]
+
+[[reglas]]
+id = "RN73"
+texto = "El alto visible en celulares y navegadores de apps se mide por JavaScript con tope de 150 px de barra; fuera de eso la hoja del reporte podría quedar detrás de la barra del navegador. Falta confirmar en un celular"
+friccion = true
+evidencia = [{ cita = "dashboard/src/vista.ts:15", extracto = "const MAX_BARRA = 150;" }, { cita = "dashboard/src/vista.ts:20", extracto = "if (v && v.height > 0 && v.height < dentro && dentro - v.height <= MAX_BARRA) return Math.round(v.height);" }]
+
+[[reglas]]
+id = "RN74"
+texto = "En producción /api/* no lo atiende el front: Vercel lo reescribe a la API en Render (lo-que-viene-api.onrender.com); si la API cae, las llamadas fallan. En desarrollo lo hace el proxy de Vite al puerto 8765"
+friccion = false
+evidencia = [{ cita = "dashboard/vercel.json:8", extracto = "{ \"source\": \"/api/:path*\", \"destination\": \"https://lo-que-viene-api.onrender.com/api/:path*\" }," }, { cita = "dashboard/vite.config.ts:9", extracto = "server: { port: 5173, proxy: { \"/api\": { target: API, changeOrigin: true } } }," }]
+
+[[reglas]]
+id = "RN75"
+texto = "El tope por IP del modo público lo aplica la API (hif/zona/publico.py), no el Worker: el Worker solo pisa X-Forwarded-For con la IP que vio Cloudflare (cf-connecting-ip). Quien comparte IP con otros (red de oficina, universidad, datos móviles compartidos) comparte también el tope y puede quedar bloqueado sin haber consultado; lo decide el backend y el límite exacto no está en este lote"
+friccion = true
+evidencia = [{ cita = "dashboard/worker/index.js:17-20", extracto = "    // El tope por IP del modo público (hif/zona/publico.py) lee X-Forwarded-For: se reemplaza por la IP que vio\n    // Cloudflare, para que nadie se salte el tope inventando la cabecera.\n    const ip = peticion.headers.get(\"cf-connecting-ip\");\n    if (ip) cabeceras.set(\"x-forwarded-for\", ip);" }]
+
+[[reglas]]
+id = "RN76"
+texto = "El Worker solo cubre la excepción de fetch: si la API o el túnel de Cloudflare responden con un error HTTP (5xx), la respuesta se pasa tal cual, sin leerla ni convertirla al JSON de error; el cliente recibe lo que sea que devuelva el origen, que puede no ser JSON ni NDJSON. No hay tiempo límite propio"
+friccion = true
+evidencia = [{ cita = "dashboard/worker/index.js:25-30", extracto = "      return await fetch(destino, {\n        method: peticion.method,\n        headers: cabeceras,\n        body: [\"GET\", \"HEAD\"].includes(peticion.method) ? undefined : peticion.body,\n        redirect: \"manual\",\n      });" }]
+
+[[reglas]]
+id = "RN77"
+texto = "Si el Worker no logra conectar con la API de Python (el fetch lanza una excepción), responde 502 con el JSON «El servidor de datos no responde ahora. Intenta de nuevo en un momento.»: con salida, reintentar. Aplica también a POST /api/investigar, así que quien consulta una comuna o dirección en ese momento no obtiene mapa ni reporte; qué muestra la portada con ese JSON está en otro lote"
+friccion = true
+evidencia = [{ cita = "dashboard/worker/index.js:31-35", extracto = "    } catch (error) {\n      console.error(\"La API no respondió\", destino.pathname, error);\n      return Response.json({ error: \"El servidor de datos no responde ahora. Intenta de nuevo en un momento.\" },\n        { status: 502 });\n    }" }]
+
+[[reglas]]
+id = "RN78"
+texto = "El Worker solo se ejecuta para /api, /v1 y /mcp; todo lo demás lo sirve Cloudflare desde dist/. /api/investigar se reenvía sin leerse y su respuesta en vivo (NDJSON) pasa tal cual, de modo que lo que la persona ve mientras espera lo decide la API y el cliente"
+friccion = false
+evidencia = [{ cita = "dashboard/worker/index.js:8", extracto = "const RUTAS_API = /^\\/(api|v1|mcp)(\\/|$)/;" }, { cita = "dashboard/worker/index.js:13", extracto = "    if (!RUTAS_API.test(url.pathname)) return env.ASSETS.fetch(peticion);" }]
+
+[[reglas]]
+id = "RN79"
+texto = "Cualquier ruta que no sea un archivo (por ejemplo /metricas, /indice, /salud-datos, /consultas o una URL mal escrita) cae en index.html por la regla de aplicación de una sola página, y la app la arma en main.tsx; no hay página 404 propia en el Worker"
+friccion = false
+evidencia = [{ cita = "dashboard/wrangler.jsonc:19", extracto = "    \"not_found_handling\": \"single-page-application\"," }, { cita = "dashboard/src/main.tsx:26", extracto = "if ([\"/metricas\", \"/indice\", \"/consultas\", \"/salud-datos\"].includes(ruta)) requestAnimationFrame(quitarCarga);" }]
+
+[[reglas]]
+id = "RN80"
+texto = "Si el cliente llama a /api/investigar con una llave de API (hif.llave), no pasa por el tope por IP pero sí por el tope diario de la llave: pasado el tope, 429 con Retry-After hasta la medianoche; con API_LLAVES=exigir, sin llave válida el middleware responde 401. Solo aplica a /v1 y /mcp para el 401; para /api/investigar el tope por IP es el que importa."
+friccion = true
+evidencia = [{ cita = "hif/llaves.py:382-384", extracto = "            await _responder(send, 429, TOPES[cuenta[\"motivo\"]],\n                             [(b\"retry-after\", str(segundos_a_medianoche()).encode()), *cupo])" }, { cita = "hif/zona/publico.py:135-136", extracto = "    if request.scope.get(\"hif.llave\"):  # quien trae llave de la API tiene su propio tope diario (hif/llaves.py)\n        return False" }]
+
+[[reglas]]
+id = "RN81"
+texto = "Con ZONA_PUBLICO=1, cada IP tiene un tope de consultas (20 cada 10 minutos por defecto, ZONA_TOPE_IP). Pasado el tope, POST /api/investigar responde 429 «Hiciste muchas consultas seguidas. Espera unos minutos…» y la persona no obtiene reporte hasta que pasa la ventana. La IP se toma de X-Forwarded-For, así que quienes comparten salida (oficina, red móvil con NAT) comparten el cupo. Con salida: reintentar después."
+friccion = true
+evidencia = [{ cita = "hif/zona/api.py:145-146", extracto = "    if publico.limitado(request):\n        return _demasiadas()" }, { cita = "hif/zona/api.py:121-122", extracto = "def _demasiadas() -> JSONResponse:\n    return JSONResponse({\"error\": publico.DEMASIADAS}, status_code=429, headers={\"Retry-After\": str(publico.VENTANA_S)})" }, { cita = "hif/zona/publico.py:123-124", extracto = "        if len(cola) >= tope_por_ip() * max(1, veces):\n            return False" }, { cita = "hif/zona/publico.py:34", extracto = "DEMASIADAS = \"Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.\"" }]
+
+[[reglas]]
+id = "RN82"
+texto = "Cuerpo que no es JSON válido: 400 «JSON inválido» (lo ve la persona solo si la pantalla muestra el campo error de la respuesta; lo que muestre el front va en otro lote)."
+friccion = true
+evidencia = [{ cita = "hif/zona/api.py:147-150", extracto = "    try:\n        cuerpo = await request.json()\n    except ValueError:\n        return JSONResponse({\"error\": \"JSON inválido\"}, status_code=400)" }]
+
+[[reglas]]
+id = "RN83"
+texto = "La pregunta se corta en 500 caracteres y el lugar en 200, sin avisar: una dirección o pregunta más larga se recorta en silencio y puede ubicarse mal o responderse a medias."
+friccion = true
+evidencia = [{ cita = "hif/zona/api.py:151-152", extracto = "    pregunta = str(cuerpo.get(\"pregunta\") or \"\").strip()[:LARGO_MAXIMO]\n    lugar = str(cuerpo.get(\"lugar\") or \"\").strip()[:200]" }]
+
+[[reglas]]
+id = "RN84"
+texto = "Sin pregunta el POST responde 400 «Escribe una pregunta.»: la consulta solo con lugar (o con la pregunta vacía) no avanza, aunque el lugar esté escrito. Lo valida el backend tras el tope por IP."
+friccion = true
+evidencia = [{ cita = "hif/zona/api.py:155-156", extracto = "    if not pregunta:\n        return JSONResponse({\"error\": \"Escribe una pregunta.\"}, status_code=400)" }]
+
+[[reglas]]
+id = "RN85"
+texto = "Una excepción no capturada dentro de la investigación llega a la pantalla como evento «error» con el texto técnico «Algo falló en la investigación: {exc}»; el HTTP ya salió 200, y el stream termina sin evento «fin». La persona debe reintentar sin saber la causa."
+friccion = true
+evidencia = [{ cita = "hif/zona/api.py:158-164", extracto = "    def eventos():\n        try:\n            for e in investigar.investigar(pregunta, lugar, perfil, lente=lente):\n                yield _linea(e)\n        except Exception as exc:  # noqa: BLE001  (el error llega a la pantalla como evento)\n            log.exception(\"investigación falló\")\n            yield _linea({\"evento\": \"error\", \"mensaje\": f\"Algo falló en la investigación: {exc}\"})" }]
+
+[[reglas]]
+id = "RN86"
+texto = "Con ZONA_PUBLICO=1 sin ZONA_PUBLICO_IA=1 (o sin llaves de Mistral/Gemini, o agotado el tope diario de ZONA_IA_LLAMADAS_DIA, 300): el reporte sale sin la explicación «En simple»: «La explicación en lenguaje simple no está disponible ahora. La ficha de abajo trae los datos…». Quien esperaba una respuesta redactada solo recibe la ficha. Tampoco hay búsqueda web (radar, pista) en modo público."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:239-242", extracto = "def explicar(c: Clasificacion, ficha: Ficha, uso: llm.Uso | None = None) -> dict[str, Any]:\n    if not llm.disponible():\n        log.warning(\"Falta MISTRAL_API_KEY en .env: la ficha sale igual, sin la explicación.\")\n        return {\"disponible\": False, \"motivo\": SIN_EXPLICACION}" }, { cita = "hif/zona/investigar.py:235-236", extracto = "SIN_EXPLICACION = (\"La explicación en lenguaje simple no está disponible ahora. \"\n                   \"La ficha de abajo trae los datos, cada uno con su fuente.\")" }, { cita = "hif/zona/llm.py:104-109", extracto = "def disponible() -> bool:\n    \"\"\"Hay con qué redactar: Mistral o Gemini. En el sitio público (hif/zona/publico.py), solo con ZONA_PUBLICO_IA=1 y\n    mientras quede cupo del día; si no, no se llama a ninguna IA, aunque estén las llaves.\"\"\"\n    if not (not config.missing(\"mistral\") or con_respaldo()):\n        return False\n    return not publico.activo() or (publico.ia() and _queda_cupo())" }, { cita = "hif/zona/llm.py:112-114", extracto = "def busqueda_web_disponible() -> bool:\n    \"\"\"La búsqueda web es solo de Mistral.\"\"\"\n    return not config.missing(\"mistral\") and not publico.activo()" }]
+
+[[reglas]]
+id = "RN87"
+texto = "Las opciones de la aclaración de lugar son solo las comunas de la demo (las precargas con lente asignada); las otras precargadas se tienen que escribir. Y el texto de FUERA_DE_PRECARGAS lista 16 capitales, Gran Santiago, Mejillones, Calbuco y Colina «entre otras»: quien tiene una comuna fuera de la lista no sabe si está cubierta."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:281-285", extracto = "def _opciones_lugar() -> list[dict[str, str]]:\n    \"\"\"Los botones para elegir lugar: las comunas de la demo (las otras 48 precargadas se escriben).\"\"\"\n    return [{\"valor\": p[\"comuna\"], \"etiqueta\": f\"{lentes.LENTES[p['lente']]['icono']} {p['comuna']}\"}\n            for s, p in lentes.precargas().items() if s in lentes.LENTE_DE_PRECARGA]" }, { cita = "hif/zona/publico.py:30-32", extracto = "FUERA_DE_PRECARGAS = (\"Este sitio responde solo sobre las comunas que ya tenemos cargadas: las 16 capitales \"\n                      \"regionales, el Gran Santiago, Mejillones, Calbuco y Colina, entre otras. Escribe una de ellas \"\n                      \"o una dirección dentro de una.\")" }]
+
+[[reglas]]
+id = "RN88"
+texto = "Una consulta por sol («¿va a haber sol mañana?») o por ranking de seguridad se responde sin IA, y la clasificación por IA que la descarta como «fuera de alcance» se corrige por regla; sin esas reglas esas preguntas caían en «no lo podemos responder» (ya parcheado)."
+friccion = false
+evidencia = [{ cita = "hif/zona/investigar.py:304-305", extracto = "    if c.tipo == \"fuera_de_alcance\" and asoleo.detectar(c.pregunta):\n        c.tipo, c.motivo = \"general\", \"Quiere saber si va a haber sol en un punto a una hora.\"" }]
+
+[[reglas]]
+id = "RN89"
+texto = "Preguntas que el clasificador marca «fuera_de_alcance» (precios, plusvalía, veredictos legales, política) no reciben reporte: solo el mensaje «Eso no lo podemos responder…». Sin IA, la clasificación es por palabras clave y puede descartar preguntas válidas."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:310-313", extracto = "    if c.tipo == \"fuera_de_alcance\":\n        yield _evento(\"fuera_de_alcance\", mensaje=FUERA_DE_ALCANCE)\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return" }, { cita = "hif/zona/investigar.py:47-49", extracto = "FUERA_DE_ALCANCE = (\"Eso no lo podemos responder: no damos precios ni plusvalía, no damos veredictos legales sobre \"\n                    \"casos personales y no opinamos de política." }]
+
+[[reglas]]
+id = "RN90"
+texto = "Si la consulta no trae lugar y la clasificación tampoco lo deduce, la investigación se detiene con una aclaración bloqueante «¿Dónde? Escribe una dirección, un sector o una comuna.» (la persona debe volver a enviar con lugar). Sin IA (sitio público sin ZONA_PUBLICO_IA, o sin llave), el lugar se deduce solo por reglas: una comuna conocida o una palabra con mayúscula tras «en/de/cerca de»; una pregunta en minúsculas o sin esa forma no lo encuentra."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:314-319", extracto = "    if not c.lugar:\n        yield _evento(\"aclaracion\", campo=\"lugar\", bloquea=True,\n                      pregunta=\"¿Dónde? Escribe una dirección, un sector o una comuna.\",\n                      opciones=_opciones_lugar())\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return" }, { cita = "hif/zona/clasificar.py:68", extracto = "    return m.group(1) if m else \"\"" }, { cita = "hif/zona/clasificar.py:88-89", extracto = "        if not llm.disponible():\n            raise ServiceError(\"mistral\", \"sin llave\")" }]
+
+[[reglas]]
+id = "RN91"
+texto = "Si falta el perfil (la persona no dice desde dónde pregunta), sale una aclaración no bloqueante «¿Desde dónde preguntas?»: un paso extra opcional, la búsqueda sigue."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:320-324", extracto = "    if c.perfil == \"no_dice\":\n        yield _evento(\"aclaracion\", campo=\"perfil\", bloquea=False,\n                      pregunta=\"¿Desde dónde preguntas? Con eso ordenamos la respuesta y el siguiente paso.\"," }]
+
+[[reglas]]
+id = "RN92"
+texto = "Si Nominatim no responde (ServiceError: caído, lento o bloqueado), la consulta termina con «No pudimos ubicar el lugar (OpenStreetMap no respondió…)» y sin reporte. Nominatim se consulta de a una petición por segundo (candado global) y con timeout de 25 s (8 s de conexión): con varias personas a la vez, cada geocodificación espera su turno y puede demorar. Un resultado con buen aviso, pero sin reintento automático."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:331-333", extracto = "    except ServiceError as exc:\n        yield _evento(\"error\", mensaje=f\"No pudimos ubicar el lugar (OpenStreetMap no respondió: {exc}).\")\n        return" }, { cita = "hif/zona/recolectar.py:32", extracto = "TIMEOUT = httpx.Timeout(25.0, connect=8.0)" }, { cita = "hif/zona/recolectar.py:66", extracto = "        espera = 1.05 - (time.monotonic() - _ultima_osm[0])" }]
+
+[[reglas]]
+id = "RN93"
+texto = "Con ZONA_PUBLICO=1, un lugar que queda a más de 25 km del centro de cualquier comuna precargada (data/lentes/*/resumen.json) no obtiene reporte: se detiene con una aclaración bloqueante «Este sitio responde solo sobre las comunas que ya tenemos cargadas…». Aplica a comunas sin carpeta de precarga, cuyo punto además no cae cerca de otra. Con salida: elegir una comuna de los botones."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:334-338", extracto = "    if publico.activo() and not lentes.precarga_para(ubicado.comuna, ubicado.lat, ubicado.lon):\n        yield _evento(\"aclaracion\", campo=\"lugar\", bloquea=True, pregunta=publico.FUERA_DE_PRECARGAS,\n                      opciones=_opciones_lugar())\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return" }, { cita = "hif/zona/lentes.py:44", extracto = "RADIO_PRECARGA_M = 25000" }, { cita = "hif/zona/lentes.py:86-92", extracto = "    if comuna and slug(comuna) in todas:\n        return todas[slug(comuna)]\n    if lat is None or lon is None:\n        return None\n    cerca = [(distancia_m(lat, lon, *p[\"centroide\"]), p) for p in todas.values() if p.get(\"centroide\")]\n    cerca = [x for x in cerca if x[0] <= RADIO_PRECARGA_M]\n    return min(cerca, key=lambda x: x[0])[1] if cerca else None" }]
+
+[[reglas]]
+id = "RN94"
+texto = "No hay tiempo máximo global en la investigación: la etapa 2 espera con as_completed a todas las fuentes en paralelo, y cada servicio tiene su propio timeout (25 s en recolectar; 120 s en llm). Una fuente lenta mantiene la pantalla en «Investigar» hasta que responde o expira."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:355-358", extracto = "    with ThreadPoolExecutor(max_workers=len(tareas)) as pool:\n        inicio = time.monotonic()\n        futuros = {pool.submit(t[2][0], *t[2][1:]): t for t in tareas}\n        for futuro in as_completed(futuros):" }, { cita = "hif/zona/llm.py:148", extracto = "        h.timeout = 120.0" }]
+
+[[reglas]]
+id = "RN95"
+texto = "Una fuente de datos que falla en la etapa 2 (GeoIDE, INE, Sernageomin, noticias) no bota la consulta: la ficha sale con esa fuente en estado error y el motivo recortado a 200 caracteres. La persona obtiene un reporte incompleto, y solo lo ve si la pantalla muestra el estado de cada fuente."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:361-366", extracto = "            try:\n                resultado = futuro.result()\n            except Exception as exc:  # noqa: BLE001  (una fuente caída no bota la investigación)\n                errores.append({\"id\": id_, \"nombre\": nombre, \"detalle\": str(exc)[:200]})\n                yield _evento(\"fuente\", id=id_, nombre=nombre, estado=\"error\", ms=ms, detalle=str(exc)[:200])\n                continue" }]
+
+[[reglas]]
+id = "RN96"
+texto = "Si fallan las herramientas de la lente (proyectos, tablero, aire, reportes, acciones), el mapa y el tablero no se dibujan: solo queda la ficha y un evento «fuente lente» en error. El reporte llega sin mapa de proyectos."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:378-382", extracto = "    try:\n        extra = herramientas_lente(c, ubicado, datos)\n    except Exception as exc:  # noqa: BLE001  (las herramientas de la lente no botan la ficha)\n        extra = {}\n        yield _evento(\"fuente\", id=\"lente\", nombre=\"Herramientas de la lente\", estado=\"error\", ms=0, detalle=str(exc)[:200])" }]
+
+[[reglas]]
+id = "RN97"
+texto = "Si la explicación con IA falla (servicio, JSON, clave) o ninguna cita del modelo se puede verificar, la persona recibe «No pudimos comprobar una explicación con las fuentes. Revisa la ficha» o la misma frase de SIN_EXPLICACION; hay un reintento si las citas no calzan. Con salida: la ficha sigue válida."
+friccion = true
+evidencia = [{ cita = "hif/zona/investigar.py:399-401", extracto = "    except (ServiceError, ValueError, KeyError) as exc:\n        log.warning(\"La explicación no se pudo generar (%s). La ficha sigue válida.\", exc)\n        respuesta = {\"disponible\": False, \"motivo\": SIN_EXPLICACION}" }, { cita = "hif/zona/investigar.py:269-271", extracto = "            \"respuesta\": titular if puntos else\n            \"No pudimos comprobar una explicación con las fuentes. Revisa la ficha: cada dato trae su fuente.\"," }]
+
+[[reglas]]
+id = "RN98"
+texto = "Una comuna o dirección fuera de las 345 comunas con carpeta en data/lentes (la comuna que falta de las 346) en modo local sigue respondiendo con servicios en vivo, pero sin datos precargados (SEIA, SMA): la ficha sale con menos datos (lente «ciudad» por defecto). En modo público ni siquiera responde si queda a más de 25 km de otra precarga. Qué comuna falta no se pudo confirmar en este lote."
+friccion = true
+evidencia = [{ cita = "hif/zona/lentes.py:101-108", extracto = "def elegir(dicha: str, comuna: str = \"\", lat: float | None = None, lon: float | None = None) -> tuple[str, str]:\n    \"\"\"La lente final y por qué: la que dice la pregunta; si no dice, la del territorio precargado; si no, ciudad.\"\"\"\n    if dicha in LENTES:\n        return dicha, \"la pregunta\"\n    p = precarga_para(comuna, lat, lon)\n    if p:\n        return p[\"lente\"], f\"los datos precargados de {p['comuna']}\"\n    return \"ciudad\", \"por defecto\"" }, { cita = "hif/zona/comunas.py:1", extracto = "\"\"\"Comunas comparadas (#128): el índice comparativo de las 346 comunas (hif/zona/indice.py, #119) sobre sus límites" }]
+
+[[reglas]]
+id = "RN99"
+texto = "El tope por IP cuenta cada consulta ya aceptada, aunque termine en aclaración o en error (el cupo se descuenta antes de leer el cuerpo y antes de ubicar el lugar): cada reintento tras «No encontramos…» o tras una aclaración gasta otra de las 20."
+friccion = true
+evidencia = [{ cita = "hif/zona/publico.py:125", extracto = "        cola.append(ahora)" }, { cita = "hif/zona/api.py:145-150", extracto = "    if publico.limitado(request):\n        return _demasiadas()\n    try:\n        cuerpo = await request.json()\n    except ValueError:\n        return JSONResponse({\"error\": \"JSON inválido\"}, status_code=400)" }]
+
+[[reglas]]
+id = "RN100"
+texto = "El modo público está pensado para no gastar: sin ZONA_PUBLICO_IA ni NOTICIAS ni VOZ no se llama a ningún servicio pagado aunque haya llaves; las respuestas anonimizan titulares personas naturales (el nombre del titular de un proyecto aparece como «titular persona natural»)."
+friccion = false
+evidencia = [{ cita = "hif/zona/publico.py:5-7", extracto = "- solo se responde sobre las comunas precargadas (data/lentes/, o un punto a menos de 25 km de una);\n- no se llama a ningún servicio pagado, aunque sus llaves estén en el entorno: ni la IA (la ficha sale sin la" }]
+
+[[reglas]]
+id = "RN101"
+texto = "Si Nominatim (OpenStreetMap) no encuentra la dirección o comuna en Chile, la investigación se corta en la etapa 2 con el error «No encontramos «X» en Chile. Prueba con calle y número, o con el nombre de la comuna.» No hay sugerencias ni lista de opciones, y el stream termina sin evento «fin». Afecta a direcciones mal escritas, sectores o localidades que OSM no tiene."
+friccion = true
+evidencia = [{ cita = "hif/zona/recolectar.py:197-198", extracto = "    if not resultados:\n        raise SinLugar(f\"No encontramos «{texto}» en Chile. Prueba con calle y número, o con el nombre de la comuna.\")" }, { cita = "hif/zona/investigar.py:326-330", extracto = "    try:\n        ubicado = recolectar.geocodificar(c.lugar)\n    except recolectar.SinLugar as exc:\n        yield _evento(\"error\", mensaje=str(exc))\n        return" }]
+
+[[reglas]]
+id = "RN102"
+texto = "Un lugar relativo sin base («cerca del aeropuerto») que no es un nombre propio no se ubica: error «puede estar en cualquier parte de Chile. Dinos la comuna o el sector». Quien no escribe comuna debe reintentar."
+friccion = true
+evidencia = [{ cita = "hif/zona/recolectar.py:336-338", extracto = "        if not ref.es_nombre_propio(referencia):\n            raise SinLugar(f\"«{texto}» puede estar en cualquier parte de Chile. Dinos la comuna o el sector: por \"\n                           f\"ejemplo, «Quilicura, {relacion} {referencia}».\")" }]
+
+[[reglas]]
+id = "RN103"
+texto = "El tope por IP (ZONA_TOPE_IP=20) y el modo público (ZONA_PUBLICO=1) los aplica la API en Render, no el front: lo decide el backend. Qué ve la persona al pasarlo depende de hif/zona/api.py (otro lote)"
+friccion = true
+evidencia = [{ cita = "render.yaml:13-16", extracto = "- key: ZONA_PUBLICO\n        value: \"1\"\n      - key: ZONA_TOPE_IP\n        value: \"20\"" }]

@@ -1,0 +1,3634 @@
+{
+ "personas": {
+  "dimensiones": {
+   "genero": "genero",
+   "edad": "edad",
+   "nivel_socioeconomico": "nse",
+   "nivel_tecnologico": "nivel_tec",
+   "ubicacion": "zona",
+   "objetivo": "objetivo",
+   "necesidad": "necesidad",
+   "dispositivo": "dispositivo",
+   "pantalla": "pantalla"
+  },
+  "extras": [
+   "entrada",
+   "como_escribe",
+   "tipo_lugar",
+   "portada"
+  ],
+  "depende": {
+   "objetivo": [
+    "dispositivo",
+    "nivel_tec"
+   ],
+   "necesidad": [
+    "objetivo"
+   ],
+   "nivel_tec": [
+    "edad",
+    "nse"
+   ],
+   "dispositivo": [
+    "nse"
+   ],
+   "pantalla": [
+    "dispositivo"
+   ],
+   "zona": [
+    "nse"
+   ],
+   "como_escribe": [
+    "nivel_tec",
+    "objetivo"
+   ]
+  }
+ },
+ "objetivos": {
+  "categorias": {
+   "logra": {
+    "valor": 0.5041302716334145,
+    "p5": 0.36601236852403524,
+    "p95": 0.647185410310158
+   },
+   "otra_ruta": {
+    "valor": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "otro_objetivo": {
+    "valor": 0.005727645562693218,
+    "p5": 0.0010153067566282055,
+    "p95": 0.01445858893673042
+   },
+   "omite": {
+    "valor": 0.4901420828038863,
+    "p5": 0.336522316420176,
+    "p95": 0.6312883316068519
+   }
+  },
+  "textos": {
+   "logra": "Logra su objetivo",
+   "otra_ruta": "Lo logra por otra ruta",
+   "otro_objetivo": "Termina en otro objetivo",
+   "omite": "No logra nada (omite)"
+  },
+  "por_objetivo": {
+   "obtener_reporte": {
+    "masa": 0.721128,
+    "logra": 0.5027264272272094,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.0,
+    "omite": 0.4972735727727868
+   },
+   "ver_reporte_en_mapa": {
+    "masa": 0.278872,
+    "logra": 0.5077604371178926,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.02053861830048631,
+    "omite": 0.4717009445816432
+   }
+  },
+  "cumple": {
+   "reporte": {
+    "objetivo": "obtener_reporte",
+    "ruta": "prevista"
+   },
+   "reporte_con_friccion": {
+    "objetivo": "obtener_reporte",
+    "ruta": "prevista"
+   },
+   "reporte_parcial": {
+    "objetivo": "obtener_reporte",
+    "ruta": "prevista"
+   },
+   "reporte_sin_mapa": {
+    "objetivo": "obtener_reporte",
+    "ruta": "prevista"
+   },
+   "mapa": {
+    "objetivo": "ver_reporte_en_mapa",
+    "ruta": "prevista"
+   },
+   "mapa_con_friccion": {
+    "objetivo": "ver_reporte_en_mapa",
+    "ruta": "prevista"
+   },
+   "mapa_parcial": {
+    "objetivo": "ver_reporte_en_mapa",
+    "ruta": "prevista"
+   }
+  }
+ },
+ "coherencia": [
+  {
+   "id": "K1",
+   "texto": "Con nivel tecnológico bajo, pocos vienen a ver el reporte en el globo 3D",
+   "maximo": 0.2,
+   "minimo": null,
+   "muestra": 0.13869930957860488,
+   "n": 50404,
+   "fuente": "prior:elicitacion",
+   "dentro": true
+  },
+  {
+   "id": "K2",
+   "texto": "Con 60 años o más, pocos tienen nivel tecnológico alto",
+   "maximo": 0.25,
+   "minimo": null,
+   "muestra": 0.17421268064489182,
+   "n": 47884,
+   "fuente": "prior:elicitacion",
+   "dentro": true
+  },
+  {
+   "id": "K3",
+   "texto": "Quien viene a ver su lugar en el globo 3D casi nunca consulta sin escribir ningún lugar",
+   "maximo": 0.06,
+   "minimo": null,
+   "muestra": 0.03729309504001836,
+   "n": 69718,
+   "fuente": "prior:elicitacion",
+   "dentro": true
+  }
+ ],
+ "motor": "0.2.0",
+ "modelo": "Barrioscopio, portada: quién no logra obtener el reporte de su comuna o dirección",
+ "semilla": 20261213,
+ "rapido": false,
+ "tamanos": {
+  "poblacion": 250000,
+  "representativos": 12,
+  "sorteos_parametros": 200,
+  "usuarios_incertidumbre": 3000,
+  "usuarios_hipotesis": 20000,
+  "candidatos_universo": 12000,
+  "candidatos_por_vuelta": 800,
+  "universo_arcos": 4000,
+  "trayectorias": 10,
+  "niveles": 4,
+  "usuarios_morris": 2000
+ },
+ "desenlaces": {
+  "reporte": 0.0916462825537997,
+  "reporte_con_friccion": 0.17521212627443242,
+  "reporte_parcial": 0.09567169418523391,
+  "mapa": 0.038473866193981056,
+  "mapa_con_friccion": 0.06575801792715563,
+  "mapa_parcial": 0.0373682844988064,
+  "reporte_sin_mapa": 0.005727645562693218,
+  "abandono_por_friccion": 0.41680720906177304,
+  "abandono": 0.07333487374213284
+ },
+ "textos_desenlaces": {
+  "reporte": "Obtiene el reporte sin fricción",
+  "reporte_con_friccion": "Obtiene el reporte después de una fricción",
+  "reporte_parcial": "Obtiene un reporte incompleto o sin «En simple»",
+  "mapa": "Ve el reporte y su lugar en el globo 3D",
+  "mapa_con_friccion": "Ve el reporte en el globo 3D después de una fricción",
+  "mapa_parcial": "Ve en el globo un reporte incompleto o sin «En simple»",
+  "reporte_sin_mapa": "Obtiene el reporte, pero el globo 3D no abre",
+  "abandono_por_friccion": "Se va por una fricción del código",
+  "abandono": "Se va sin lograrlo, sin una fricción del código"
+ },
+ "metricas": {
+  "obtiene_reporte": 0.5098579171961023,
+  "perdida": 0.41680720906177304,
+  "con_friccion": 0.24097014420158805,
+  "parcial": 0.13303997868404033
+ },
+ "textos_metricas": {
+  "obtiene_reporte": "Obtiene el reporte de su comuna o dirección",
+  "perdida": "Se va por una fricción del código",
+  "con_friccion": "Lo obtiene después de una fricción",
+  "parcial": "Obtiene un reporte incompleto o sin «En simple»"
+ },
+ "intervalos": {
+  "obtiene_reporte": {
+   "p5": 0.3687116683931452,
+   "p50": 0.5158517156755216,
+   "p95": 0.6634776835798218
+  },
+  "perdida": {
+   "p5": 0.2689585370727495,
+   "p50": 0.40271071662123387,
+   "p95": 0.5996790551192809
+  },
+  "con_friccion": {
+   "p5": 0.149704810360469,
+   "p50": 0.23873868095857467,
+   "p95": 0.3493463388355337
+  },
+  "parcial": {
+   "p5": 0.031930588402180465,
+   "p50": 0.1260362033798898,
+   "p95": 0.24815607023650932
+  },
+  "masa_P1": {
+   "p5": 0.10566666666666667,
+   "p50": 0.2866666666666667,
+   "p95": 0.501
+  },
+  "masa_P2": {
+   "p5": 0.008333333333333333,
+   "p50": 0.05533333333333333,
+   "p95": 0.17066666666666666
+  },
+  "masa_P3": {
+   "p5": 0.084,
+   "p50": 0.238,
+   "p95": 0.4766666666666667
+  },
+  "masa_P4": {
+   "p5": 0.11433333333333333,
+   "p50": 0.24233333333333335,
+   "p95": 0.41533333333333333
+  },
+  "masa_P5": {
+   "p5": 0.056666666666666664,
+   "p50": 0.127,
+   "p95": 0.24433333333333335
+  },
+  "objetivo_logra": {
+   "p5": 0.36601236852403524,
+   "p50": 0.5120709797750785,
+   "p95": 0.647185410310158
+  },
+  "objetivo_otra_ruta": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo": {
+   "p5": 0.0010153067566282055,
+   "p50": 0.004771565253302366,
+   "p95": 0.01445858893673042
+  },
+  "objetivo_omite": {
+   "p5": 0.336522316420176,
+   "p50": 0.48643157162617745,
+   "p95": 0.6312883316068519
+  },
+  "objetivo_logra_P1": {
+   "p5": 0.36434657908600276,
+   "p50": 0.5146799418041684,
+   "p95": 0.6596659182294846
+  },
+  "objetivo_otra_ruta_P1": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo_P1": {
+   "p5": 0.005989843200737236,
+   "p50": 0.017412274239311777,
+   "p95": 0.04487844961129066
+  },
+  "objetivo_omite_P1": {
+   "p5": 0.3189613660322587,
+   "p50": 0.46720718643223047,
+   "p95": 0.6184883525549157
+  },
+  "objetivo_logra_P2": {
+   "p5": 0.19970670239906183,
+   "p50": 0.37974382136130574,
+   "p95": 0.5589885104191942
+  },
+  "objetivo_otra_ruta_P2": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo_P2": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P2": {
+   "p5": 0.44101148958080516,
+   "p50": 0.6205673702522563,
+   "p95": 0.800293297600938
+  },
+  "objetivo_logra_P3": {
+   "p5": 0.3730055689001561,
+   "p50": 0.5362497525518045,
+   "p95": 0.689265876116417
+  },
+  "objetivo_otra_ruta_P3": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo_P3": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P3": {
+   "p5": 0.3107341238835808,
+   "p50": 0.4641570672245332,
+   "p95": 0.6269944310998402
+  },
+  "objetivo_logra_P4": {
+   "p5": 0.3458855255870628,
+   "p50": 0.5177760292982921,
+   "p95": 0.6606054743827389
+  },
+  "objetivo_otra_ruta_P4": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo_P4": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P4": {
+   "p5": 0.3393945256172607,
+   "p50": 0.48467848159102966,
+   "p95": 0.6541144744129371
+  },
+  "objetivo_logra_P5": {
+   "p5": 0.3557457886271611,
+   "p50": 0.5374715192274482,
+   "p95": 0.6762034439283644
+  },
+  "objetivo_otra_ruta_P5": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo_P5": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P5": {
+   "p5": 0.32379655607163665,
+   "p50": 0.46268888228979727,
+   "p95": 0.6442542113728389
+  }
+ },
+ "perfiles": {
+  "P1": {
+   "nombre": "Viene por el mapa 3D",
+   "masa": 0.278872,
+   "n": 69718,
+   "masa_p5": 0.10566666666666667,
+   "masa_p95": 0.501,
+   "desenlaces": {
+    "reporte": 0.0,
+    "reporte_con_friccion": 0.0,
+    "reporte_parcial": 0.0,
+    "mapa": 0.1379624565893351,
+    "mapa_con_friccion": 0.235800001173139,
+    "mapa_parcial": 0.13399797935542615,
+    "reporte_sin_mapa": 0.02053861830048631,
+    "abandono_por_friccion": 0.40230902873064606,
+    "abandono": 0.06939191585096958
+   },
+   "metricas": {
+    "obtiene_reporte": 0.5282990554183865,
+    "perdida": 0.40230902873064606,
+    "con_friccion": 0.235800001173139,
+    "parcial": 0.13399797935542615
+   },
+   "reglas": {
+    "R16": {
+     "perdida": 0.047070631719069514,
+     "friccion": 0.12057291183466923
+    },
+    "R2": {
+     "perdida": 0.05312140336786358,
+     "friccion": 0.024474441580442794
+    },
+    "R17": {
+     "perdida": 0.0,
+     "friccion": 0.07616406556768228
+    },
+    "R5": {
+     "perdida": 0.07127228063320988,
+     "friccion": 0.0
+    },
+    "R11": {
+     "perdida": 0.04261529828803561,
+     "friccion": 0.01746532149641358
+    },
+    "R18": {
+     "perdida": 0.0,
+     "friccion": 0.057833913787721056
+    },
+    "R12": {
+     "perdida": 0.038168826854539005,
+     "friccion": 0.01573371039519739
+    },
+    "R14": {
+     "perdida": 0.0454586750688658,
+     "friccion": 0.006891979280593005
+    },
+    "R4": {
+     "perdida": 0.024520083752699037,
+     "friccion": 0.005850462073353068
+    },
+    "R10": {
+     "perdida": 0.013446689420870501,
+     "friccion": 0.01410202244107689
+    },
+    "R15": {
+     "perdida": 0.009761020789202332,
+     "friccion": 0.013012436795606805
+    },
+    "R19": {
+     "perdida": 0.0,
+     "friccion": 0.013742561535367234
+    },
+    "R6": {
+     "perdida": 0.007434601256950513,
+     "friccion": 0.0020027019315702007
+    },
+    "R9": {
+     "perdida": 0.00508046955064531,
+     "friccion": 0.0023955491488734534
+    },
+    "R13": {
+     "perdida": 0.0040968308783316,
+     "friccion": 0.003170432232926296
+    },
+    "R27": {
+     "perdida": 0.0,
+     "friccion": 0.006796056765119125
+    },
+    "R1": {
+     "perdida": 0.006583665624372472,
+     "friccion": 0.0
+    },
+    "R24": {
+     "perdida": 0.005658458360825095,
+     "friccion": 0.0006346936383597314
+    },
+    "R3": {
+     "perdida": 0.005500071207852334,
+     "friccion": 0.0005485764801327946
+    },
+    "R26": {
+     "perdida": 0.0008674907204388811,
+     "friccion": 0.004940106999362244
+    },
+    "R7": {
+     "perdida": 0.004344700014283135,
+     "friccion": 0.0011979215444447044
+    },
+    "R8": {
+     "perdida": 0.004738906547687592,
+     "friccion": 0.0007832841848155041
+    },
+    "R25": {
+     "perdida": 0.005115129469033578,
+     "friccion": 0.0
+    },
+    "R23": {
+     "perdida": 0.0033838092323273637,
+     "friccion": 0.0008275817064897323
+    },
+    "R20": {
+     "perdida": 0.0028104275745100024,
+     "friccion": 0.0
+    },
+    "R22": {
+     "perdida": 0.0012595583990415446,
+     "friccion": 0.0005117568845352915
+    },
+    "R21": {
+     "perdida": 0.0,
+     "friccion": 0.0006841105243134612
+    }
+   },
+   "texto": "Quiere ver su lugar en el globo 3D junto al reporte, casi siempre desde un computador.",
+   "ficha": {
+    "n": 69718,
+    "combinaciones_distintas": 6384,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "C3",
+      "ubicacion": "regiones_urbana",
+      "edad": "30-44",
+      "genero": "mujer",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "escritorio",
+      "pantalla": "1920x1080",
+      "objetivo": "ver_reporte_en_mapa",
+      "necesidad": "informarse"
+     },
+     "masa": 0.001506067299693049,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "C3",
+       "masa_condicional": 0.28638228291115636,
+       "masa_marginal": 0.28638228291115636
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "regiones_urbana",
+       "masa_condicional": 0.472903936692377,
+       "masa_marginal": 0.44259732063455637
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.3540563439949163,
+       "masa_marginal": 0.3500674144410339
+      },
+      {
+       "dimension": "genero",
+       "valor": "mujer",
+       "masa_condicional": 0.5067304816033503,
+       "masa_marginal": 0.504690323876187
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.49173553719008267,
+       "masa_marginal": 0.5184457385467168
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "escritorio",
+       "masa_condicional": 0.6194477791116446,
+       "masa_marginal": 0.5356149057632176
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "1920x1080",
+       "masa_condicional": 0.3546511627906977,
+       "masa_marginal": 0.19409621618520326
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "ver_reporte_en_mapa",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "informarse",
+       "masa_condicional": 0.5737704918032787,
+       "masa_marginal": 0.552497203017872
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C3",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "ver_reporte_en_mapa",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0016781892768008263
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "rm",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "ver_reporte_en_mapa",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0016064717863392523
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "rm",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "ver_reporte_en_mapa",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0015204107977853638
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "rm",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "ver_reporte_en_mapa",
+       "necesidad": "informarse"
+      },
+      "masa": 0.001506067299693049
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C3",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "ver_reporte_en_mapa",
+       "necesidad": "informarse"
+      },
+      "masa": 0.001506067299693049
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "C3",
+      "masa": 0.28638228291115636
+     },
+     "ubicacion": {
+      "valor": "rm",
+      "masa": 0.44384520496858776
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.3500674144410339
+     },
+     "genero": {
+      "valor": "mujer",
+      "masa": 0.504690323876187
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.5184457385467168
+     },
+     "dispositivo": {
+      "valor": "escritorio",
+      "masa": 0.5356149057632176
+     },
+     "pantalla": {
+      "valor": "1920x1080",
+      "masa": 0.19409621618520326
+     },
+     "objetivo": {
+      "valor": "ver_reporte_en_mapa",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "informarse",
+      "masa": 0.552497203017872
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.5077604371178926,
+     "p5": 0.36434657908600276,
+     "p95": 0.6596659182294846
+    },
+    "otra_ruta": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "otro_objetivo": {
+     "valor": 0.02053861830048631,
+     "p5": 0.005989843200737236,
+     "p95": 0.04487844961129066
+    },
+    "omite": {
+     "valor": 0.4717009445816432,
+     "p5": 0.3189613660322587,
+     "p95": 0.6184883525549157
+    }
+   }
+  },
+  "P2": {
+   "nombre": "Escribe solo su comuna",
+   "masa": 0.079864,
+   "n": 19966,
+   "masa_p5": 0.008333333333333333,
+   "masa_p95": 0.17066666666666666,
+   "desenlaces": {
+    "reporte": 0.06792286806822001,
+    "reporte_con_friccion": 0.21445819731055096,
+    "reporte_parcial": 0.10123673842339218,
+    "mapa": 0.0,
+    "mapa_con_friccion": 0.0,
+    "mapa_parcial": 0.0,
+    "reporte_sin_mapa": 0.0,
+    "abandono_por_friccion": 0.5751995381419586,
+    "abandono": 0.0411826580558953
+   },
+   "metricas": {
+    "obtiene_reporte": 0.38361780380216315,
+    "perdida": 0.5751995381419586,
+    "con_friccion": 0.21445819731055096,
+    "parcial": 0.10123673842339218
+   },
+   "reglas": {
+    "R4": {
+     "perdida": 0.24811510889703176,
+     "friccion": 0.05234598156876056
+    },
+    "R16": {
+     "perdida": 0.03414114884812129,
+     "friccion": 0.09113467867476695
+    },
+    "R2": {
+     "perdida": 0.06164389462085561,
+     "friccion": 0.014969996866895558
+    },
+    "R5": {
+     "perdida": 0.06925853091567963,
+     "friccion": 0.0
+    },
+    "R17": {
+     "perdida": 0.0,
+     "friccion": 0.05754267057032362
+    },
+    "R11": {
+     "perdida": 0.03491059709056303,
+     "friccion": 0.012508209955368773
+    },
+    "R18": {
+     "perdida": 0.0,
+     "friccion": 0.043694067853065004
+    },
+    "R12": {
+     "perdida": 0.030686771504580823,
+     "friccion": 0.011114541569417566
+    },
+    "R14": {
+     "perdida": 0.033052438040381785,
+     "friccion": 0.005406854643490843
+    },
+    "R15": {
+     "perdida": 0.007082426696113524,
+     "friccion": 0.00984004544433743
+    },
+    "R6": {
+     "perdida": 0.008066516617135226,
+     "friccion": 0.0019048656712020997
+    },
+    "R10": {
+     "perdida": 0.002887639041825822,
+     "friccion": 0.006629093097961045
+    },
+    "R1": {
+     "perdida": 0.006761494540719223,
+     "friccion": 0.0
+    },
+    "R3": {
+     "perdida": 0.005741705308757399,
+     "friccion": 0.0002522135503515881
+    },
+    "R9": {
+     "perdida": 0.0036864805698118832,
+     "friccion": 0.0018819147432478128
+    },
+    "R7": {
+     "perdida": 0.004221943476272833,
+     "friccion": 0.0012106200212864758
+    },
+    "R13": {
+     "perdida": 0.003002053619810536,
+     "friccion": 0.0024227374503130636
+    },
+    "R24": {
+     "perdida": 0.005027426625262931,
+     "friccion": 0.0003037255635166595
+    },
+    "R25": {
+     "perdida": 0.0043976181979709095,
+     "friccion": 0.0
+    },
+    "R23": {
+     "perdida": 0.0033453136232477147,
+     "friccion": 0.000873718124112731
+    },
+    "R8": {
+     "perdida": 0.0034455523070085147,
+     "friccion": 0.0006144862542033692
+    },
+    "R20": {
+     "perdida": 0.003026506190726016,
+     "friccion": 5.2157467051463336e-05
+    },
+    "R26": {
+     "perdida": 0.001855393737128944,
+     "friccion": 0.0
+    },
+    "R22": {
+     "perdida": 0.0008429776729422341,
+     "friccion": 0.00030651158559929874
+    },
+    "R21": {
+     "perdida": 0.0,
+     "friccion": 0.0006858450586628696
+    }
+   },
+   "texto": "Pone su comuna en el campo del lugar y deja la pregunta vacía.",
+   "ficha": {
+    "n": 19966,
+    "combinaciones_distintas": 4608,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "D",
+      "ubicacion": "regiones_urbana",
+      "edad": "30-44",
+      "genero": "mujer",
+      "nivel_tecnologico": "bajo",
+      "dispositivo": "movil",
+      "pantalla": "360x800",
+      "objetivo": "obtener_reporte",
+      "necesidad": "informarse"
+     },
+     "masa": 0.002654512671541621,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "D",
+       "masa_condicional": 0.2771711910247421,
+       "masa_marginal": 0.2771711910247421
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "regiones_urbana",
+       "masa_condicional": 0.45789663895916155,
+       "masa_marginal": 0.4415005509365922
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.3212312549329124,
+       "masa_marginal": 0.32114594811179004
+      },
+      {
+       "dimension": "genero",
+       "valor": "mujer",
+       "masa_condicional": 0.5098280098280098,
+       "masa_marginal": 0.5009015326054292
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "bajo",
+       "masa_condicional": 0.4891566265060241,
+       "masa_marginal": 0.3808474406491035
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "movil",
+       "masa_condicional": 0.8029556650246306,
+       "masa_marginal": 0.6199539216668336
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "360x800",
+       "masa_condicional": 0.44171779141104295,
+       "masa_marginal": 0.2418611639787639
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "obtener_reporte",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "informarse",
+       "masa_condicional": 0.7361111111111112,
+       "masa_marginal": 0.7209756586196534
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "bajo",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002654512671541621
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "bajo",
+       "dispositivo": "movil",
+       "pantalla": "412x915",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002103576079334869
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "rm",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "bajo",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002103576079334869
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "60+",
+       "genero": "mujer",
+       "nivel_tecnologico": "bajo",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002053490934588801
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0020034057898427327
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "D",
+      "masa": 0.2771711910247421
+     },
+     "ubicacion": {
+      "valor": "regiones_urbana",
+      "masa": 0.4415005509365922
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.32114594811179004
+     },
+     "genero": {
+      "valor": "mujer",
+      "masa": 0.5009015326054292
+     },
+     "nivel_tecnologico": {
+      "valor": "bajo",
+      "masa": 0.3808474406491035
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.6199539216668336
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.2418611639787639
+     },
+     "objetivo": {
+      "valor": "obtener_reporte",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "informarse",
+      "masa": 0.7209756586196534
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.3836178038021759,
+     "p5": 0.19970670239906183,
+     "p95": 0.5589885104191942
+    },
+    "otra_ruta": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.616382196197836,
+     "p5": 0.44101148958080516,
+     "p95": 0.800293297600938
+    }
+   }
+  },
+  "P3": {
+   "nombre": "Pregunta por una dirección",
+   "masa": 0.250192,
+   "n": 62548,
+   "masa_p5": 0.084,
+   "masa_p95": 0.4766666666666667,
+   "desenlaces": {
+    "reporte": 0.14655035942143382,
+    "reporte_con_friccion": 0.2428025924586152,
+    "reporte_parcial": 0.13958734411240292,
+    "mapa": 0.0,
+    "mapa_con_friccion": 0.0,
+    "mapa_parcial": 0.0,
+    "reporte_sin_mapa": 0.0,
+    "abandono_por_friccion": 0.3919858072916895,
+    "abandono": 0.07907389671587954
+   },
+   "metricas": {
+    "obtiene_reporte": 0.528940295992452,
+    "perdida": 0.3919858072916895,
+    "con_friccion": 0.2428025924586152,
+    "parcial": 0.13958734411240292
+   },
+   "reglas": {
+    "R16": {
+     "perdida": 0.04703902642959023,
+     "friccion": 0.12564734137248249
+    },
+    "R12": {
+     "perdida": 0.07412469628305056,
+     "friccion": 0.029306544291374057
+    },
+    "R2": {
+     "perdida": 0.06186026731471447,
+     "friccion": 0.03225085697348556
+    },
+    "R17": {
+     "perdida": 0.0,
+     "friccion": 0.07934104439886933
+    },
+    "R5": {
+     "perdida": 0.07040392549852838,
+     "friccion": 0.0
+    },
+    "R18": {
+     "perdida": 0.0,
+     "friccion": 0.06024629971352741
+    },
+    "R14": {
+     "perdida": 0.04582104927166315,
+     "friccion": 0.0074206195335617875
+    },
+    "R10": {
+     "perdida": 0.024247841187587747,
+     "friccion": 0.012889514305424047
+    },
+    "R15": {
+     "perdida": 0.009757271751320124,
+     "friccion": 0.013565206730776729
+    },
+    "R6": {
+     "perdida": 0.0077343864484768965,
+     "friccion": 0.0019261577706063068
+    },
+    "R26": {
+     "perdida": 0.0009871780676042295,
+     "friccion": 0.007635347409391928
+    },
+    "R13": {
+     "perdida": 0.004616760743418812,
+     "friccion": 0.003726343125544231
+    },
+    "R9": {
+     "perdida": 0.005112933517903967,
+     "friccion": 0.0025820948483971933
+    },
+    "R1": {
+     "perdida": 0.007370339579203172,
+     "friccion": 0.0
+    },
+    "R24": {
+     "perdida": 0.0055524461213788175,
+     "friccion": 0.0006997175549213912
+    },
+    "R3": {
+     "perdida": 0.00557460044919313,
+     "friccion": 0.0005791507949581145
+    },
+    "R7": {
+     "perdida": 0.0042917657945197455,
+     "friccion": 0.00133227499472262
+    },
+    "R8": {
+     "perdida": 0.0047766313503377535,
+     "friccion": 0.0008433527902444864
+    },
+    "R25": {
+     "perdida": 0.005330348195915746,
+     "friccion": 0.0
+    },
+    "R23": {
+     "perdida": 0.0032166535382089985,
+     "friccion": 0.0008789278687134828
+    },
+    "R20": {
+     "perdida": 0.0028918753249085175,
+     "friccion": 0.0002465491515723427
+    },
+    "R22": {
+     "perdida": 0.0012758104241980602,
+     "friccion": 0.0005122684542657371
+    },
+    "R21": {
+     "perdida": 0.0,
+     "friccion": 0.0007603244882055895
+    }
+   },
+   "texto": "Quiere saber qué viene cerca de su casa y escribe su calle y número.",
+   "ficha": {
+    "n": 62548,
+    "combinaciones_distintas": 6334,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "C3",
+      "ubicacion": "regiones_urbana",
+      "edad": "30-44",
+      "genero": "mujer",
+      "nivel_tecnologico": "alto",
+      "dispositivo": "movil",
+      "pantalla": "360x800",
+      "objetivo": "obtener_reporte",
+      "necesidad": "informarse"
+     },
+     "masa": 0.0012950054358252861,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "C3",
+       "masa_condicional": 0.2638453667583296,
+       "masa_marginal": 0.2638453667583296
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "regiones_urbana",
+       "masa_condicional": 0.4743379991516694,
+       "masa_marginal": 0.4426680309522287
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.3317577925396014,
+       "masa_marginal": 0.3347828867429814
+      },
+      {
+       "dimension": "genero",
+       "valor": "mujer",
+       "masa_condicional": 0.49711205236811706,
+       "masa_marginal": 0.500255803542879
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "alto",
+       "masa_condicional": 0.44384198295894656,
+       "masa_marginal": 0.32483852401355756
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "movil",
+       "masa_condicional": 0.5410122164048866,
+       "masa_marginal": 0.6235371234891603
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "360x800",
+       "masa_condicional": 0.4032258064516129,
+       "masa_marginal": 0.24413250623521135
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "obtener_reporte",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "informarse",
+       "masa_condicional": 0.648,
+       "masa_marginal": 0.7158502270256443
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0024141459359212124
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0023981582144912707
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "45-59",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002206305557331969
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "412x915",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002046428343032551
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "412x915",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0020304406216026093
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "C3",
+      "masa": 0.2638453667583296
+     },
+     "ubicacion": {
+      "valor": "regiones_urbana",
+      "masa": 0.4426680309522287
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.3347828867429814
+     },
+     "genero": {
+      "valor": "mujer",
+      "masa": 0.500255803542879
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.45018226002430134
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.6235371234891603
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.24413250623521135
+     },
+     "objetivo": {
+      "valor": "obtener_reporte",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "informarse",
+      "masa": 0.7158502270256443
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.5289402959923948,
+     "p5": 0.3730055689001561,
+     "p95": 0.689265876116417
+    },
+    "otra_ruta": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.47105970400761055,
+     "p5": 0.3107341238835808,
+     "p95": 0.6269944310998402
+    }
+   }
+  },
+  "P4": {
+   "nombre": "Celular",
+   "masa": 0.246808,
+   "n": 61702,
+   "masa_p5": 0.11433333333333333,
+   "masa_p95": 0.41533333333333333,
+   "desenlaces": {
+    "reporte": 0.11197658749986121,
+    "reporte_con_friccion": 0.2562110785980332,
+    "reporte_parcial": 0.13199935482033773,
+    "mapa": 0.0,
+    "mapa_con_friccion": 0.0,
+    "mapa_parcial": 0.0,
+    "reporte_sin_mapa": 0.0,
+    "abandono_por_friccion": 0.42273899755246763,
+    "abandono": 0.07707398152925887
+   },
+   "metricas": {
+    "obtiene_reporte": 0.5001870209182322,
+    "perdida": 0.42273899755246763,
+    "con_friccion": 0.2562110785980332,
+    "parcial": 0.13199935482033773
+   },
+   "reglas": {
+    "R16": {
+     "perdida": 0.0444043823566192,
+     "friccion": 0.11884530439876088
+    },
+    "R2": {
+     "perdida": 0.08082344170366534,
+     "friccion": 0.03605596768046584
+    },
+    "R11": {
+     "perdida": 0.07194790065119373,
+     "friccion": 0.028351424972678296
+    },
+    "R17": {
+     "perdida": 0.0,
+     "friccion": 0.07502805313774116
+    },
+    "R5": {
+     "perdida": 0.06865327408057853,
+     "friccion": 0.0
+    },
+    "R18": {
+     "perdida": 0.0,
+     "friccion": 0.05697130168258721
+    },
+    "R10": {
+     "perdida": 0.029949937871449374,
+     "friccion": 0.025256088891930636
+    },
+    "R14": {
+     "perdida": 0.04491684642858347,
+     "friccion": 0.006307959757689451
+    },
+    "R12": {
+     "perdida": 0.016284013434658694,
+     "friccion": 0.006438467662784457
+    },
+    "R15": {
+     "perdida": 0.009212729932128981,
+     "friccion": 0.012834047195695803
+    },
+    "R26": {
+     "perdida": 0.0015594796527490628,
+     "friccion": 0.010439988872936592
+    },
+    "R6": {
+     "perdida": 0.0075395314951133986,
+     "friccion": 0.001643750447715951
+    },
+    "R1": {
+     "perdida": 0.007357946257819843,
+     "friccion": 0.0
+    },
+    "R9": {
+     "perdida": 0.005005984694378231,
+     "friccion": 0.0021965782352900915
+    },
+    "R13": {
+     "perdida": 0.0035605438408625187,
+     "friccion": 0.0028808003081986664
+    },
+    "R24": {
+     "perdida": 0.005412349680723509,
+     "friccion": 0.0006097442584290351
+    },
+    "R3": {
+     "perdida": 0.005462349188181823,
+     "friccion": 0.00047923344609819503
+    },
+    "R8": {
+     "perdida": 0.0046823336610980594,
+     "friccion": 0.0007168919293268565
+    },
+    "R7": {
+     "perdida": 0.004185047513962469,
+     "friccion": 0.0011307903103561171
+    },
+    "R25": {
+     "perdida": 0.00500822004542624,
+     "friccion": 0.0
+    },
+    "R23": {
+     "perdida": 0.00289815518317676,
+     "friccion": 0.0007108232726069147
+    },
+    "R20": {
+     "perdida": 0.002818459265471185,
+     "friccion": 0.00021479072162763508
+    },
+    "R22": {
+     "perdida": 0.0010560706146136595,
+     "friccion": 0.00041976845817424816
+    },
+    "R21": {
+     "perdida": 0.0,
+     "friccion": 0.0006786577772814842
+    }
+   },
+   "texto": "Pregunta por su comuna desde el celular.",
+   "ficha": {
+    "n": 61702,
+    "combinaciones_distintas": 3889,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "D",
+      "ubicacion": "regiones_urbana",
+      "edad": "30-44",
+      "genero": "mujer",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "movil",
+      "pantalla": "412x915",
+      "objetivo": "obtener_reporte",
+      "necesidad": "informarse"
+     },
+     "masa": 0.003419662247577064,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "D",
+       "masa_condicional": 0.32300411656024114,
+       "masa_marginal": 0.32300411656024114
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "regiones_urbana",
+       "masa_condicional": 0.47380832915203214,
+       "masa_marginal": 0.44831609996434474
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.33823996611246426,
+       "masa_marginal": 0.33981070305662703
+      },
+      {
+       "dimension": "genero",
+       "valor": "mujer",
+       "masa_condicional": 0.4940513462742642,
+       "masa_marginal": 0.5003403455317493
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.491128010139417,
+       "masa_marginal": 0.46654889630806134
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "movil",
+       "masa_condicional": 0.9858064516129033,
+       "masa_marginal": 0.985105831253444
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "412x915",
+       "masa_condicional": 0.39397905759162305,
+       "masa_marginal": 0.3599072963599235
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "obtener_reporte",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "informarse",
+       "masa_condicional": 0.7009966777408638,
+       "masa_marginal": 0.7142556157012738
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0036627661988266184
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "412x915",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0035817315484101
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "412x915",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.003419662247577064
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0033062137369939387
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "regiones_urbana",
+       "edad": "45-59",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.003290006806910635
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "D",
+      "masa": 0.32300411656024114
+     },
+     "ubicacion": {
+      "valor": "regiones_urbana",
+      "masa": 0.44831609996434474
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.33981070305662703
+     },
+     "genero": {
+      "valor": "mujer",
+      "masa": 0.5003403455317493
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.46654889630806134
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.985105831253444
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.3860652815143755
+     },
+     "objetivo": {
+      "valor": "obtener_reporte",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "informarse",
+      "masa": 0.7142556157012738
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.5001870209182487,
+     "p5": 0.3458855255870628,
+     "p95": 0.6606054743827389
+    },
+    "otra_ruta": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.4998129790817512,
+     "p5": 0.3393945256172607,
+     "p95": 0.6541144744129371
+    }
+   }
+  },
+  "P5": {
+   "nombre": "Computador",
+   "masa": 0.144264,
+   "n": 36066,
+   "masa_p5": 0.056666666666666664,
+   "masa_p95": 0.24433333333333335,
+   "desenlaces": {
+    "reporte": 0.15193842875842803,
+    "reporte_con_friccion": 0.23638902779185186,
+    "reporte_parcial": 0.13921969268253798,
+    "mapa": 0.0,
+    "mapa_con_friccion": 0.0,
+    "mapa_parcial": 0.0,
+    "reporte_sin_mapa": 0.0,
+    "abandono_por_friccion": 0.3900465125152723,
+    "abandono": 0.08240633825193822
+   },
+   "metricas": {
+    "obtiene_reporte": 0.5275471492328179,
+    "perdida": 0.3900465125152723,
+    "con_friccion": 0.23638902779185186,
+    "parcial": 0.13921969268253798
+   },
+   "reglas": {
+    "R16": {
+     "perdida": 0.04685123299934697,
+     "friccion": 0.12533585648358916
+    },
+    "R11": {
+     "perdida": 0.07597755648583315,
+     "friccion": 0.03019088679440206
+    },
+    "R17": {
+     "perdida": 0.0,
+     "friccion": 0.07913207238492359
+    },
+    "R5": {
+     "perdida": 0.07256213724308717,
+     "friccion": 0.0
+    },
+    "R18": {
+     "perdida": 0.0,
+     "friccion": 0.06008762029761815
+    },
+    "R10": {
+     "perdida": 0.03128928702093372,
+     "friccion": 0.02672152227451802
+    },
+    "R14": {
+     "perdida": 0.04735234664008735,
+     "friccion": 0.006639743184609033
+    },
+    "R2": {
+     "perdida": 0.03129368380191798,
+     "friccion": 0.01470578012751542
+    },
+    "R12": {
+     "perdida": 0.01709530188809804,
+     "friccion": 0.0068014194828041295
+    },
+    "R15": {
+     "perdida": 0.009719832807316293,
+     "friccion": 0.013533791352942125
+    },
+    "R6": {
+     "perdida": 0.007962279072973933,
+     "friccion": 0.0017312671348186808
+    },
+    "R9": {
+     "perdida": 0.005276508522079517,
+     "friccion": 0.002310781136920953
+    },
+    "R13": {
+     "perdida": 0.0037517446254335713,
+     "friccion": 0.003032512513178023
+    },
+    "R1": {
+     "perdida": 0.006682193755891976,
+     "friccion": 0.0
+    },
+    "R24": {
+     "perdida": 0.005694493428713999,
+     "friccion": 0.0006548413591741733
+    },
+    "R3": {
+     "perdida": 0.005753639104139986,
+     "friccion": 0.0005417908542262067
+    },
+    "R8": {
+     "perdida": 0.004936215291317998,
+     "friccion": 0.0007546045093994709
+    },
+    "R7": {
+     "perdida": 0.004423328619702807,
+     "friccion": 0.0012005363115205584
+    },
+    "R25": {
+     "perdida": 0.005246531278307286,
+     "friccion": 0.0
+    },
+    "R23": {
+     "perdida": 0.0035178750040179498,
+     "friccion": 0.000819973983552305
+    },
+    "R20": {
+     "perdida": 0.0035695519506690077,
+     "friccion": 0.00028601311045143316
+    },
+    "R22": {
+     "perdida": 0.001090772975396021,
+     "friccion": 0.0004418134481435371
+    },
+    "R21": {
+     "perdida": 0.0,
+     "friccion": 0.0006858937300764108
+    }
+   },
+   "texto": "Pregunta por su comuna desde un computador.",
+   "ficha": {
+    "n": 36066,
+    "combinaciones_distintas": 3100,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "C3",
+      "ubicacion": "regiones_urbana",
+      "edad": "30-44",
+      "genero": "mujer",
+      "nivel_tecnologico": "alto",
+      "dispositivo": "escritorio",
+      "pantalla": "1920x1080",
+      "objetivo": "obtener_reporte",
+      "necesidad": "informarse"
+     },
+     "masa": 0.002828148394609882,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "C3",
+       "masa_condicional": 0.32213164753507456,
+       "masa_marginal": 0.32213164753507456
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "regiones_urbana",
+       "masa_condicional": 0.4829574797727664,
+       "masa_marginal": 0.4430488548771696
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.33434325432186773,
+       "masa_marginal": 0.3367160206288471
+      },
+      {
+       "dimension": "genero",
+       "valor": "mujer",
+       "masa_condicional": 0.5042643923240938,
+       "masa_marginal": 0.4995009149891865
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "alto",
+       "masa_condicional": 0.4450317124735729,
+       "masa_marginal": 0.3471690789108856
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "escritorio",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "1920x1080",
+       "masa_condicional": 0.3491686460807601,
+       "masa_marginal": 0.3602007430821272
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "obtener_reporte",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "informarse",
+       "masa_condicional": 0.6938775510204082,
+       "masa_marginal": 0.7137747462984528
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C3",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.0031885986801974157
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "rm",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.003105417845061831
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C3",
+       "ubicacion": "regiones_urbana",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002994510064881051
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "rm",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002911329229745467
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C3",
+       "ubicacion": "regiones_urbana",
+       "edad": "45-59",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "obtener_reporte",
+       "necesidad": "informarse"
+      },
+      "masa": 0.002911329229745467
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "C3",
+      "masa": 0.32213164753507456
+     },
+     "ubicacion": {
+      "valor": "rm",
+      "masa": 0.4487051516663894
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.3367160206288471
+     },
+     "genero": {
+      "valor": "mujer",
+      "masa": 0.4995009149891865
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.42854766261853267
+     },
+     "dispositivo": {
+      "valor": "escritorio",
+      "masa": 1.0
+     },
+     "pantalla": {
+      "valor": "1920x1080",
+      "masa": 0.3602007430821272
+     },
+     "objetivo": {
+      "valor": "obtener_reporte",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "informarse",
+      "masa": 0.7137747462984528
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.5275471492328152,
+     "p5": 0.3557457886271611,
+     "p95": 0.6762034439283644
+    },
+    "otra_ruta": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.4724528507671839,
+     "p5": 0.32379655607163665,
+     "p95": 0.6442542113728389
+    }
+   }
+  }
+ },
+ "reglas": {
+  "R16": {
+   "perdida": 0.04534042109893376,
+   "friccion": 0.11975217256727069,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.033624409069157875,
+    "abandono_por_friccion": 0.04534042109893376,
+    "reporte_con_friccion": 0.08612776349811281
+   },
+   "texto": "La investigación no tiene tiempo máximo global: una fuente lenta mantiene la pantalla esperando",
+   "total": 0.16509259366620446
+  },
+  "R5": {
+   "perdida": 0.07043388712267072,
+   "friccion": 0.0,
+   "por_desenlace": {
+    "abandono_por_friccion": 0.07043388712267072
+   },
+   "texto": "Con AnIA en la portada, la caja no investiga: la investigación solo parte si AnIA llama a su herramienta",
+   "total": 0.07043388712267072
+  },
+  "R2": {
+   "perdida": 0.059676567999941726,
+   "friccion": 0.027110122645703123,
+   "por_desenlace": {
+    "abandono_por_friccion": 0.059676567999941726,
+    "mapa_con_friccion": 0.006825236472421243,
+    "reporte_con_friccion": 0.02028488617328188
+   },
+   "texto": "La pantalla de carga tapa la portada, con la caja de consulta, hasta que el globo trae su primera vista: hasta 15 s",
+   "total": 0.08678669064564484
+  },
+  "R11": {
+   "perdida": 0.04339045706301426,
+   "friccion": 0.017222361403388717,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.004870589136347848,
+    "abandono_por_friccion": 0.04339045706301426,
+    "reporte_con_friccion": 0.012351772267040867
+   },
+   "texto": "Un lugar relativo («cerca del aeropuerto») sin comuna no se ubica y la consulta termina en error",
+   "total": 0.06061281846640298
+  },
+  "R14": {
+   "perdida": 0.044697987473877716,
+   "friccion": 0.0067251035701869554,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.0019219800459375324,
+    "abandono_por_friccion": 0.044697987473877716,
+    "reporte_con_friccion": 0.004803123524249423
+   },
+   "texto": "Una pregunta clasificada fuera de alcance termina en la tarjeta «Fuera de alcance», sin reporte del lugar",
+   "total": 0.05142309104406467
+  },
+  "R12": {
+   "perdida": 0.0381256528338342,
+   "friccion": 0.015177871269760213,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.004387691285329487,
+    "abandono_por_friccion": 0.0381256528338342,
+    "reporte_con_friccion": 0.010790179984430727
+   },
+   "texto": "Si OpenStreetMap no encuentra la dirección o la comuna en Chile, la consulta termina sin reporte y sin sugerencias",
+   "total": 0.053303524103594416
+  },
+  "R4": {
+   "perdida": 0.026653429853237685,
+   "friccion": 0.00581208953132761,
+   "por_desenlace": {
+    "reporte_con_friccion": 0.004180559472007493,
+    "abandono_por_friccion": 0.026653429853237685,
+    "mapa_con_friccion": 0.001631530059320117
+   },
+   "texto": "Con solo el lugar escrito, «Investigar» queda apagado sin explicar que falta la pregunta (el lugar es el opcional)",
+   "total": 0.032465519384565295
+  },
+  "R10": {
+   "perdida": 0.021952941427978403,
+   "friccion": 0.01777529693311634,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.0039326592021879945,
+    "abandono_por_friccion": 0.021952941427978403,
+    "reporte_con_friccion": 0.013842637730928345
+   },
+   "texto": "Sin lugar o con un lugar ambiguo, la investigación se detiene con una aclaración bloqueante y hay que volver a enviar o elegir una opción",
+   "total": 0.03972823836109474
+  },
+  "R17": {
+   "perdida": 0.0,
+   "friccion": 0.07561954074502561,
+   "por_desenlace": {
+    "mapa_parcial": 0.021240025292990693,
+    "reporte_parcial": 0.05437951545203492
+   },
+   "texto": "Si una fuente falla, el reporte sale con menos datos (la fuente queda «no respondió»)",
+   "total": 0.07561954074502561
+  },
+  "R18": {
+   "perdida": 0.0,
+   "friccion": 0.0574204379390437,
+   "por_desenlace": {
+    "mapa_parcial": 0.016128259205809348,
+    "reporte_parcial": 0.041292178733234354
+   },
+   "texto": "Sin IA disponible (tope diario, falla o citas sin verificar), el reporte sale sin la explicación «En simple»",
+   "total": 0.0574204379390437
+  },
+  "R15": {
+   "perdida": 0.009404895058398118,
+   "friccion": 0.012928560261831817,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.003628804274064461,
+    "abandono_por_friccion": 0.009404895058398118,
+    "reporte_con_friccion": 0.009299755987767356
+   },
+   "texto": "Si el flujo de la investigación se corta o el motor da error antes de la ficha, queda el aviso de error sin reporte",
+   "total": 0.022333455320229935
+  },
+  "R6": {
+   "perdida": 0.007662094936595234,
+   "friccion": 0.001847987232406255,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.000558497493060845,
+    "abandono_por_friccion": 0.007662094936595234,
+    "reporte_con_friccion": 0.00128948973934541
+   },
+   "texto": "Si la conversación con AnIA no se abre, queda en error y hay que tocar «Buscar sin el agente», que busca con el lugar vacío",
+   "total": 0.00951008216900149
+  },
+  "R1": {
+   "perdida": 0.007,
+   "friccion": 0.0,
+   "por_desenlace": {
+    "abandono_por_friccion": 0.007
+   },
+   "texto": "Sin JavaScript la portada queda en la pantalla de carga y un #raiz vacío: no hay caja ni aviso",
+   "total": 0.007
+  },
+  "R3": {
+   "perdida": 0.005565286316401913,
+   "friccion": 0.0005144638630037862,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.0001529826201675927,
+    "abandono_por_friccion": 0.005565286316401913,
+    "reporte_con_friccion": 0.00036148124283619346
+   },
+   "texto": "Si /api/salud falla, «Investigar» queda apagado hasta recargar y el aviso es para quien desarrolla («Corre pnpm dev»)",
+   "total": 0.0060797501794057
+  },
+  "R24": {
+   "perdida": 0.005525995199999856,
+   "friccion": 0.0006212785519964987,
+   "por_desenlace": {
+    "reporte_con_friccion": 0.0004442802676798437,
+    "abandono_por_friccion": 0.005525995199999856,
+    "mapa_con_friccion": 0.000176998284316655
+   },
+   "texto": "El globo se carga aparte y no hay ningún ErrorBoundary: si su código no baja, la app entera queda en blanco",
+   "total": 0.006147273751996354
+  },
+  "R9": {
+   "perdida": 0.004987160147338963,
+   "friccion": 0.002339863906641591,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.0006680515822446376,
+    "abandono_por_friccion": 0.004987160147338963,
+    "reporte_con_friccion": 0.0016718123243969533
+   },
+   "texto": "Si la API no responde, POST /api/investigar devuelve 502: la persona pierde el intento y solo puede reintentar",
+   "total": 0.007327024053980554
+  },
+  "R25": {
+   "perdida": 0.00510424260218891,
+   "friccion": 0.0,
+   "por_desenlace": {
+    "abandono_por_friccion": 0.00510424260218891
+   },
+   "texto": "«Toma acción» lee localStorage sin try/catch: con el almacenamiento bloqueado, la pantalla se cae al llegar el reporte",
+   "total": 0.00510424260218891
+  },
+  "R8": {
+   "perdida": 0.004659554456033095,
+   "friccion": 0.000764308406927643,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.00021843602718786925,
+    "abandono_por_friccion": 0.004659554456033095,
+    "reporte_con_friccion": 0.0005458723797397737
+   },
+   "texto": "En el sitio público cada IP tiene 20 consultas cada 10 minutos; cuentan también las que terminan en aclaración o error, y quien comparte IP comparte el cupo",
+   "total": 0.005423862862960737
+  },
+  "R13": {
+   "perdida": 0.00395733642582979,
+   "friccion": 0.0031584224683251826,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.0008841447776606219,
+    "abandono_por_friccion": 0.00395733642582979,
+    "reporte_con_friccion": 0.0022742776906645606
+   },
+   "texto": "Si OpenStreetMap (Nominatim) no responde, la consulta termina con «No pudimos ubicar el lugar» y sin reporte",
+   "total": 0.007115758894154973
+  },
+  "R7": {
+   "perdida": 0.004293592230652332,
+   "friccion": 0.001216358545165608,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.00033406677694238363,
+    "abandono_por_friccion": 0.004293592230652332,
+    "reporte_con_friccion": 0.0008822917682232244
+   },
+   "texto": "Para hablarle a AnIA hace falta micrófono: sin https, sin permiso o con otra app usándolo, la voz no abre",
+   "total": 0.00550995077581794
+  },
+  "R23": {
+   "perdida": 0.0032383913615053697,
+   "friccion": 0.0008141983082742658,
+   "por_desenlace": {
+    "reporte_con_friccion": 0.0005834089426220612,
+    "abandono_por_friccion": 0.0032383913615053697,
+    "mapa_con_friccion": 0.00023078936565220463
+   },
+   "texto": "Si /api/salud llega con la voz encendida cuando la persona ya escribía, la caja se reemplaza por AnIA y se pierde lo escrito",
+   "total": 0.004052589669779635
+  },
+  "R20": {
+   "perdida": 0.0029595586572681333,
+   "friccion": 0.00016012359306842512,
+   "por_desenlace": {
+    "reporte_con_friccion": 0.00016012359306842512,
+    "abandono_por_friccion": 0.0029595586572681333
+   },
+   "texto": "Sin WebGL, un enlace con #v= o #p= deja la portada en modo mapa: el chat queda oculto e inerte y no hay «Volver al chat»",
+   "total": 0.0031196822503365583
+  },
+  "R26": {
+   "perdida": 0.0010219741468380952,
+   "friccion": 0.005864633131928454,
+   "por_desenlace": {
+    "reporte_con_friccion": 0.004486975612802306,
+    "abandono_por_friccion": 0.0010219741468380952,
+    "mapa_con_friccion": 0.0013776575191261477
+   },
+   "texto": "En el celular el campo del lugar usa 14 px: en iPhone, Safari hace zoom al tocarlo y la página queda ampliada",
+   "total": 0.006886607278766549
+  },
+  "R22": {
+   "perdida": 0.0011557826491544348,
+   "friccion": 0.00046269936519413146,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.00014271466590412582,
+    "abandono_por_friccion": 0.0011557826491544348,
+    "reporte_con_friccion": 0.0003199846992900056
+   },
+   "texto": "En el sitio público, si el nombre de comuna que da OpenStreetMap no calza con la precarga y el punto queda a más de 25 km de toda comuna precargada, no hay reporte",
+   "total": 0.0016184820143485663
+  },
+  "R19": {
+   "perdida": 0.0,
+   "friccion": 0.0038324156204909312,
+   "por_desenlace": {
+    "reporte_sin_mapa": 0.0038324156204909312
+   },
+   "texto": "Sin WebGL el globo 3D no abre: queda un mapa plano y un aviso con el motivo técnico",
+   "total": 0.0038324156204909312
+  },
+  "R27": {
+   "perdida": 0.0,
+   "friccion": 0.0018952299422023006,
+   "por_desenlace": {
+    "reporte_sin_mapa": 0.0018952299422023006
+   },
+   "texto": "Si el celular pierde el contexto WebGL, Cesium muestra su error y el globo se detiene: nada lo maneja",
+   "total": 0.0018952299422023006
+  },
+  "R21": {
+   "perdida": 0.0,
+   "friccion": 0.0007022286460255179,
+   "por_desenlace": {
+    "mapa_con_friccion": 0.00019077927013634355,
+    "reporte_con_friccion": 0.0005114493758891744
+   },
+   "texto": "Un enlace ?lugar=…&pregunta=… corre solo si trae los dos; con uno solo, la portada con AnIA lo ignora",
+   "total": 0.0007022286460255179
+  }
+ },
+ "robustez": {
+  "n": 200,
+  "top1_perdida": {
+   "R5": 0.33,
+   "R2": 0.205,
+   "R16": 0.16,
+   "R14": 0.135,
+   "R11": 0.09,
+   "R4": 0.045,
+   "R12": 0.03,
+   "R10": 0.005
+  },
+  "top3_perdida": {
+   "R5": 0.565,
+   "R2": 0.55,
+   "R16": 0.42,
+   "R14": 0.405,
+   "R11": 0.36,
+   "R12": 0.335,
+   "R4": 0.18,
+   "R10": 0.08,
+   "R24": 0.03,
+   "R15": 0.025,
+   "R6": 0.02,
+   "R7": 0.02,
+   "R23": 0.005,
+   "R25": 0.005
+  },
+  "top3_friccion": {
+   "R16": 0.785,
+   "R2": 0.44,
+   "R17": 0.405,
+   "R5": 0.355,
+   "R11": 0.25,
+   "R18": 0.2,
+   "R14": 0.19,
+   "R12": 0.18,
+   "R10": 0.07,
+   "R4": 0.07,
+   "R15": 0.04,
+   "R6": 0.01,
+   "R7": 0.005
+  }
+ },
+ "morris": [
+  {
+   "parametro": "portada_agente",
+   "rango": [
+    0.017467,
+    0.82624
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.05802810573758305,
+    "sigma": 0.05548026718731269
+   },
+   "perdida": {
+    "mu_estrella": 0.13492843527729548,
+    "sigma": 0.05587733135809295
+   }
+  },
+  {
+   "parametro": "agente_investiga",
+   "rango": [
+    0.51055,
+    0.898576
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.07857316469915501,
+    "sigma": 0.045355569969377375
+   },
+   "perdida": {
+    "mu_estrella": 0.07857316469915523,
+    "sigma": 0.04535556996937697
+   }
+  },
+  {
+   "parametro": "abandona_espera",
+   "rango": [
+    0.081649,
+    0.394873
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.06913668938042491,
+    "sigma": 0.03008476585878187
+   },
+   "perdida": {
+    "mu_estrella": 0.06913668938042386,
+    "sigma": 0.03008476585878078
+   }
+  },
+  {
+   "parametro": "espera_larga",
+   "rango": [
+    0.138108,
+    0.665361
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.06412917063408821,
+    "sigma": 0.03236008525284518
+   },
+   "perdida": {
+    "mu_estrella": 0.0641291706340888,
+    "sigma": 0.03236008525284376
+   }
+  },
+  {
+   "parametro": "reformula",
+   "rango": [
+    0.347491,
+    0.747475
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.053821995977301126,
+    "sigma": 0.010780912040415591
+   },
+   "perdida": {
+    "mu_estrella": 0.05382199597730155,
+    "sigma": 0.010780912040415874
+   }
+  },
+  {
+   "parametro": "abandona_carga",
+   "rango": [
+    0.098032,
+    0.459443
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.04369130184877743,
+    "sigma": 0.015586373082860575
+   },
+   "perdida": {
+    "mu_estrella": 0.048526199051955224,
+    "sigma": 0.016656030909542895
+   }
+  },
+  {
+   "parametro": "no_encuentra_dir",
+   "rango": [
+    0.06966,
+    0.395086
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.03409036155992406,
+    "sigma": 0.011680905410267598
+   },
+   "perdida": {
+    "mu_estrella": 0.034090361559924426,
+    "sigma": 0.011680905410267613
+   }
+  },
+  {
+   "parametro": "red_lenta_movil",
+   "rango": [
+    0.104937,
+    0.536194
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.03131870932085067,
+    "sigma": 0.01652475779039472
+   },
+   "perdida": {
+    "mu_estrella": 0.033444264279692895,
+    "sigma": 0.01671540515848191
+   }
+  },
+  {
+   "parametro": "agrega_pregunta",
+   "rango": [
+    0.370276,
+    0.816076
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.008755088761696252,
+    "sigma": 0.004300089994360963
+   },
+   "perdida": {
+    "mu_estrella": 0.011388139032337633,
+    "sigma": 0.005589291132940836
+   }
+  },
+  {
+   "parametro": "resuelve_aclaracion",
+   "rango": [
+    0.550487,
+    0.885283
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.009509907320136401,
+    "sigma": 0.0060146759942407675
+   },
+   "perdida": {
+    "mu_estrella": 0.009509907320135935,
+    "sigma": 0.006014675994241928
+   }
+  },
+  {
+   "parametro": "tope_ip",
+   "rango": [
+    5.1e-05,
+    0.030288
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.009492536229777216,
+    "sigma": 0.0009924168468278597
+   },
+   "perdida": {
+    "mu_estrella": 0.0094925362297765,
+    "sigma": 0.00099241684682717
+   }
+  },
+  {
+   "parametro": "mult_tec_bajo",
+   "rango": [
+    0.422993,
+    0.833104
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.01863790541232276,
+    "sigma": 0.005279531297986961
+   },
+   "perdida": {
+    "mu_estrella": 0.007620981301072935,
+    "sigma": 0.00258657420005738
+   }
+  },
+  {
+   "parametro": "deduce_lugar",
+   "rango": [
+    0.785614,
+    0.974666
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.005778931649881733,
+    "sigma": 0.0037483413256369042
+   },
+   "perdida": {
+    "mu_estrella": 0.00577893164988359,
+    "sigma": 0.0037483413256369103
+   }
+  },
+  {
+   "parametro": "falla_sesion_agente",
+   "rango": [
+    0.008373,
+    0.137249
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.005373982073291842,
+    "sigma": 0.007236839144711664
+   },
+   "perdida": {
+    "mu_estrella": 0.005373982073291933,
+    "sigma": 0.007236839144711031
+   }
+  },
+  {
+   "parametro": "visual_persistencia",
+   "rango": [
+    0.425425,
+    0.837866
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 0.003589240040220007,
+    "sigma": 0.0023539612640361236
+   },
+   "perdida": {
+    "mu_estrella": 0.0018766254569219625,
+    "sigma": 0.001260629751175739
+   }
+  },
+  {
+   "parametro": "sin_explicacion",
+   "rango": [
+    0.008378,
+    0.32645
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 1.0824674490095276e-15,
+    "sigma": 1.3202437793332804e-15
+   },
+   "perdida": {
+    "mu_estrella": 0.0,
+    "sigma": 0.0
+   }
+  },
+  {
+   "parametro": "fuente_falla",
+   "rango": [
+    0.03762,
+    0.291781
+   ],
+   "obtiene_reporte": {
+    "mu_estrella": 1.2406742300186125e-15,
+    "sigma": 1.1210126175528406e-15
+   },
+   "perdida": {
+    "mu_estrella": 0.0,
+    "sigma": 0.0
+   }
+  }
+ ],
+ "hipotesis": {
+  "base": {
+   "texto": "Hoy (modelo)",
+   "cambios": {},
+   "obtiene_reporte": 0.5096112950909132,
+   "perdida": 0.4170322709461081,
+   "con_friccion": 0.24022568300681996,
+   "parcial": 0.13290075328153658,
+   "objetivos": {
+    "logra": 0.5036027028478125,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.006008592243106409,
+    "omite": 0.49038870490908065
+   }
+  },
+  "h_carga": {
+   "texto": "R2: la caja de consulta se puede usar antes de que el globo termine de cargar",
+   "cambios": {
+    "arreglo_carga": true
+   },
+   "obtiene_reporte": 0.5417144081043318,
+   "perdida": 0.38035518973462584,
+   "con_friccion": 0.22711445442993786,
+   "parcial": 0.1412726821348303,
+   "objetivos": {
+    "logra": 0.5353265711816325,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.006387836922713289,
+    "omite": 0.45828559189565204
+   }
+  },
+  "h_salud": {
+   "texto": "R3: si /api/salud falla, la portada reintenta sola en vez de dejar «Investigar» apagado",
+   "cambios": {
+    "arreglo_aviso_salud": true
+   },
+   "obtiene_reporte": 0.5126691767220084,
+   "perdida": 0.4135222895048133,
+   "con_friccion": 0.241238813082632,
+   "parcial": 0.13369831772787957,
+   "objetivos": {
+    "logra": 0.506624925077207,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.006044251644793936,
+    "omite": 0.48733082327800065
+   }
+  },
+  "h_solo_lugar": {
+   "texto": "R4: la caja acepta una consulta con solo el lugar",
+   "cambios": {
+    "arreglo_solo_lugar": true
+   },
+   "obtiene_reporte": 0.5245219216757956,
+   "perdida": 0.3973099893445203,
+   "con_friccion": 0.24317757707717438,
+   "parcial": 0.13678798193495595,
+   "objetivos": {
+    "logra": 0.518332633326856,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.00618928834894568,
+    "omite": 0.47547807832419703
+   }
+  },
+  "h_agente_directo": {
+   "texto": "R5: con AnIA en la portada, la caja investiga directo en vez de depender de que AnIA decida",
+   "cambios": {
+    "agente_investiga": 1.0
+   },
+   "obtiene_reporte": 0.5601556915788862,
+   "perdida": 0.3664878744581597,
+   "con_friccion": 0.26307216793924676,
+   "parcial": 0.1460837221466648,
+   "objetivos": {
+    "logra": 0.5535571130983794,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.006598578480499704,
+    "omite": 0.4398443084211273
+   }
+  },
+  "h_cupo_ia": {
+   "texto": "R18: más cupo diario de IA, para que casi todos los reportes traigan «En simple»",
+   "cambios": {
+    "sin_explicacion": 0.05
+   },
+   "obtiene_reporte": 0.5096112950909134,
+   "perdida": 0.4170322709461081,
+   "con_friccion": 0.26352701946475465,
+   "parcial": 0.09694352029820312,
+   "objetivos": {
+    "logra": 0.5036027028478122,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.006008592243106409,
+    "omite": 0.49038870490908065
+   }
+  }
+ },
+ "cobertura": {
+  "pares": {
+   "factores": [
+    "ventana",
+    "nivel_tec",
+    "portada",
+    "como_escribe",
+    "tipo_lugar",
+    "entrada",
+    "objetivo",
+    "entorno"
+   ],
+   "universo": 267,
+   "cubiertos": 267,
+   "faltan": []
+  },
+  "arcos": {
+   "universo": 81,
+   "cubiertos_sorteo": 48,
+   "cubiertos_total": 81,
+   "faltan": []
+  },
+  "superficies": {
+   "universo": [
+    "/",
+    "pantalla de carga",
+    "GET /api/salud",
+    "caja de consulta",
+    "GET /api/voz/sesion",
+    "POST /api/investigar",
+    "Nominatim",
+    "reporte",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24",
+    "R25",
+    "R26",
+    "R27"
+   ],
+   "vistas_sorteo": [
+    "/",
+    "pantalla de carga",
+    "GET /api/salud",
+    "caja de consulta",
+    "GET /api/voz/sesion",
+    "POST /api/investigar",
+    "Nominatim",
+    "reporte",
+    "R1",
+    "R2",
+    "R4",
+    "R5",
+    "R6",
+    "R10",
+    "R11",
+    "R12",
+    "R14",
+    "R16",
+    "R17",
+    "R20",
+    "R22",
+    "R24",
+    "R25",
+    "R27"
+   ],
+   "vistas_total": [
+    "/",
+    "pantalla de carga",
+    "GET /api/salud",
+    "caja de consulta",
+    "GET /api/voz/sesion",
+    "POST /api/investigar",
+    "Nominatim",
+    "reporte",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19",
+    "R20",
+    "R21",
+    "R22",
+    "R23",
+    "R24",
+    "R25",
+    "R26",
+    "R27"
+   ],
+   "faltan_sorteo": [
+    "R3",
+    "R7",
+    "R8",
+    "R9",
+    "R13",
+    "R15",
+    "R18",
+    "R19",
+    "R21",
+    "R23",
+    "R26"
+   ],
+   "faltan_total": [],
+   "clases": 33,
+   "clases_cubiertas": 33,
+   "faltan_por_clase": []
+  }
+ },
+ "fidelidad": {
+  "declaradas": [],
+  "automatica": {
+   "revisadas": 97,
+   "fuera": 2,
+   "peor": [
+    {
+     "variable": "nivel_tec",
+     "caso": 2,
+     "valor": "medio",
+     "declarada": 0.5080000000006987,
+     "muestra": 0.5146852696192946,
+     "n": 62069,
+     "dentro": false
+    },
+    {
+     "variable": "como_escribe",
+     "caso": 1,
+     "valor": "lugar_en_pregunta",
+     "declarada": 0.3812316715543167,
+     "muestra": 0.3759118867114862,
+     "n": 6991,
+     "dentro": true
+    },
+    {
+     "variable": "nivel_tec",
+     "caso": 2,
+     "valor": "bajo",
+     "declarada": 0.299999999999649,
+     "muestra": 0.29488150284360953,
+     "n": 62069,
+     "dentro": true
+    },
+    {
+     "variable": "como_escribe",
+     "caso": 1,
+     "valor": "solo_lugar",
+     "declarada": 0.19625535754564527,
+     "muestra": 0.20054355600057217,
+     "n": 6991,
+     "dentro": true
+    },
+    {
+     "variable": "como_escribe",
+     "caso": 2,
+     "valor": "completo",
+     "declarada": 0.560828300258488,
+     "muestra": 0.5570966250577901,
+     "n": 62727,
+     "dentro": true
+    },
+    {
+     "variable": "dispositivo",
+     "caso": 1,
+     "valor": "movil",
+     "declarada": 0.7660000000012663,
+     "muestra": 0.7634883902337555,
+     "n": 76918,
+     "dentro": true
+    },
+    {
+     "variable": "necesidad",
+     "caso": 1,
+     "valor": "informarse",
+     "declarada": 0.5499999999999844,
+     "muestra": 0.552497203017872,
+     "n": 69718,
+     "dentro": true
+    },
+    {
+     "variable": "edad",
+     "caso": 1,
+     "valor": "60+",
+     "declarada": 0.194000000000801,
+     "muestra": 0.191536,
+     "n": 250000,
+     "dentro": false
+    },
+    {
+     "variable": "pantalla",
+     "caso": 3,
+     "valor": "1920x1080",
+     "declarada": 0.35800000000016285,
+     "muestra": 0.3604467400312217,
+     "n": 103774,
+     "dentro": true
+    },
+    {
+     "variable": "como_escribe",
+     "caso": 1,
+     "valor": "completo",
+     "declarada": 0.3676968193097407,
+     "muestra": 0.3700472035474181,
+     "n": 6991,
+     "dentro": true
+    }
+   ],
+   "fuera_de_rango": [
+    {
+     "variable": "edad",
+     "caso": 1,
+     "valor": "60+",
+     "declarada": 0.194000000000801,
+     "muestra": 0.191536,
+     "n": 250000,
+     "dentro": false
+    },
+    {
+     "variable": "nivel_tec",
+     "caso": 2,
+     "valor": "medio",
+     "declarada": 0.5080000000006987,
+     "muestra": 0.5146852696192946,
+     "n": 62069,
+     "dentro": false
+    }
+   ]
+  },
+  "marginales": {
+   "entrada": {
+    "portada": 0.647488,
+    "enlace_consulta": 0.182008,
+    "enlace_mapa": 0.170504
+   },
+   "nse": {
+    "C3": 0.269044,
+    "D": 0.241432,
+    "C2": 0.239432,
+    "ABC1": 0.183852,
+    "E": 0.06624
+   },
+   "zona": {
+    "regiones_urbana": 0.444004,
+    "rm": 0.438696,
+    "rural": 0.1173
+   },
+   "edad": {
+    "30-44": 0.339476,
+    "45-59": 0.285252,
+    "60+": 0.191536,
+    "18-29": 0.183736
+   },
+   "genero": {
+    "mujer": 0.501456,
+    "hombre": 0.486788,
+    "otro": 0.011756
+   },
+   "nivel_tec": {
+    "medio": 0.46274,
+    "alto": 0.335644,
+    "bajo": 0.201616
+   },
+   "dispositivo": {
+    "movil": 0.57608,
+    "escritorio": 0.415096,
+    "tablet": 0.008824
+   },
+   "pantalla": {
+    "360x800": 0.225424,
+    "412x915": 0.210216,
+    "1920x1080": 0.14962,
+    "390x844": 0.14044,
+    "1366x768": 0.14018,
+    "1536x864": 0.125296,
+    "768x1024": 0.008824
+   },
+   "ancho": {
+    "360": 0.225424,
+    "412": 0.210216,
+    "1920": 0.14962,
+    "390": 0.14044,
+    "1366": 0.14018,
+    "1536": 0.125296,
+    "768": 0.008824
+   },
+   "alto": {
+    "800": 0.225424,
+    "915": 0.210216,
+    "1080": 0.14962,
+    "844": 0.14044,
+    "768": 0.14018,
+    "864": 0.125296,
+    "1024": 0.008824
+   },
+   "objetivo": {
+    "obtener_reporte": 0.721128,
+    "ver_reporte_en_mapa": 0.278872
+   },
+   "necesidad": {
+    "informarse": 0.670012,
+    "trabajo": 0.227464,
+    "plazo": 0.102524
+   },
+   "como_escribe": {
+    "completo": 0.490708,
+    "lugar_en_pregunta": 0.303836,
+    "solo_lugar": 0.109992,
+    "sin_lugar": 0.095464
+   },
+   "tipo_lugar": {
+    "comuna": 0.480516,
+    "direccion": 0.391168,
+    "relativo": 0.128316
+   },
+   "sin_js": {
+    "False": 0.993,
+    "True": 0.007
+   },
+   "sin_webgl": {
+    "False": 0.971164,
+    "True": 0.028836
+   },
+   "red_lenta": {
+    "False": 0.774032,
+    "True": 0.225968
+   },
+   "portada": {
+    "caja": 0.641144,
+    "agente": 0.358856
+   },
+   "sistema": {
+    "android": 0.457428,
+    "otro": 0.42392,
+    "ios": 0.118652
+   },
+   "sin_almacenamiento": {
+    "False": 0.989936,
+    "True": 0.010064
+   },
+   "falla_trozo": {
+    "False": 0.990132,
+    "True": 0.009868
+   },
+   "pierde_contexto": {
+    "False": 0.982592,
+    "True": 0.017408
+   },
+   "salud_tarde": {
+    "False": 0.970072,
+    "True": 0.029928
+   },
+   "nombre_no_calza": {
+    "False": 0.995164,
+    "True": 0.004836
+   }
+  }
+ },
+ "restricciones": {
+  "revisadas": 2,
+  "violaciones": []
+ },
+ "parametros": {
+  "p_sin_js": {
+   "p50": 0.0066,
+   "p10": 0.000559,
+   "p90": 0.01562,
+   "fuente": "prior:elicitacion",
+   "texto": "Llega sin JavaScript, o el JavaScript no le carga"
+  },
+  "p_sin_webgl": {
+   "p50": 0.029,
+   "p10": 0.005458,
+   "p90": 0.060719,
+   "fuente": "prior:elicitacion",
+   "texto": "Su navegador no puede abrir el globo 3D (sin WebGL o sin GPU)"
+  },
+  "red_lenta_movil": {
+   "p50": 0.306,
+   "p10": 0.104937,
+   "p90": 0.536194,
+   "fuente": "prior:elicitacion",
+   "texto": "En el celular, la pantalla de carga dura más de 8 s (el globo tarda en traer su primera vista)"
+  },
+  "red_lenta_fija": {
+   "p50": 0.116,
+   "p10": 0.024451,
+   "p90": 0.235482,
+   "fuente": "prior:elicitacion",
+   "texto": "En un computador, la pantalla de carga dura más de 8 s"
+  },
+  "abandona_carga": {
+   "p50": 0.266,
+   "p10": 0.098032,
+   "p90": 0.459443,
+   "fuente": "prior:elicitacion",
+   "texto": "Con la pantalla de carga más de 8 s (hasta 15 s) y sin ver la caja, se va antes de que aparezca"
+  },
+  "falla_salud": {
+   "p50": 0.0092,
+   "p10": 0.000163,
+   "p90": 0.024782,
+   "fuente": "prior:elicitacion",
+   "texto": "/api/salud no responde cuando carga la portada (corte pasajero, API reiniciando)"
+  },
+  "recarga_sin_api": {
+   "p50": 0.396,
+   "p10": 0.180749,
+   "p90": 0.625425,
+   "fuente": "prior:elicitacion",
+   "texto": "Con el botón «Investigar» apagado y el aviso «Corre pnpm dev», recarga la página"
+  },
+  "portada_agente": {
+   "p50": 0.36,
+   "p10": 0.017467,
+   "p90": 0.82624,
+   "fuente": "prior:elicitacion",
+   "texto": "Al cargar la portada pública quedan conversaciones de AnIA en el día (tope 40 al día) y ve la portada con AnIA"
+  },
+  "enlace_incompleto": {
+   "p50": 0.07,
+   "p10": 0.002605,
+   "p90": 0.180013,
+   "fuente": "prior:elicitacion",
+   "texto": "Si llega por un enlace con ?lugar=…&pregunta=…, el enlace trae solo uno de los dos"
+  },
+  "vuelve_inicio": {
+   "p50": 0.33,
+   "p10": 0.10816,
+   "p90": 0.582602,
+   "fuente": "prior:elicitacion",
+   "texto": "Sin globo, en la portada en modo mapa sin caja ni «Volver al chat», encuentra cómo volver (borra el #, entra a la raíz)"
+  },
+  "agrega_pregunta": {
+   "p50": 0.6,
+   "p10": 0.370276,
+   "p90": 0.816076,
+   "fuente": "prior:elicitacion",
+   "texto": "Con solo el lugar escrito y el botón apagado sin explicación, se da cuenta y escribe una pregunta"
+  },
+  "usa_enter": {
+   "p50": 0.51,
+   "p10": 0.301207,
+   "p90": 0.717699,
+   "fuente": "prior:elicitacion",
+   "texto": "Envía la pregunta con Enter en vez de buscar el botón"
+  },
+  "quiere_voz": {
+   "p50": 0.144,
+   "p10": 0.021427,
+   "p90": 0.311067,
+   "fuente": "prior:elicitacion",
+   "texto": "En la portada con AnIA, intenta hablarle en vez de escribir"
+  },
+  "falla_microfono": {
+   "p50": 0.29,
+   "p10": 0.120628,
+   "p90": 0.480369,
+   "fuente": "prior:elicitacion",
+   "texto": "Si intenta hablar, el micrófono no abre (sin permiso, navegador de una app, ocupado)"
+  },
+  "escribe_tras_mic": {
+   "p50": 0.62,
+   "p10": 0.392133,
+   "p90": 0.831636,
+   "fuente": "prior:elicitacion",
+   "texto": "Si el micrófono no abre, sigue escribiéndole a AnIA"
+  },
+  "falla_sesion_agente": {
+   "p50": 0.062,
+   "p10": 0.008373,
+   "p90": 0.137249,
+   "fuente": "prior:elicitacion",
+   "texto": "La conversación con AnIA no se abre al escribirle (se agotó el cupo del día, ElevenLabs no responde)"
+  },
+  "usa_directo": {
+   "p50": 0.61,
+   "p10": 0.388978,
+   "p90": 0.817253,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras el error de AnIA, toca «Buscar sin el agente, con lo que escribiste»"
+  },
+  "agente_investiga": {
+   "p50": 0.718,
+   "p10": 0.51055,
+   "p90": 0.898576,
+   "fuente": "prior:elicitacion",
+   "texto": "Con la conversación abierta, AnIA llama a la investigación (no se queda solo conversando)"
+  },
+  "tope_ip": {
+   "p50": 0.0106,
+   "p10": 5.1e-05,
+   "p90": 0.030288,
+   "fuente": "prior:elicitacion",
+   "texto": "La consulta cae en el tope de 20 por IP cada 10 minutos (429), por IP compartida o por reintentos"
+  },
+  "espera_tope": {
+   "p50": 0.4,
+   "p10": 0.199518,
+   "p90": 0.611754,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras «Hiciste muchas consultas seguidas. Espera unos minutos…», espera y vuelve a intentar"
+  },
+  "falla_servidor": {
+   "p50": 0.02,
+   "p10": 0.001477,
+   "p90": 0.048074,
+   "fuente": "prior:elicitacion",
+   "texto": "Al enviar, la API responde 502 o no responde"
+  },
+  "reintenta": {
+   "p50": 0.64,
+   "p10": 0.447164,
+   "p90": 0.819741,
+   "fuente": "prior:elicitacion",
+   "texto": "Con un aviso de error que invita a intentar de nuevo, vuelve a enviar (sin un plazo encima)"
+  },
+  "reintenta_urgente": {
+   "p50": 0.796,
+   "p10": 0.628923,
+   "p90": 0.935231,
+   "fuente": "prior:elicitacion",
+   "texto": "Lo mismo, con un plazo de participación ciudadana encima"
+  },
+  "fuera_alcance": {
+   "p50": 0.096,
+   "p10": 0.021797,
+   "p90": 0.192198,
+   "fuente": "prior:elicitacion",
+   "texto": "La pregunta se clasifica fuera de alcance (precios, plusvalía, veredictos legales, política)"
+  },
+  "reformula_alcance": {
+   "p50": 0.356,
+   "p10": 0.159501,
+   "p90": 0.569561,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras «Eso no lo podemos responder…», reformula la pregunta"
+  },
+  "deduce_lugar": {
+   "p50": 0.892,
+   "p10": 0.785614,
+   "p90": 0.974666,
+   "fuente": "prior:elicitacion",
+   "texto": "Cuando el lugar va dentro del texto de la pregunta (no en su campo), la clasificación lo saca de ahí"
+  },
+  "resuelve_aclaracion": {
+   "p50": 0.728,
+   "p10": 0.550487,
+   "p90": 0.885283,
+   "fuente": "prior:elicitacion",
+   "texto": "Ante «¿Dónde? Escribe una dirección, un sector o una comuna», vuelve a enviar con el lugar"
+  },
+  "no_encuentra_dir": {
+   "p50": 0.218,
+   "p10": 0.06966,
+   "p90": 0.395086,
+   "fuente": "prior:elicitacion",
+   "texto": "OpenStreetMap (Nominatim) no encuentra en Chile la dirección escrita"
+  },
+  "no_encuentra_comuna": {
+   "p50": 0.062,
+   "p10": 0.009391,
+   "p90": 0.134688,
+   "fuente": "prior:elicitacion",
+   "texto": "OpenStreetMap (Nominatim) no encuentra la comuna escrita (mal escrita, abreviada)"
+  },
+  "reformula": {
+   "p50": 0.55,
+   "p10": 0.347491,
+   "p90": 0.747475,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras «No encontramos «X» en Chile…» o «puede estar en cualquier parte de Chile», reescribe el lugar y envía"
+  },
+  "nominatim_cae": {
+   "p50": 0.02,
+   "p10": 0.000706,
+   "p90": 0.051513,
+   "fuente": "prior:elicitacion",
+   "texto": "Nominatim no responde (caído, lento o bloqueado)"
+  },
+  "comuna_ambigua": {
+   "p50": 0.082,
+   "p10": 0.014277,
+   "p90": 0.17348,
+   "fuente": "prior:elicitacion",
+   "texto": "El lugar escrito es ambiguo y sale la aclaración con opciones («¿cuál San Pedro?»)"
+  },
+  "elige_opcion": {
+   "p50": 0.856,
+   "p10": 0.729268,
+   "p90": 0.958441,
+   "fuente": "prior:elicitacion",
+   "texto": "Ante la aclaración con opciones, elige una"
+  },
+  "corte_stream": {
+   "p50": 0.048,
+   "p10": 0.00827,
+   "p90": 0.102045,
+   "fuente": "prior:elicitacion",
+   "texto": "La investigación se corta o el motor da error antes de la ficha"
+  },
+  "espera_larga": {
+   "p50": 0.39,
+   "p10": 0.138108,
+   "p90": 0.665361,
+   "fuente": "prior:elicitacion",
+   "texto": "La investigación tarda más de 40 s (una fuente lenta y sin tope global)"
+  },
+  "abandona_espera": {
+   "p50": 0.226,
+   "p10": 0.081649,
+   "p90": 0.394873,
+   "fuente": "prior:elicitacion",
+   "texto": "Con más de 40 s esperando el reporte, se va"
+  },
+  "fuente_falla": {
+   "p50": 0.15,
+   "p10": 0.03762,
+   "p90": 0.291781,
+   "fuente": "prior:elicitacion",
+   "texto": "Alguna fuente de datos o de la lente falla y la ficha sale incompleta"
+  },
+  "sin_explicacion": {
+   "p50": 0.134,
+   "p10": 0.008378,
+   "p90": 0.32645,
+   "fuente": "prior:elicitacion",
+   "texto": "El reporte sale sin «En simple» (tope diario de IA de 300 llamadas, la IA falla o sus citas no se verifican)"
+  },
+  "mult_tec_bajo": {
+   "p50": 0.636,
+   "p10": 0.422993,
+   "p90": 0.833104,
+   "fuente": "prior:elicitacion",
+   "texto": "Factor sobre encontrar y resolver, con nivel tecnológico bajo"
+  },
+  "mult_tec_medio": {
+   "p50": 0.896,
+   "p10": 0.788811,
+   "p90": 0.977974,
+   "fuente": "prior:elicitacion",
+   "texto": "Factor sobre encontrar y resolver, con nivel tecnológico medio"
+  },
+  "visual_retencion": {
+   "p50": 0.66,
+   "p10": 0.494378,
+   "p90": 0.814712,
+   "fuente": "prior:elicitacion",
+   "texto": "La atención que queda después de cada pantalla de scroll (r)"
+  },
+  "visual_izquierda": {
+   "p50": 0.4,
+   "p10": 0.199518,
+   "p90": 0.611754,
+   "fuente": "prior:elicitacion",
+   "texto": "El sesgo de la mirada hacia la izquierda (β)"
+  },
+  "visual_area": {
+   "p50": 0.48,
+   "p10": 0.256693,
+   "p90": 0.70594,
+   "fuente": "prior:elicitacion",
+   "texto": "Cuánto pesa el área del elemento (γ)"
+  },
+  "visual_persistencia": {
+   "p50": 0.64,
+   "p10": 0.425425,
+   "p90": 0.837866,
+   "fuente": "prior:elicitacion",
+   "texto": "La probabilidad de seguir buscando después de mirar otra cosa (ρ)"
+  },
+  "arreglo_carga": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "La caja de consulta se puede usar antes de que el globo termine de cargar"
+  },
+  "arreglo_aviso_salud": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "Si /api/salud falla, la portada reintenta sola y no deja el botón apagado"
+  },
+  "arreglo_solo_lugar": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "La caja acepta una consulta con solo el lugar (pregunta por defecto: «¿Qué viene cerca?»)"
+  },
+  "ve_flecha_junto": {
+   "p50": 0.746,
+   "p10": 0.548781,
+   "p90": 0.914439,
+   "fuente": "prior:elicitacion",
+   "texto": "Ya escribió su pregunta y no usa Enter: ve y toca la flecha de «Investigar» dentro de la misma caja"
+  },
+  "nombre_no_calza": {
+   "p50": 0.005,
+   "p10": 0.001,
+   "p90": 0.02,
+   "fuente": "prior:elicitacion",
+   "texto": "OpenStreetMap devuelve la comuna con un nombre que no calza con la precarga y el punto queda a más de 25 km del centro de toda comuna precargada"
+  },
+  "salud_tarde": {
+   "p50": 0.03,
+   "p10": 0.005,
+   "p90": 0.1,
+   "fuente": "prior:elicitacion",
+   "texto": "Con la portada de AnIA, /api/salud llega después de que la persona empezó a escribir en la caja"
+  },
+  "reescribe_tras_cambio": {
+   "p50": 0.6,
+   "p10": 0.4,
+   "p90": 0.8,
+   "fuente": "prior:elicitacion",
+   "texto": "Si lo escrito desaparece al cambiar a AnIA, vuelve a escribirlo"
+  },
+  "falla_trozo_globo": {
+   "p50": 0.01,
+   "p10": 0.002,
+   "p90": 0.04,
+   "fuente": "prior:elicitacion",
+   "texto": "El trozo de código del globo (Cesium, unos 3 MB) no termina de bajar"
+  },
+  "recarga_pantalla_blanca": {
+   "p50": 0.4,
+   "p10": 0.2,
+   "p90": 0.6,
+   "fuente": "prior:elicitacion",
+   "texto": "Con la página en blanco, recarga y lo intenta de nuevo"
+  },
+  "p_sin_almacenamiento": {
+   "p50": 0.01,
+   "p10": 0.003,
+   "p90": 0.03,
+   "fuente": "prior:elicitacion",
+   "texto": "El navegador bloquea localStorage (datos del sitio bloqueados, algunos navegadores de apps)"
+  },
+  "abandona_zoom": {
+   "p50": 0.03,
+   "p10": 0.01,
+   "p90": 0.08,
+   "fuente": "prior:elicitacion",
+   "texto": "En iPhone, tras el zoom al tocar el campo del lugar, se enreda y se va"
+  },
+  "pierde_contexto_movil": {
+   "p50": 0.03,
+   "p10": 0.01,
+   "p90": 0.08,
+   "fuente": "prior:elicitacion",
+   "texto": "En el celular se pierde el contexto WebGL y el globo se detiene con el error de Cesium"
+  }
+ },
+ "usuarios": {
+  "total": 33,
+  "representativos": 12,
+  "cobertura": 20,
+  "cobertura_arcos": 1,
+  "por_desenlace": {
+   "abandono_por_friccion": 22,
+   "reporte": 3,
+   "reporte_con_friccion": 3,
+   "mapa_con_friccion": 2,
+   "reporte_parcial": 2,
+   "reporte_sin_mapa": 1
+  }
+ },
+ "visual": {
+  "parametros": {
+   "visual_retencion": 0.66,
+   "visual_izquierda": 0.4,
+   "visual_area": 0.48,
+   "visual_persistencia": 0.64
+  },
+  "ventanas": [
+   {
+    "id": "360x800",
+    "ancho": 360,
+    "alto": 800,
+    "clase": "<521",
+    "dispositivo": "movil"
+   },
+   {
+    "id": "768x1024",
+    "ancho": 768,
+    "alto": 1024,
+    "clase": "761–960",
+    "dispositivo": "tablet"
+   },
+   {
+    "id": "1366x768",
+    "ancho": 1366,
+    "alto": 768,
+    "clase": "≥961",
+    "dispositivo": "escritorio"
+   },
+   {
+    "id": "1920x1080",
+    "ancho": 1920,
+    "alto": 1080,
+    "clase": "≥961",
+    "dispositivo": "escritorio"
+   }
+  ],
+  "pantallas": {
+   "inicio": {
+    "360x800": {
+     "pregunta": {
+      "cuota": 0.11148185478468652,
+      "encuentra": 0.25844968505379184,
+      "estado": ""
+     },
+     "lugar": {
+      "cuota": 0.06030684977933574,
+      "encuentra": 0.15129803535975586,
+      "estado": ""
+     },
+     "investigar": {
+      "cuota": 0.025175224413331886,
+      "encuentra": 0.06693542029970713,
+      "estado": ""
+     }
+    },
+    "768x1024": {
+     "pregunta": {
+      "cuota": 0.11107991204217929,
+      "encuentra": 0.2576715241398659,
+      "estado": ""
+     },
+     "lugar": {
+      "cuota": 0.05034646930147669,
+      "encuentra": 0.12836226073590887,
+      "estado": ""
+     },
+     "investigar": {
+      "cuota": 0.017285508163667408,
+      "encuentra": 0.04658379025594078,
+      "estado": ""
+     }
+    },
+    "1366x768": {
+     "pregunta": {
+      "cuota": 0.10571872336611737,
+      "encuentra": 0.24720274886558835,
+      "estado": ""
+     },
+     "lugar": {
+      "cuota": 0.04556424117626297,
+      "encuentra": 0.11708323235747298,
+      "estado": ""
+     },
+     "investigar": {
+      "cuota": 0.018429526118071082,
+      "encuentra": 0.04956906692608595,
+      "estado": ""
+     }
+    },
+    "1920x1080": {
+     "pregunta": {
+      "cuota": 0.10570989458785612,
+      "encuentra": 0.2471853703923393,
+      "estado": ""
+     },
+     "lugar": {
+      "cuota": 0.04468882278265464,
+      "encuentra": 0.11499929342884566,
+      "estado": ""
+     },
+     "investigar": {
+      "cuota": 0.01916101790773914,
+      "encuentra": 0.05147171558536733,
+      "estado": ""
+     }
+    }
+   }
+  },
+  "breakpoints": [
+   521,
+   561,
+   761,
+   961
+  ],
+  "perfiles": {
+   "P1": "1920x1080",
+   "P5": "1920x1080",
+   "P4": "360x800",
+   "P3": "360x800",
+   "P2": "360x800"
+  }
+ }
+}

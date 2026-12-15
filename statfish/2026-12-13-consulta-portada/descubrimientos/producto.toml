@@ -1,0 +1,47 @@
+# Qué es el producto: nombre, propuesta, público declarado, idioma y país.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[producto]]
+campo = "arquitectura"
+valor = "Rust va delante de Python: atiende las rutas migradas y reenvía todo lo demás, incluido POST /api/investigar, con streaming"
+evidencia = [{ cita = "api-rust/src/main.rs:3-4", extracto = "//! Va delante de la API de Python: atiende las rutas que ya se pasaron a Rust y le reenvía todo lo demás, tal cual,\n//! con streaming (NDJSON de /api/investigar, MCP)." }]
+
+[[producto]]
+campo = "idioma"
+valor = "es (mensajes de error en español de Chile)"
+evidencia = [{ cita = "api-rust/src/publico.rs:14", extracto = "pub const DEMASIADAS: &str = \"Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.\";" }]
+
+[[producto]]
+campo = "idioma"
+valor = "español de Chile (feriados y comunas chilenas)"
+evidencia = [{ cita = "dashboard/src/actuar.ts:84", extracto = "// Feriados nacionales de Chile 2026 y 2027 (date.nager.at, revisados el 6-dic-2026). Un feriado regional o una" }]
+
+[[producto]]
+campo = "idioma_pais"
+valor = "español, Chile (345 comunas)"
+evidencia = [{ cita = "dashboard/index.html:2", extracto = "<html lang=\"es\" class=\"cargando\">" }]
+
+[[producto]]
+campo = "nombre"
+valor = "Barrioscopio (reporte «Tu reporte» con fuentes oficiales y citas verificadas)"
+evidencia = [{ cita = "dashboard/src/componentes/Donar.tsx:12", extracto = "<h2 id=\"titulo-donar\" className=\"donar-titulo\">Ayúdanos a mantener Barrioscopio</h2>" }]
+
+[[producto]]
+campo = "nombre"
+valor = "Barrioscopio"
+evidencia = [{ cita = "dashboard/index.html:6", extracto = "<title>Barrioscopio · ¿Qué pasa en tu zona?</title>" }]
+
+[[producto]]
+campo = "nombre"
+valor = "¿Qué pasa en tu zona? (asistente AnIA)"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:125", extracto = "<h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>" }, { cita = "dashboard/src/agente.ts:52", extracto = "export const SALUDO_POR_DEFECTO = \"¡Hola! Soy AnIA, ¿en qué te puedo ayudar?\";" }]
+
+[[producto]]
+campo = "propuesta"
+valor = "Qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente"
+evidencia = [{ cita = "dashboard/index.html:7", extracto = "<meta name=\"description\" content=\"Barrioscopio: qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente.\" />" }]
+
+[[producto]]
+campo = "propuesta"
+valor = "revisa fuentes oficiales y explica en simple qué pasa en una comuna o dirección"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:126", extracto = "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>" }]

@@ -1,0 +1,1047 @@
+{
+ "lote": "L7",
+ "leidos": [
+  "dashboard/src/globo/Globo.tsx",
+  "dashboard/src/globo/Navegacion.tsx",
+  "dashboard/src/globo/camara.ts",
+  "dashboard/src/componentes/comun.tsx",
+  "dashboard/src/globo/etiquetas.ts",
+  "dashboard/src/globo/Cuadra.tsx",
+  "dashboard/src/globo/Expediente.tsx",
+  "dashboard/src/globo/Division.tsx",
+  "dashboard/src/globo/ambiente.ts",
+  "dashboard/src/globo/vistas.ts",
+  "dashboard/src/globo/enlace.ts",
+  "dashboard/src/globo/pluma.ts",
+  "dashboard/src/carga.ts",
+  "dashboard/src/App.tsx",
+  "dashboard/src/main.tsx",
+  "dashboard/src/hoja.ts",
+  "dashboard/src/api.ts",
+  "dashboard/src/componentes/Mapa.tsx",
+  "dashboard/index.html",
+  "dashboard/src/estilos.css"
+ ],
+ "candidatos": [
+  {
+   "id": "C226",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "da formato a una fecha de fuente; si no es AAAA-MM-DD la muestra tal cual, sin perder nada"
+  },
+  {
+   "id": "C227",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a la fuente de un dato: no toca obtener el reporte"
+  },
+  {
+   "id": "C228",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "copiar el borrador de denuncia ocurre después de leer «Tu cuadra»; si el portapapeles falla el texto sigue en el cuadro para copiarlo a mano"
+  },
+  {
+   "id": "C229",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "temporizador del mensaje «Copiado»; es adorno del borrador"
+  },
+  {
+   "id": "C230",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace al canal de denuncia, posterior al reporte"
+  },
+  {
+   "id": "C231",
+   "respuesta": "sin_friccion",
+   "motivo": "si el clic no cae sobre el globo no pasa nada y se puede volver a tocar; no cuesta un paso real"
+  },
+  {
+   "id": "C232",
+   "respuesta": "sin_friccion",
+   "motivo": "sin fuente no se dibuja la línea de fuente; no se pierde ningún dato"
+  },
+  {
+   "id": "C233",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a la fuente de un dato de «Tu cuadra»"
+  },
+  {
+   "id": "C234",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin pedido de la portada no hace nada"
+  },
+  {
+   "id": "C235",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin modo de elegir punto no se engancha el clic"
+  },
+  {
+   "id": "C236",
+   "respuesta": "sin_friccion",
+   "motivo": "si el clic no cae sobre el mapa se ignora y el modo sigue activo, con el texto «Toca el mapa» a la vista"
+  },
+  {
+   "id": "C237",
+   "respuesta": "sin_friccion",
+   "motivo": "cancela la consulta anterior al cambiar de punto; evita respuestas viejas"
+  },
+  {
+   "id": "C238",
+   "respuesta": "regla",
+   "motivo": "si /cuadra falla, se borran los datos y sale el mensaje; no hay botón «Reintentar» para los datos (el efecto no depende de `intento`): hay que cambiar de radio o elegir otro punto"
+  },
+  {
+   "id": "C239",
+   "respuesta": "regla",
+   "motivo": "el aviso muestra el mensaje crudo de la API (p. ej. «La API respondió 500») o «No pudimos leer este punto.»; avisa pero no ofrece reintentar el mismo punto"
+  },
+  {
+   "id": "C240",
+   "respuesta": "sin_friccion",
+   "motivo": "cancela la consulta de la norma al cambiar de punto"
+  },
+  {
+   "id": "C241",
+   "respuesta": "regla",
+   "motivo": "si GeoIDE no responde la norma queda en error: sale «GeoIDE (MINVU) no respondió» con botón Reintentar; con salida, pero la persona pierde un intento y la altura permitida"
+  },
+  {
+   "id": "C242",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin punto no hay a dónde encuadrar"
+  },
+  {
+   "id": "C243",
+   "respuesta": "sin_friccion",
+   "motivo": "tope de 2,5 s para medir el relieve antes de mover la cámara; solo retrasa el vuelo, los datos ya están en el panel"
+  },
+  {
+   "id": "C244",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del efecto que dibuja el punto"
+  },
+  {
+   "id": "C245",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del efecto que dibuja el punto"
+  },
+  {
+   "id": "C246",
+   "respuesta": "sin_friccion",
+   "motivo": "cancela la consulta de edificios al cambiar de punto"
+  },
+  {
+   "id": "C247",
+   "respuesta": "regla",
+   "motivo": "si los edificios no llegan sale el mensaje de la API con botón Reintentar; con salida, pero se pierde un intento y los edificios en 3D"
+  },
+  {
+   "id": "C248",
+   "respuesta": "sin_friccion",
+   "motivo": "cancela la consulta de alturas al cambiar de punto"
+  },
+  {
+   "id": "C249",
+   "respuesta": "regla",
+   "motivo": "si falla la estimación de alturas queda solo el aviso «No pudimos estimar la altura del resto ahora» y no hay botón para reintentar esa parte"
+  },
+  {
+   "id": "C250",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin edificios no se dibujan"
+  },
+  {
+   "id": "C251",
+   "respuesta": "regla",
+   "motivo": "hasta 8 s esperando el relieve antes de levantar los edificios; en equipos lentos el 3D tarda en aparecer y mientras tanto no hay aviso de que está pendiente"
+  },
+  {
+   "id": "C252",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C253",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin simulación no hay nada que dibujar"
+  },
+  {
+   "id": "C254",
+   "respuesta": "regla",
+   "motivo": "hasta 8 s esperando el relieve antes de dibujar el edificio simulado; la sombra se ve antes y el volumen demora (falta confirmar en un equipo lento)"
+  },
+  {
+   "id": "C255",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C256",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin paso de hora no se dibuja la sombra"
+  },
+  {
+   "id": "C257",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del botón «Calcular»: sin punto no hay simulación"
+  },
+  {
+   "id": "C258",
+   "respuesta": "regla",
+   "motivo": "si la simulación falla se borra y sale el mensaje de la API; con salida: «Calcular» sigue activo para reintentar"
+  },
+  {
+   "id": "C259",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del cálculo automático desde un permiso"
+  },
+  {
+   "id": "C260",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del botón «Interpretar»"
+  },
+  {
+   "id": "C261",
+   "respuesta": "regla",
+   "motivo": "si la interpretación falla sale el mensaje de la API; con salida: el botón vuelve a quedar activo, pero la persona pierde un intento"
+  },
+  {
+   "id": "C262",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del cálculo automático de la lectura pedida por AnIA"
+  },
+  {
+   "id": "C263",
+   "respuesta": "regla",
+   "motivo": "«Tu cuadra» solo existe cuando hay ranura: en la portada con el chat a la vista no hay botón, y sin globo (sin WebGL) la herramienta no se monta"
+  },
+  {
+   "id": "C264",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a un proyecto cercano"
+  },
+  {
+   "id": "C265",
+   "respuesta": "sin_friccion",
+   "motivo": "se apaga solo en el modo Google 3D y el texto explica por qué"
+  },
+  {
+   "id": "C266",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "botón de colorear edificios, sin relación con obtener el reporte"
+  },
+  {
+   "id": "C267",
+   "respuesta": "regla",
+   "motivo": "mismo aviso de alturas: dice que no se pudo y no ofrece reintentar"
+  },
+  {
+   "id": "C268",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a la licencia de OpenStreetMap"
+  },
+  {
+   "id": "C269",
+   "respuesta": "sin_friccion",
+   "motivo": "se apaga solo mientras calcula y el texto cambia a «Calculando…»"
+  },
+  {
+   "id": "C270",
+   "respuesta": "sin_friccion",
+   "motivo": "región aria-live del resultado de la simulación; ayuda, no cuesta"
+  },
+  {
+   "id": "C271",
+   "respuesta": "sin_friccion",
+   "motivo": "región aria-live de la lectura; ayuda, no cuesta"
+  },
+  {
+   "id": "C272",
+   "respuesta": "sin_friccion",
+   "motivo": "se apaga mientras lee o si aún no hay datos del punto (la causa es la falla de /cuadra, ya anotada)"
+  },
+  {
+   "id": "C273",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a la fuente de un paso del plan de acción"
+  },
+  {
+   "id": "C274",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "crédito con enlace de las imágenes de «Antes y después»"
+  },
+  {
+   "id": "C275",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "«Antes y después» es una herramienta aparte, no el reporte"
+  },
+  {
+   "id": "C276",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "guarda de «Antes y después»"
+  },
+  {
+   "id": "C277",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "guarda de «Antes y después»"
+  },
+  {
+   "id": "C278",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "guarda de «Antes y después»"
+  },
+  {
+   "id": "C279",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace de crédito de «Antes y después»"
+  },
+  {
+   "id": "C280",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a un documento del expediente SEIA"
+  },
+  {
+   "id": "C281",
+   "respuesta": "sin_friccion",
+   "motivo": "si el expediente no llega, la ficha queda como estaba (el comentario lo dice y el código no pinta nada)"
+  },
+  {
+   "id": "C282",
+   "respuesta": "sin_friccion",
+   "motivo": "sin expediente no se dibuja nada extra; no se pierde un paso"
+  },
+  {
+   "id": "C283",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace al expediente completo en el SEIA"
+  },
+  {
+   "id": "C284",
+   "respuesta": "sin_friccion",
+   "motivo": "en el modo Google 3D la pantalla de carga se quita a los 2,5 s sin esperar las teselas; solo muestra el globo a medio cargar"
+  },
+  {
+   "id": "C285",
+   "respuesta": "regla",
+   "motivo": "la pantalla de carga (cubre toda la portada, incluida la caja de consulta) solo se quita cuando la cola de teselas sube y baja a cero; si en una red lenta la cola no se vacía, la persona espera hasta el tope de 15 s sin poder escribir"
+  },
+  {
+   "id": "C286",
+   "respuesta": "sin_friccion",
+   "motivo": "un respiro de 250 ms antes de mostrar la portada"
+  },
+  {
+   "id": "C287",
+   "respuesta": "regla",
+   "motivo": "las alturas del relieve para chimeneas y estaciones esperan hasta 8 s; la pluma, las fuentes y el encuadre de aire no aparecen hasta entonces (falta confirmar en un celular)"
+  },
+  {
+   "id": "C288",
+   "respuesta": "regla",
+   "motivo": "si crear el mapa de Google 3D falla se sigue con Cesium o OSM sin avisar; pero la espera no tiene tope, y si la petición queda colgada el globo no parte"
+  },
+  {
+   "id": "C289",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: si el componente se desmontó no se crea el visor"
+  },
+  {
+   "id": "C290",
+   "respuesta": "regla",
+   "motivo": "si el visor no se puede crear (sin WebGL o sin GPU) se llama onFallo: la portada muestra «El globo 3D no pudo abrir (…)» y un mapa plano; el reporte sigue, pero se pierden pines de ciudades, «Tu cuadra», «Antes y después», capas y pluma; y con enlace #v/#p el chat queda oculto"
+  },
+  {
+   "id": "C291",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C292",
+   "respuesta": "sin_friccion",
+   "motivo": "si los edificios de Cesium no cargan, el mapa queda sin ellos y nada más; no se pierde un paso"
+  },
+  {
+   "id": "C293",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: el enlace solo se escribe mientras el globo se explora"
+  },
+  {
+   "id": "C294",
+   "respuesta": "sin_friccion",
+   "motivo": "mientras «Tu cuadra» pide un punto el clic no abre fichas; el panel dice «Toca el mapa en el punto que te interesa»"
+  },
+  {
+   "id": "C295",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "solo en desarrollo (import.meta.env.DEV), para pruebas"
+  },
+  {
+   "id": "C296",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del cambio de vista del mapa"
+  },
+  {
+   "id": "C297",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C298",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del efecto de arrastre"
+  },
+  {
+   "id": "C299",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del vuelo de portada"
+  },
+  {
+   "id": "C300",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del vaivén de portada"
+  },
+  {
+   "id": "C301",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda de los pines de inicio"
+  },
+  {
+   "id": "C302",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda de los pines de lugares en paralelo"
+  },
+  {
+   "id": "C303",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del encuadre del reporte conjunto"
+  },
+  {
+   "id": "C304",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del vuelo al lugar"
+  },
+  {
+   "id": "C305",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del vuelo al lugar"
+  },
+  {
+   "id": "C306",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C307",
+   "respuesta": "regla",
+   "motivo": "si no cargan los polígonos de una capa (áreas protegidas, zonas) no hay aviso: la capa falta en el mapa y el reporte la lista igual (falta confirmar que pueda fallar con datos locales)"
+  },
+  {
+   "id": "C308",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C309",
+   "respuesta": "regla",
+   "motivo": "en el modo Google 3D no hay globo y la capa de luz nocturna no se dibuja; solo un comentario dice que el control lo avisa y en ControlCapas no se vio un aviso"
+  },
+  {
+   "id": "C310",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C311",
+   "respuesta": "regla",
+   "motivo": "si la imagen de una capa (luz nocturna) no carga se traga el error: la capa del reporte queda sin dibujar sin aviso"
+  },
+  {
+   "id": "C312",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin afectación no hay pluma"
+  },
+  {
+   "id": "C313",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C314",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin posiciones no hay encuadre de la pluma"
+  },
+  {
+   "id": "C315",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: la colección de la pluma espera las alturas del suelo"
+  },
+  {
+   "id": "C316",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del bucle de la pluma"
+  },
+  {
+   "id": "C317",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda de la configuración de la pluma"
+  },
+  {
+   "id": "C318",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: chimeneas y estaciones esperan las alturas del suelo"
+  },
+  {
+   "id": "C319",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C320",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C321",
+   "respuesta": "sin_friccion",
+   "motivo": "cierra la ficha si su capa se apagó; es coherente"
+  },
+  {
+   "id": "C322",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del repintado de comunas"
+  },
+  {
+   "id": "C323",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda: sin comunas no se arman polígonos"
+  },
+  {
+   "id": "C324",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del tooltip de comunas"
+  },
+  {
+   "id": "C325",
+   "respuesta": "sin_friccion",
+   "motivo": "limita el tooltip a un cuadro; no cuesta nada"
+  },
+  {
+   "id": "C326",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda de la capa de etiquetas en HTML"
+  },
+  {
+   "id": "C327",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del vuelo a un punto marcado"
+  },
+  {
+   "id": "C328",
+   "respuesta": "sin_friccion",
+   "motivo": "si la comuna tocada no tiene datos no abre ficha; solo ocurre con datos incompletos"
+  },
+  {
+   "id": "C329",
+   "respuesta": "sin_friccion",
+   "motivo": "región aria-live de la ficha; ayuda, no cuesta"
+  },
+  {
+   "id": "C330",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace de un proyecto en la ficha de una fuente"
+  },
+  {
+   "id": "C331",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a SINCA"
+  },
+  {
+   "id": "C332",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a cómo se calcula el índice"
+  },
+  {
+   "id": "C333",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace de un proyecto en la ficha"
+  },
+  {
+   "id": "C334",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "decide si «unidades» son viviendas para la simulación de «Tu cuadra»"
+  },
+  {
+   "id": "C335",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace a la fuente del pronóstico"
+  },
+  {
+   "id": "C336",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda del cierre de la ayuda con Escape"
+  },
+  {
+   "id": "C337",
+   "respuesta": "sin_friccion",
+   "motivo": "reloj del sol que se actualiza cada minuto; sin costo para la persona"
+  },
+  {
+   "id": "C338",
+   "respuesta": "sin_friccion",
+   "motivo": "sin texto en el enlace no se lee ninguna vista; el mapa parte en Chile"
+  },
+  {
+   "id": "C339",
+   "respuesta": "regla",
+   "motivo": "un enlace con #v=… o #p=… abre la portada directo en modo mapa (el chat queda oculto e inerte); si el visor no se puede crear (sin WebGL), el botón «Volver al chat» no existe y no queda caja de consulta"
+  },
+  {
+   "id": "C340",
+   "respuesta": "sin_friccion",
+   "motivo": "solo escribe la cámara en el fragmento al explorar; no afecta a quien consulta"
+  },
+  {
+   "id": "C341",
+   "respuesta": "sin_friccion",
+   "motivo": "actualiza el enlace con replaceState, sin recargar ni agregar historial"
+  },
+  {
+   "id": "C342",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda contra un visor ya destruido"
+  },
+  {
+   "id": "C343",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda de la simulación de la pluma"
+  },
+  {
+   "id": "C344",
+   "respuesta": "sin_friccion",
+   "motivo": "lee la vista guardada del navegador dentro de un try"
+  },
+  {
+   "id": "C345",
+   "respuesta": "sin_friccion",
+   "motivo": "si localStorage falla (modo privado) vuelve a «satelite»; no se pierde nada"
+  },
+  {
+   "id": "C346",
+   "respuesta": "sin_friccion",
+   "motivo": "si no se puede recordar la vista, se ignora; no cuesta nada"
+  }
+ ],
+ "reglas": [
+  {
+   "texto": "Si el visor Cesium no se puede crear (sin WebGL o sin GPU), Globo avisa con onFallo y App muestra «El globo 3D no pudo abrir (…). Queda el mapa plano.» con el mensaje técnico del navegador; el reporte no depende del globo (el panel sale del estado de la consulta), pero se pierden los pines de ciudades de la portada, el botón «Ver el mapa», «Tu cuadra», «Antes y después», las capas y la pluma",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:219",
+     "extracto": "onFallo((err as Error).message || \"WebGL no disponible\");"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:415",
+     "extracto": "<p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:422",
+     "extracto": "{enInicio && config && !sinGlobo && ("
+    },
+    {
+     "cita": "dashboard/src/App.tsx:519",
+     "extracto": "{listoReporte && actual && ("
+    }
+   ]
+  },
+  {
+   "texto": "Sin WebGL, un enlace con #v=… o #p=… (o tocar una tarjeta de caso de mapa de la portada, que llama setVerMapa(true)) deja la portada en modo mapa: el chat queda oculto (visibility hidden), inerte y aria-hidden, y el botón «Volver al chat» solo se dibuja si hay globo; la persona queda sin caja de consulta",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:116",
+     "extracto": "const [verMapa, setVerMapa] = useState(() => { const e = leerEnlace(); return !!(e.vista || e.punto); });"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:209",
+     "extracto": "setVerMapa(true);"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:446",
+     "extracto": "<main className=\"capa-inicio\" inert={verMapa} aria-hidden={verMapa}>"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:172",
+     "extracto": ".viendo-mapa .capa-inicio { opacity: 0; translate: 0 12px; visibility: hidden;"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:422",
+     "extracto": "{enInicio && config && !sinGlobo && ("
+    }
+   ]
+  },
+  {
+   "texto": "La pantalla de carga tapa toda la portada (también la caja de consulta) hasta que el globo trae las teselas de su primera vista; en redes o equipos lentos puede durar hasta el tope de 15 s (25 s si el código no llega a correr)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/carga.ts:7",
+     "extracto": "const MAXIMO_MS = 15000;"
+    },
+    {
+     "cita": "dashboard/src/carga.ts:26",
+     "extracto": "window.setTimeout(quitarCarga, MAXIMO_MS);"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:94",
+     "extracto": "const dejar = globo.tileLoadProgressEvent.addEventListener((enCola: number) => {"
+    },
+    {
+     "cita": "dashboard/index.html:25",
+     "extracto": "animation: carga-sola .5s ease 25s forwards; }"
+    }
+   ]
+  },
+  {
+   "texto": "El globo se carga con lazy() y solo hay un Suspense con «Cargando el globo…»; en el dashboard no hay ningún ErrorBoundary, así que si el trozo de Cesium no baja (red móvil cortada) la falla no tiene captura propia y podría tumbar la página entera (falta confirmar en un navegador)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:46",
+     "extracto": "const Globo = lazy(() => import(\"./globo/Globo\"));"
+    },
+    {
+     "cita": "dashboard/src/App.tsx:404",
+     "extracto": "<Suspense fallback={<div className=\"globo-cargando\">Cargando el globo…</div>}>"
+    }
+   ]
+  },
+  {
+   "texto": "El visor se crea sin opciones de errores de dibujo: si se pierde el contexto WebGL (típico en celulares con poca memoria) o falla el dibujo, Cesium muestra su propio cuadro de error y detiene el mapa; el código no escucha la pérdida de contexto ni activa el mapa plano (falta confirmar en un celular)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:209",
+     "extracto": "v = new Viewer(div.current, {"
+    }
+   ]
+  },
+  {
+   "texto": "Si /cuadra falla, «Tu cuadra» borra los datos y muestra el mensaje de la API sin botón de reintento para los datos del punto (los de norma y edificios sí lo tienen); hay que cambiar el radio o elegir otro punto",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Cuadra.tsx:270-274",
+     "extracto": ".catch((e) => {\n        if (control.signal.aborted) return;\n        setDatos(null);\n        setCargando(false);\n        setError((e as Error).message || \"No pudimos leer este punto.\");"
+    },
+    {
+     "cita": "dashboard/src/globo/Cuadra.tsx:277",
+     "extracto": "}, [punto, radio]);"
+    },
+    {
+     "cita": "dashboard/src/globo/Cuadra.tsx:627",
+     "extracto": "{error && <p className=\"aviso aviso-error\">{error}</p>}"
+    }
+   ]
+  },
+  {
+   "texto": "Las alturas del relieve (chimeneas, estaciones, edificios 3D, edificio simulado) esperan hasta 8 s; la pluma y las fuentes de aire solo aparecen cuando terminan, y el encuadre automático sale después",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:121-122",
+     "extracto": "const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));\n  const r = await Promise.race([muestra.catch(() => null), espera]);"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:578",
+     "extracto": "if (!viewer || !afectacion || !fuentes.length || !suelos.current) return;"
+    }
+   ]
+  },
+  {
+   "texto": "«Tu cuadra» solo se monta cuando la portada tiene la ranura de controles (con el chat oculto tras «Ver el mapa» o ya en el reporte); con el chat a la vista no hay botón, y sin globo no existe",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Cuadra.tsx:591",
+     "extracto": "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles"
+    }
+   ]
+  },
+  {
+   "texto": "Los pines de ciudades precargadas de la portada miden 14 px y son la vía para abrir un reporte desde el globo; en celular un toque que falla no abre nada (también se puede tocar su nombre, que escribe CapaEtiquetas en HTML)",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:361",
+     "extracto": "point: { pixelSize: 14, color: Color.fromCssColorString(\"#f47230\"), outlineColor: Color.WHITE, outlineWidth: 3,"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:254",
+     "extracto": "if (info?.tipo === \"precarga\") alElegir.current(info.slug);"
+    }
+   ]
+  },
+  {
+   "texto": "Los nombres de ciudades y lugares dependen de campos privados de Cesium (_labelCollection, _actualClampedPosition); si una versión los cambia, las etiquetas desaparecen sin error y solo quedan los puntos",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/etiquetas.ts:91",
+     "extracto": "const coleccion = (ds.clustering as unknown as { _labelCollection?: LabelCollection })._labelCollection;"
+    },
+    {
+     "cita": "dashboard/src/globo/etiquetas.ts:92",
+     "extracto": "if (!coleccion || coleccion.isDestroyed()) continue;"
+    }
+   ]
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "ver_reporte_en_mapa",
+   "texto": "Ver el lugar consultado en el globo 3D con sus capas, junto al reporte",
+   "entrada": "/",
+   "exito": "el globo vuela al lugar y el panel del reporte está listo",
+   "rutas": [
+    "globo",
+    "mapa_plano",
+    "reporte_sin_mapa"
+   ],
+   "requisitos": [
+    {
+     "texto": "El reporte sale del estado de la consulta y no necesita el visor; el globo solo recibe lugar, proyectos y afectación como props",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:405",
+       "extracto": "<Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}"
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:503",
+     "extracto": "volarAlLugar(lugar, radio);"
+    }
+   ]
+  },
+  {
+   "id": "explorar_cuadra",
+   "texto": "Revisar lo que hay alrededor de una dirección o punto con «Tu cuadra»",
+   "entrada": "/",
+   "exito": "datos del punto, edificios 3D y lectura con pasos a seguir",
+   "rutas": [
+    "tocar el mapa",
+    "usar el lugar consultado",
+    "desde la ficha de un proyecto"
+   ],
+   "requisitos": [
+    {
+     "texto": "Necesita globo (WebGL) y que la API /cuadra responda",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/globo/Cuadra.tsx:591",
+       "extracto": "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles"
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Cuadra.tsx:612",
+     "extracto": "onClick={() => { elegir({ lat: lugar.lat, lon: lugar.lon }, \"otro\"); setEligiendo(false); }}>Usar {lugar.nombre}</button>}"
+    }
+   ]
+  }
+ ],
+ "pantallas": [
+  {
+   "id": "globo_portada",
+   "ruta": "/",
+   "texto": "Globo 3D de fondo de la portada; con «Ver el mapa» el chat se oculta y el globo se explora con pines de ciudades",
+   "como_llegar": [
+    {
+     "accion": "click",
+     "selector": ".alternar-mapa-boton"
+    }
+   ],
+   "elementos": [
+    {
+     "id": "ver_mapa",
+     "selector": ".alternar-mapa-boton",
+     "texto": "Ver el mapa"
+    },
+    {
+     "id": "navegacion",
+     "selector": ".navegacion-globo",
+     "texto": "Navegación del globo"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:425",
+     "extracto": "<button type=\"button\" className=\"alternar-mapa-boton\" aria-pressed={verMapa}"
+    }
+   ]
+  },
+  {
+   "id": "tu_cuadra",
+   "ruta": "/",
+   "texto": "Panel «Tu cuadra»: datos del Censo, proyectos y servicios alrededor de un punto, edificios 3D, simulación y lectura",
+   "como_llegar": [
+    {
+     "accion": "click",
+     "selector": ".alternar-mapa-boton"
+    },
+    {
+     "accion": "click",
+     "selector": ".control-cuadra .control-capas-asa"
+    }
+   ],
+   "elementos": [
+    {
+     "id": "asa_cuadra",
+     "selector": ".control-cuadra .control-capas-asa",
+     "texto": "Tu cuadra"
+    },
+    {
+     "id": "panel_cuadra",
+     "selector": "#panel-cuadra",
+     "texto": "Toca el mapa en el punto que te interesa"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Cuadra.tsx:593",
+     "extracto": "<section className=\"control-capas control-cuadra\" aria-label=\"Tu cuadra\">"
+    }
+   ]
+  },
+  {
+   "id": "mapa_plano_respaldo",
+   "ruta": "/",
+   "texto": "Mapa plano que sustituye al globo cuando no hay WebGL, con el aviso «El globo 3D no pudo abrir»",
+   "como_llegar": [],
+   "elementos": [
+    {
+     "id": "respaldo",
+     "selector": ".globo-respaldo",
+     "texto": "El globo 3D no pudo abrir"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:413",
+     "extracto": "{sinGlobo && ("
+    }
+   ]
+  }
+ ],
+ "entorno": [
+  {
+   "id": "equipo_liviano",
+   "texto": "En pantalla de hasta 760 px o con puntero táctil el globo se dibuja más barato: 6.000 partículas de pluma en vez de 24.000, resolución 1,25× en vez de 1,5×, sin sombras proyectadas, FXAA y edificios 3D menos finos; la pluma se pausa mientras un dedo mueve el mapa",
+   "valores": [
+    "<=760px o pointer:coarse",
+    "resto"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/hoja.ts:7",
+     "extracto": "export const LIVIANO = \"(max-width: 760px), (pointer: coarse)\";"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:39",
+     "extracto": "const PARTICULAS = EQUIPO_LIVIANO ? 6000 : 24000;"
+    },
+    {
+     "cita": "dashboard/src/globo/ambiente.ts:86",
+     "extracto": "globe.shadows = liviano ? ShadowMode.DISABLED : ShadowMode.RECEIVE_ONLY;"
+    },
+    {
+     "cita": "dashboard/src/globo/ambiente.ts:62",
+     "extracto": "const ESCALA_LIVIANA = 1.25;"
+    },
+    {
+     "cita": "dashboard/src/globo/ambiente.ts:164",
+     "extracto": "if (window.matchMedia(LIVIANO).matches) t.maximumScreenSpaceError = 24; // 16 por defecto: menos geometría en el celular"
+    }
+   ]
+  },
+  {
+   "id": "sin_webgl",
+   "texto": "Sin WebGL o sin GPU el constructor de Viewer lanza y se cae al mapa plano (Leaflet)",
+   "valores": [
+    "WebGL disponible",
+    "WebGL no disponible"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:218-219",
+     "extracto": "} catch (err) {\n        onFallo((err as Error).message || \"WebGL no disponible\");"
+    }
+   ]
+  },
+  {
+   "id": "proveedor_mapa",
+   "texto": "El proveedor del mapa viene de la configuración del servidor (google3d, ion u osm); si /mapa-config falla se usa osm con teselas de OpenStreetMap, sin relieve ni edificios; si Google 3D no abre se sigue con ion u osm",
+   "valores": [
+    "google3d",
+    "ion",
+    "osm"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:139",
+     "extracto": "mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:203",
+     "extracto": "m = config.cesium_token ? \"ion\" : \"osm\"; // la llave no tiene Map Tiles API: se sigue sin Google"
+    }
+   ]
+  },
+  {
+   "id": "movimiento_reducido",
+   "texto": "Con prefers-reduced-motion los vuelos duran 0 y se apaga el vaivén de la portada",
+   "valores": [
+    "reduce",
+    "no-preference"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/globo/camara.ts:14",
+     "extracto": "export const duracion = (segundos: number) => (sinMovimiento() ? 0 : segundos);"
+    },
+    {
+     "cita": "dashboard/src/globo/Globo.tsx:327",
+     "extracto": "if (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;"
+    }
+   ]
+  },
+  {
+   "id": "movil_hoja",
+   "texto": "En celular (hasta 760 px) la hoja de resultados tapa la mitad de abajo del mapa y la cámara corre el punto para que quede en lo visible",
+   "valores": [
+    "<=760px",
+    ">760px"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/hoja.ts:5",
+     "extracto": "export const MOVIL = \"(max-width: 760px)\";"
+    },
+    {
+     "cita": "dashboard/src/globo/camara.ts:98",
+     "extracto": "if (!window.matchMedia(MOVIL).matches) return 0;"
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "No se confirmó en un navegador que, sin WebGL, un enlace con #v/#p deje la portada sin caja de consulta (se deduce de App.tsx:116, 422 y 446 y de estilos.css:172)",
+  "Falta confirmar si el cuadro de error de dibujo de Cesium aparece y detiene el mapa al perder el contexto WebGL en celulares",
+  "Falta confirmar qué pasa si el trozo lazy del globo no baja: no se encontró ningún ErrorBoundary en dashboard/src",
+  "No está en el repo qué proporción de la gente usa equipos sin GPU o redes lentas; los topes de 8 s, 2,5 s y 15 s son del código",
+  "Los tests/fixtures de L7 (test_evaluar_citas.py y los JSON de zona) no se leyeron: no tocan la caja de consulta ni el globo"
+ ]
+}

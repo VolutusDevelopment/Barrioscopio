@@ -1,0 +1,200 @@
+# Cómo se mira el resultado: métricas, perfiles, cobertura, sensibilidad, hipótesis y nombres.
+
+[[metricas]]
+id = "obtiene_reporte"
+texto = "Obtiene el reporte de su comuna o dirección"
+expr = "reporte + reporte_con_friccion + reporte_parcial + reporte_sin_mapa + mapa + mapa_con_friccion + mapa_parcial"
+
+[[metricas]]
+id = "perdida"
+texto = "Se va por una fricción del código"
+expr = "abandono_por_friccion"
+
+[[metricas]]
+id = "con_friccion"
+texto = "Lo obtiene después de una fricción"
+expr = "reporte_con_friccion + mapa_con_friccion"
+
+[[metricas]]
+id = "parcial"
+texto = "Obtiene un reporte incompleto o sin «En simple»"
+expr = "reporte_parcial + mapa_parcial"
+
+[[perfiles]]
+id = "P1"
+nombre = "Viene por el mapa 3D"
+texto = "Quiere ver su lugar en el globo 3D junto al reporte, casi siempre desde un computador."
+si = "objetivo == 'ver_reporte_en_mapa'"
+
+[[perfiles]]
+id = "P2"
+nombre = "Escribe solo su comuna"
+texto = "Pone su comuna en el campo del lugar y deja la pregunta vacía."
+si = "como_escribe == 'solo_lugar'"
+
+[[perfiles]]
+id = "P3"
+nombre = "Pregunta por una dirección"
+texto = "Quiere saber qué viene cerca de su casa y escribe su calle y número."
+si = "tipo_lugar == 'direccion'"
+
+[[perfiles]]
+id = "P4"
+nombre = "Celular"
+texto = "Pregunta por su comuna desde el celular."
+si = "dispositivo != 'escritorio'"
+
+[[perfiles]]
+id = "P5"
+nombre = "Computador"
+texto = "Pregunta por su comuna desde un computador."
+si = "True"
+
+[[factores]]
+id = "ventana"
+expr = "'<761' if ancho < 761 else '>=761'"
+
+[[factores]]
+id = "nivel_tec"
+expr = "nivel_tec"
+
+[[factores]]
+id = "portada"
+expr = "portada"
+
+[[factores]]
+id = "como_escribe"
+expr = "como_escribe"
+
+[[factores]]
+id = "tipo_lugar"
+expr = "tipo_lugar"
+
+[[factores]]
+id = "entrada"
+expr = "entrada"
+
+[[factores]]
+id = "objetivo"
+expr = "objetivo"
+
+[[factores]]
+id = "entorno"
+expr = "'sin_js' if sin_js else ('sin_webgl' if sin_webgl else ('red_lenta' if red_lenta else ('sin_almacenamiento' if sin_almacenamiento else ('falla_trozo' if falla_trozo else 'normal'))))"
+
+[[superficies]]
+id = "/"
+clase = "página"
+
+[[superficies]]
+id = "pantalla de carga"
+clase = "espera"
+
+[[superficies]]
+id = "GET /api/salud"
+clase = "API"
+
+[[superficies]]
+id = "caja de consulta"
+clase = "formulario"
+
+[[superficies]]
+id = "GET /api/voz/sesion"
+clase = "API"
+
+[[superficies]]
+id = "POST /api/investigar"
+clase = "API"
+
+[[superficies]]
+id = "Nominatim"
+clase = "servicio externo"
+
+[[superficies]]
+id = "reporte"
+clase = "panel"
+
+[cobertura]
+candidatos_universo = 12000
+candidatos_por_vuelta = 800
+universo_arcos = 4000
+
+[cobertura.aplanada.parametros]
+p_sin_js = 0.15
+p_sin_webgl = 0.25
+red_lenta_movil = 0.4
+red_lenta_fija = 0.4
+falla_salud = 0.2
+portada_agente = 0.5
+falla_sesion_agente = 0.3
+tope_ip = 0.2
+falla_servidor = 0.2
+fuera_alcance = 0.2
+nominatim_cae = 0.2
+comuna_ambigua = 0.2
+corte_stream = 0.2
+nombre_no_calza = 0.2
+salud_tarde = 0.2
+falla_trozo_globo = 0.2
+p_sin_almacenamiento = 0.2
+pierde_contexto_movil = 0.2
+
+[cobertura.aplanada.distribuciones]
+entrada = "uniforme"
+escribe_base = "uniforme"
+escribe_tec_bajo = "uniforme"
+tipo_lugar = "uniforme"
+objetivo_base = "uniforme"
+
+[sensibilidad]
+parametros = ["portada_agente", "falla_sesion_agente", "agente_investiga", "red_lenta_movil", "abandona_carga", "agrega_pregunta", "deduce_lugar", "resuelve_aclaracion", "no_encuentra_dir", "reformula", "espera_larga", "abandona_espera", "sin_explicacion", "fuente_falla", "tope_ip", "visual_persistencia", "mult_tec_bajo"]
+metricas = ["obtiene_reporte", "perdida"]
+ordenar_por = "perdida"
+trayectorias = 10
+niveles = 4
+usuarios = 2000
+
+[[hipotesis]]
+id = "h_carga"
+texto = "R2: la caja de consulta se puede usar antes de que el globo termine de cargar"
+cambios = { arreglo_carga = true }
+
+[[hipotesis]]
+id = "h_salud"
+texto = "R3: si /api/salud falla, la portada reintenta sola en vez de dejar «Investigar» apagado"
+cambios = { arreglo_aviso_salud = true }
+
+[[hipotesis]]
+id = "h_solo_lugar"
+texto = "R4: la caja acepta una consulta con solo el lugar"
+cambios = { arreglo_solo_lugar = true }
+
+[[hipotesis]]
+id = "h_agente_directo"
+texto = "R5: con AnIA en la portada, la caja investiga directo en vez de depender de que AnIA decida"
+cambios = { agente_investiga = 1.0 }
+
+[[hipotesis]]
+id = "h_cupo_ia"
+texto = "R18: más cupo diario de IA, para que casi todos los reportes traigan «En simple»"
+cambios = { sin_explicacion = 0.05 }
+
+[nombres.listas]
+mujer = ["Camila", "Javiera", "Francisca", "Constanza", "Valentina", "Daniela", "Carolina", "María José"]
+hombre = ["Matías", "Sebastián", "Felipe", "Cristóbal", "Nicolás", "Tomás", "Rodrigo", "José Luis"]
+otro = ["Alex", "Ariel", "Dominique", "René", "Sasha", "Cris"]
+apellido = ["González", "Muñoz", "Rojas", "Díaz", "Pérez", "Soto", "Contreras", "Silva", "Araya", "Vergara"]
+
+[[nombres.casos]]
+si = "genero == 'mujer'"
+sorteos = ["n:mujer", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'hombre'"
+sorteos = ["n:hombre", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+sorteos = ["n:otro", "a:apellido"]
+plantilla = "{n} {a}"

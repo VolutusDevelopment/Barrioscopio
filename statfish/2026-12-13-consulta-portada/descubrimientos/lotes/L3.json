@@ -1,0 +1,323 @@
+{
+ "lote": "L3",
+ "leidos": [
+  "api-rust/src/main.rs",
+  "api-rust/src/proxy.rs",
+  "api-rust/src/publico.rs",
+  "api-rust/src/comunas.rs",
+  "api-rust/src/py.rs",
+  "api-rust/src/rutas_cuadra.rs",
+  "api-rust/src/bitacora.rs",
+  "api-rust/src/mapa.rs",
+  "api-rust/src/cuadra.rs",
+  "api-rust/src/edificios.rs",
+  "api-rust/src/norma.rs",
+  "api-rust/Dockerfile",
+  "api-rust/README.md"
+ ],
+ "candidatos": [],
+ "producto": [
+  {
+   "campo": "arquitectura",
+   "valor": "Rust va delante de Python: atiende las rutas migradas y reenvía todo lo demás, incluido POST /api/investigar, con streaming",
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:3-4",
+     "extracto": "//! Va delante de la API de Python: atiende las rutas que ya se pasaron a Rust y le reenvía todo lo demás, tal cual,\n//! con streaming (NDJSON de /api/investigar, MCP)."
+    }
+   ]
+  },
+  {
+   "campo": "idioma",
+   "valor": "es (mensajes de error en español de Chile)",
+   "evidencia": [
+    {
+     "cita": "api-rust/src/publico.rs:14",
+     "extracto": "pub const DEMASIADAS: &str = \"Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.\";"
+    }
+   ]
+  }
+ ],
+ "pantallas": [
+  {
+   "id": "api_investigar_proxy",
+   "ruta": "POST /api/investigar",
+   "texto": "Rust no la responde: la pasa a Python y devuelve el NDJSON en vivo; no hay ruta propia en Rust",
+   "como_llegar": [],
+   "elementos": [],
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:105",
+     "extracto": ".fallback(proxy::reenviar)"
+    }
+   ]
+  },
+  {
+   "id": "api_comunas",
+   "ruta": "GET /api/comunas?comuna=…",
+   "texto": "Mapa de comunas de la región de la comuna pedida (alimenta el globo); responde Rust desde data/comunas/",
+   "como_llegar": [],
+   "elementos": [],
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:87",
+     "extracto": ".route(\"/api/comunas\", get(comunas::mapa))"
+    }
+   ]
+  },
+  {
+   "id": "api_cuadra",
+   "ruta": "GET /api/cuadra, /edificios, /alturas, /norma; POST /simular",
+   "texto": "Datos de «Tu cuadra» para un punto del mapa; responde Rust",
+   "como_llegar": [],
+   "elementos": [],
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:91-95",
+     "extracto": ".route(\"/api/cuadra\", get(rutas_cuadra::resumen))"
+    }
+   ]
+  }
+ ],
+ "reglas": [
+  {
+   "texto": "Si Python no responde (caído, reiniciando, o sin conectar en 5 s), /api/investigar devuelve 502 con «El servidor no respondió. Intenta de nuevo en unos segundos.»: la persona pierde el intento y solo puede reintentar. No dice qué falló ni cuánto esperar; el aviso lo decide el front según lo que haga con el 502 (fuera del lote).",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/proxy.rs:62-69",
+     "extracto": "let respuesta = match pedido.send().await {\n        Ok(r) => r,\n        Err(error) => {\n            tracing::warn!(%error, ruta, \"la API de Python no respondió\");\n            let mut r = (\n                StatusCode::BAD_GATEWAY,\n                Json(json!({\"error\": \"El servidor no respondió. Intenta de nuevo en unos segundos.\"})),"
+    },
+    {
+     "cita": "api-rust/src/main.rs:167",
+     "extracto": ".connect_timeout(Duration::from_secs(5))"
+    }
+   ]
+  },
+  {
+   "texto": "El cliente hacia Python solo tiene tiempo límite de conexión (5 s) y de ocio del pool; no hay tiempo límite de lectura ni total. Si Python acepta la conexión y se cuelga sin responder, la consulta de la portada queda esperando sin fin desde Rust (el corte lo pondría Cloudflare o el navegador, fuera del lote).",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:166-172",
+     "extracto": "let cliente = reqwest::Client::builder()\n        .connect_timeout(Duration::from_secs(5))\n        .pool_idle_timeout(Duration::from_secs(60))\n        .redirect(reqwest::redirect::Policy::none())\n        .no_proxy()\n        .build()"
+    }
+   ]
+  },
+  {
+   "texto": "Si Python se cae a mitad del stream NDJSON de /api/investigar, Rust ya mandó el 200 y las cabeceras; el cuerpo se corta sin línea de error ni cierre. La persona ve un reporte a medias o una carga que termina sin resultado, sin mensaje y sin que Rust lo registre. Sin reintento automático.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/proxy.rs:76-82",
+     "extracto": "let estado = respuesta.status();\n    let cabeceras = copiar(respuesta.headers());\n    let mut salida = Response::new(Body::from_stream(respuesta.bytes_stream()));\n    *salida.status_mut() = estado;"
+    }
+   ]
+  },
+  {
+   "texto": "Rust no cuenta ni limita /api/investigar: ese tope por IP (20 por 10 min, ZONA_TOPE_IP) lo aplica Python en hif/zona/publico.py, fuera del lote. Rust solo reenvía el 429 de Python tal cual. La IP que cuenta es la primera de X-Forwarded-For; detrás de una IP compartida (oficina, red móvil con CGNAT) varias personas gastan el mismo cupo.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/publico.rs:28-31",
+     "extracto": "/// Consultas por IP cada 10 minutos (ZONA_TOPE_IP, 20 por defecto).\nfn tope_por_ip() -> usize {\n    std::env::var(\"ZONA_TOPE_IP\").ok().and_then(|v| v.trim().parse::<i64>().ok()).map(|n| n.max(1) as usize).unwrap_or(20)"
+    },
+    {
+     "cita": "api-rust/src/proxy.rs:50-54",
+     "extracto": "if !cabeceras.contains_key(\"x-forwarded-for\") {\n        if let Ok(v) = HeaderValue::from_str(&par.ip().to_string()) {"
+    }
+   ]
+  },
+  {
+   "texto": "Con ZONA_PUBLICO=1 (por defecto en la imagen) las rutas de «Tu cuadra» pasan por un tope por IP de 80 solicitudes cada 10 minutos (20 × 4); al pasarlo responde 429 «Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.» con retry-after 600. Con salida: esperar hasta 10 min. POST /api/cuadra/interpretar (IA, la responde Python) también cuenta en ese tope. La tabla de conteo está en memoria y no distingue personas tras una IP compartida.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/rutas_cuadra.rs:24",
+     "extracto": "const VECES_CUADRA: usize = 4;"
+    },
+    {
+     "cita": "api-rust/src/publico.rs:66-69",
+     "extracto": "pub fn demasiadas() -> Response {\n    let mut r = (StatusCode::TOO_MANY_REQUESTS, Json(json!({\"error\": DEMASIADAS}))).into_response();\n    r.headers_mut().insert(\"retry-after\", HeaderValue::from_static(\"600\"));"
+    },
+    {
+     "cita": "api-rust/src/rutas_cuadra.rs:101-105",
+     "extracto": "pub async fn interpretar(State(e): State<Estado>, par: ConnectInfo<SocketAddr>, req: Request) -> Response {\n    if publico::limitado(req.headers(), par.0, \"cuadra\", VECES_CUADRA) {"
+    }
+   ]
+  },
+  {
+   "texto": "Una comuna que Rust no reconoce no da error: /api/comunas devuelve 200 con disponible:false y cero features, sin mensaje para la persona (solo existe «motivo» cuando falta todo data/comunas/). El globo recibe un mapa vacío y la persona no sabe que el nombre no se entendió. Lo que se haga con eso en la portada es del front (fuera del lote).",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/comunas.rs:246-247",
+     "extracto": "let r = if region.is_empty() { self.region_de(comuna) } else { region.to_string() };\n            if codigos.contains(&r.as_str()) { vec![r] } else { vec![] }"
+    },
+    {
+     "cita": "api-rust/src/comunas.rs:288",
+     "extracto": "salida.insert(\"disponible\".into(), (!features.is_empty()).into());"
+    }
+   ]
+  },
+  {
+   "texto": "El nombre de la comuna se resuelve por igualdad exacta de «slug» (minúsculas, sin tildes ni apóstrofes, espacios a guion) más 12 alias fijos de OpenStreetMap/INE. No hay tolerancia a errores de tipeo, a abreviaturas («Sta. Cruz», «Pedro Aguirre Cerda» mal escrito) ni a puntuación; no se sugiere la comuna más cercana. Una dirección completa («Av. Apoquindo 3000, Las Condes») no es una comuna para este código: la resolución de direcciones no ocurre en Rust.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/py.rs:251-258",
+     "extracto": "pub fn slug(texto: &str) -> String {\n    let plano: String = texto\n        .to_lowercase()"
+    },
+    {
+     "cita": "api-rust/src/py.rs:262-265",
+     "extracto": "pub fn clave(comuna: &str) -> String {\n    let k = slug(comuna);\n    ALIAS.iter().find(|(de, _)| *de == k).map(|(_, a)| a.to_string()).unwrap_or(k)"
+    },
+    {
+     "cita": "api-rust/src/comunas.rs:184-191",
+     "extracto": ".find(|c| !texto(c.get(\"cut_reg\")).is_empty() && py::clave(texto(c.get(\"comuna\"))) == k)"
+    }
+   ]
+  },
+  {
+   "texto": "Si data/comunas/ no está o no se pudo leer (o la tarea de carga falla: unwrap_or_default), /api/comunas responde disponible:false con el motivo técnico «Falta data/comunas/ (scripts/precargar_comunas.py).» y /api/indice/metodo igual: nadie obtiene mapa de comunas ni índice, y el texto no es para el público.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/comunas.rs:236-239",
+     "extracto": "let Some(datos) = self.comunas() else {\n            return json!({\"disponible\": false, \"motivo\": \"Falta data/comunas/ (scripts/precargar_comunas.py).\","
+    },
+    {
+     "cita": "api-rust/src/main.rs:59",
+     "extracto": "tokio::task::spawn_blocking(move || comunas::Comunas::cargar(&datos)).await.unwrap_or_default()"
+    }
+   ]
+  },
+  {
+   "texto": "Si ni la llave de Google ni el token de Cesium están configurados, /api/mapa/config cae a proveedor «osm»: el mapa 3D fotorrealista no carga y la persona ve un globo/mapa más pobre, sin aviso en este código.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/mapa.rs:19-25",
+     "extracto": "let proveedor = if google.is_some() {\n        \"google3d\"\n    } else if ion.is_some() {\n        \"ion\"\n    } else {\n        \"osm\"\n    };"
+    }
+   ]
+  },
+  {
+   "texto": "Los edificios del mapa 3D dependen de Overpass: prueba hasta 5 servidores × 2 vueltas con 30 s cada uno y 1,5 s entre vueltas; en el peor caso la persona espera varios minutos antes del 502 «OpenStreetMap no respondió ahora. Prueba de nuevo en un momento.» (con salida: reintentar).",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/edificios.rs:41-46",
+     "extracto": "for url in SERVIDORES {\n            let servidor = url.split('/').nth(2).unwrap_or(url);\n            let r = externo::CLIENTE\n                .post(url)\n                .form(&[(\"data\", consulta.as_str())])\n                .timeout(Duration::from_secs(30))"
+    },
+    {
+     "cita": "api-rust/src/rutas_cuadra.rs:53",
+     "extracto": "error(StatusCode::BAD_GATEWAY, \"OpenStreetMap no respondió ahora. Prueba de nuevo en un momento.\")"
+    }
+   ]
+  },
+  {
+   "texto": "La altura permitida por el plan regulador depende de GeoIDE (MINVU): si no responde, 502 «GeoIDE (MINVU) no respondió ahora. Prueba de nuevo en un momento.» (con salida: reintentar; el resto del reporte no depende de esto salvo que el front lo exija).",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/rutas_cuadra.rs:79-81",
+     "extracto": "Err(_) => {\n            tracing::warn!(\"GeoIDE no respondió para {lat},{lon}\");\n            error(StatusCode::BAD_GATEWAY, \"GeoIDE (MINVU) no respondió ahora. Prueba de nuevo en un momento.\")"
+    }
+   ]
+  },
+  {
+   "texto": "Las rutas de «Tu cuadra» rechazan con 400 un punto fuera de Chile (lat -57 a -17, lon -110 a -66) o sin lat/lon: «El punto queda fuera de Chile.» / «Falta lat y lon (el punto del mapa).». Una dirección mal geocodificada (o territorio antártico) no obtiene datos de la cuadra; con salida: corregir el punto.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/cuadra.rs:104-109",
+     "extracto": "let falta = || \"Falta lat y lon (el punto del mapa).\".to_string();\n    let la = lat.and_then(py::decimal_de).ok_or_else(falta)?;\n    let lo = lon.and_then(py::decimal_de).ok_or_else(falta)?;\n    if !(la.is_finite() && lo.is_finite()) || !((-57.0..=-17.0).contains(&la) && (-110.0..=-66.0).contains(&lo)) {\n        return Err(\"El punto queda fuera de Chile.\".into());"
+    }
+   ]
+  },
+  {
+   "texto": "La altura estimada por satélite siempre se declara no disponible en este servidor (sin rasterio): /api/cuadra/alturas devuelve disponible:false y el globo solo usa las alturas anotadas en OpenStreetMap, así que muchos edificios salen sin altura real. Lo avisa una «nota»; no bloquea el reporte.",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/rutas_cuadra.rs:67-69",
+     "extracto": "publico::respuesta(json!({\"disponible\": false, \"estimadas\": {}, \"fuente\": \"Google Research · Open Buildings 2.5D Temporal\","
+    }
+   ]
+  },
+  {
+   "texto": "La bitácora de Rust avisa a Python en segundo plano; si Python no responde, la respuesta al usuario no espera ni falla. No toca al usuario.",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/bitacora.rs:3-4",
+     "extracto": "limpieza. Así la bitácora tiene un solo dueño mientras conviven las dos APIs. El aviso va aparte: si Python no"
+    }
+   ]
+  },
+  {
+   "texto": "El healthcheck de Docker y /rust/salud responden aunque Python esté caído (solo con --sano /api/salud se comprueba el salto a Python); Rust puede figurar «sano» mientras /api/investigar devuelve 502 a todos. Solo en comentario y config; lo hace cumplir el orquestador.",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:103-104",
+     "extracto": "// para Docker: responde aunque Python esté caído\n        .route(\"/rust/salud\", get(salud_propia))"
+    },
+    {
+     "cita": "api-rust/Dockerfile:39",
+     "extracto": "HEALTHCHECK --interval=30s --timeout=6s --start-period=5s CMD [\"barrioscopio\", \"--sano\"]"
+    }
+   ]
+  }
+ ],
+ "entorno": [
+  {
+   "id": "zona_publico",
+   "texto": "ZONA_PUBLICO=1 (por defecto en la imagen) enciende el tope por IP en las rutas de Rust y oculta nombres de personas naturales; sin ella no hay tope",
+   "valores": [
+    "ZONA_PUBLICO=1",
+    "ZONA_PUBLICO sin definir"
+   ],
+   "evidencia": [
+    {
+     "cita": "api-rust/Dockerfile:37",
+     "extracto": "ENV ZONA_PUBLICO=1 DATOS_DIR=/app/data CACHE_DIR=/tmp/barrioscopio PORT=10000 PYTHON_ORIGEN=http://barrioscopio-python:10000 RUST_LOG=info"
+    }
+   ]
+  },
+  {
+   "id": "proveedor_mapa",
+   "texto": "El mapa usa Google 3D si hay GOOGLE_MAPS_BROWSER_KEY, si no Cesium ion, si no OpenStreetMap",
+   "valores": [
+    "google3d",
+    "ion",
+    "osm"
+   ],
+   "evidencia": [
+    {
+     "cita": "api-rust/src/mapa.rs:19-25",
+     "extracto": "let proveedor = if google.is_some() {"
+    }
+   ]
+  }
+ ],
+ "datos": [
+  {
+   "entidad": "data/comunas/",
+   "texto": "indice.json, icvu.json, precios.json, contornos.json y limites/*.geojson (por región): solo lo precargado; la comuna se busca por nombre dentro de indice.json",
+   "evidencia": [
+    {
+     "cita": "api-rust/src/comunas.rs:6-7",
+     "extracto": "//! Leen solo lo precargado y versionado en data/comunas/ (indice.json, icvu.json, precios.json, contornos.json y\n//! limites/), una vez"
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "El tope por IP de /api/investigar, la validación de la consulta (comuna vs. dirección), la geocodificación y el mensaje de «no encontré esa comuna» viven en Python (hif/zona/), no en este lote",
+  "No se sabe qué hace el front con el 502 de /api/investigar ni con un stream cortado a medias",
+  "Los timeouts totales de /api/investigar los pondría Cloudflare (Worker/túnel), que no está en el repo de este lote",
+  "No se sabe cuántas personas comparten IP (CGNAT, oficinas) y chocan con el tope"
+ ]
+}

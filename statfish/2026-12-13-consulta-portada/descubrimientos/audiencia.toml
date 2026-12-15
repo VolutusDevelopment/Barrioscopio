@@ -1,0 +1,22 @@
+# Pistas de quién es el usuario: textos, precios, idioma, accesibilidad.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[audiencia]]
+texto = "Habla a una persona común, en simple y en tuteo: «Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar»»"
+evidencia = [{ cita = "dashboard/src/App.tsx:454", extracto = "<p className=\"inicio-bajada\">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>" }]
+
+[[audiencia]]
+texto = "Los avisos de error de la portada nombran comandos de desarrollo («pnpm dev»), que no sirven a un vecino"
+evidencia = [{ cita = "dashboard/src/App.tsx:500", extracto = "{sinApi && <p className=\"aviso\">No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.</p>}" }, { cita = "dashboard/src/componentes/Inicio.tsx:154-157", extracto = "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.\n        </p>" }]
+
+[[audiencia]]
+texto = "Textos en español de Chile para vecinos sin nivel técnico: «tu cuadra», «Toma acción», borradores de cartas para reclamar; fechas es-CL"
+evidencia = [{ cita = "dashboard/src/componentes/Guia.tsx:24", extracto = "<li><strong>Elige un lugar.</strong> Pregunta por una comuna o toca una ciudad en el mapa.</li>" }]
+
+[[audiencia]]
+texto = "Vecinos que preguntan por su casa o barrio («¿Qué van a construir cerca de mi casa?», «Soy pescador…»): los ejemplos y perfiles hablan en lenguaje cotidiano, con perfiles vivo_aqui, busco_vivir, trabajo_aqui y construyo."
+evidencia = [{ cita = "hif/zona/api.py:101-103", extracto = "EJEMPLOS = [\n    {\"lugar\": \"Buin\", \"pregunta\": \"¿Qué van a construir cerca de mi casa?\", \"perfil\": \"vivo_aqui\"}," }]
+
+[[audiencia]]
+texto = "Vecinos y vecinas sin nivel técnico: un lugar y una pregunta propia («¿Qué van a construir cerca de mi casa?»), con perfiles de «¿Quién pregunta?»"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:131", extracto = "placeholder=\"Ej.: ¿Qué van a construir cerca de mi casa?\"" }]

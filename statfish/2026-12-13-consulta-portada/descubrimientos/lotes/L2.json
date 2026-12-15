@@ -1,0 +1,356 @@
+{
+ "lote": "L2",
+ "leidos": [
+  "dashboard/src/estilos.css",
+  "dashboard/src/componentes/actuar.css",
+  "api-rust/src/capacidad.rs",
+  "api-rust/src/bitacora.rs",
+  "dashboard/src/componentes/Actuar.tsx",
+  "api-rust/src/cuadra.rs"
+ ],
+ "candidatos": [
+  {
+   "id": "C22",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "es el triángulo del <details> «Tus datos para firmar las cartas (opcional)» de «Toma acción», que aparece después de tener el reporte; con list-style none el resumen sigue siendo clicable y legible"
+  }
+ ],
+ "reglas": [
+  {
+   "texto": "En el celular (<=760 px o puntero táctil) el campo «lugar» de la caja de consulta usa 14 px, y el texto de la caja compacta 14,5 px: bajo 16 px Safari de iOS hace zoom al enfocarlos y la página queda ampliada. El propio CSS reconoce esa regla en otro campo (los selectores de comuna van a 17 px «para que el teléfono no haga zoom»)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:191",
+     "extracto": ".caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:905",
+     "extracto": ".conversacion-compacta .caja-texto { order: 2; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; max-height: 120px; padding: 7px 4px; font-size: 14.5px; }"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:1037",
+     "extracto": "  .campo-comunas .selector select { height: 52px; font-size: 17px; } /* 16 px o más: el teléfono no hace zoom al tocarlo */"
+    }
+   ]
+  },
+  {
+   "texto": "La caja de texto de la portada crece sola solo donde existe `field-sizing: content` (Chrome/Edge recientes). Donde no existe (Firefox, Safari antiguo) queda en 3,2 em de alto y una dirección o pregunta larga se desplaza dentro de la caja, sin ver todo lo escrito (queda con scroll interno; no bloquea el envío)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:183",
+     "extracto": ".caja-texto { width: 100%; min-height: 3.2em; max-height: 220px; field-sizing: content; resize: none;"
+    }
+   ]
+  },
+  {
+   "texto": "En el celular el reporte vive en una hoja inferior con tres alturas: 46 % de la vista por defecto, 48 px cerrada, y vista completa menos 60 px. Cerrada deja solo el asa y el reporte no se ve hasta tocar o arrastrar; el mapa 3D queda con 54 % de la pantalla. Quien no descubra el asa cree que no hubo reporte. En la portada la hoja mide 0",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:1000-1003",
+     "extracto": ".app-globo { inset: 0 0 auto; height: var(--alto-vista); contain: layout; --alto-hoja: calc(var(--alto-vista) * 0.46); }\n  .app-globo.hoja-cerrada { --alto-hoja: 48px; }\n  .app-globo.hoja-completa { --alto-hoja: calc(var(--alto-vista) - 60px); }\n  .app-globo.en-inicio { --alto-hoja: 0px; }"
+    }
+   ]
+  },
+  {
+   "texto": "Varias alturas siguen en `vh`, no en la altura visible medida (--alto-vista): el chat de la portada (.inicio .hilo, 52vh), la conversación del panel (38vh), la ficha del globo (100vh - 340px) y el panel en pantallas angostas (52vh, luego reemplazado por --alto-hoja). El propio CSS dice que en el navegador interno de Instagram en iOS 100vh mide más que lo visible y la barra de abajo tapaba el final de la hoja y de las listas: quien llega desde un enlace en Instagram puede no alcanzar el fondo de la conversación o de la ficha. Además `.inicio .hilo { max-height: 52vh }` (línea 890) viene después de la versión angosta de 50vh (línea 823) y la anula",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:124-126",
+     "extracto": "/* El alto de lo que de verdad se ve (src/vista.ts lo mide y lo escribe en px). En un celular, 100vh puede medir más\n   que lo visible: en el navegador que abre Instagram en iOS, su barra de abajo tapaba el final de la hoja y de las\n   listas de opciones, y no se podía llegar a ellas."
+    },
+    {
+     "cita": "dashboard/src/estilos.css:890",
+     "extracto": ".inicio .hilo { max-height: 52vh; }"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:823",
+     "extracto": "  .inicio .hilo { max-height: 50vh; }"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:707",
+     "extracto": "max-height: calc(100vh - 340px); overflow-y: auto; padding: 14px 16px; z-index: 1; }"
+    }
+   ]
+  },
+  {
+   "texto": "En el celular la capa de portada pasa a recibir el puntero (antes era pointer-events none) para poder deslizarse con el dedo; el globo de atrás deja de recibir gestos y solo se mueve tras «Ver el mapa». La portada se desliza con padding inferior de 88 px para no quedar bajo el botón «Ver el mapa». Es una solución a un error anterior (no se podía bajar a las tarjetas de ejemplo en iOS), no una fricción activa",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:169-171",
+     "extracto": "@media (pointer: coarse), (max-width: 760px) {\n  .capa-inicio { pointer-events: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }\n}"
+    }
+   ]
+  },
+  {
+   "texto": "Entre 761 px y aprox. 1000 px (tabletas, ventanas chicas de escritorio) se usa el diseño de escritorio: el panel de resultados fija entre 340 y 440 px a la derecha y la barra de consulta queda con el espacio restante (right = ancho del panel + 64 px); a 761 px la barra mide unos 345 px y el mapa unos 420 px. La hoja inferior solo aparece hasta 760 px",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:225",
+     "extracto": "position: absolute; top: 12px; left: 12px; right: calc(min(var(--ancho-panel), 100vw - 24px) + 64px); max-width: 760px;"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:50",
+     "extracto": "--ancho-panel: clamp(340px, 30vw, 440px);"
+    }
+   ]
+  },
+  {
+   "texto": "«Tu cuadra» (la consulta por dirección) espera en paralelo la población y el consultorio del MINSAL con un tope de 25 s; si el servicio no responde, la fila del consultorio simplemente no aparece (Err → None) sin aviso al usuario. Si falta sae.csv, tampoco aparece la fila de colegios. El reporte llega, pero con una fila menos y sin explicación; con un MINSAL lento la espera puede acercarse a esos 25 s la primera vez (luego queda en caché en disco por punto). Los reintentos de externo::get_json no se verificaron",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/capacidad.rs:129-131",
+     "extracto": "let datos = externo::get_json(\"minsal\", &format!(\"{TERRITORIOS}/query\"), &params, 25)\n        .await\n        .map_err(|e| cuadra::SinServicio(externo::corto(&e, 200)))?;"
+    },
+    {
+     "cita": "api-rust/src/capacidad.rs:153",
+     "extracto": "let Ok(Some(c)) = consultorio(lat, lon).await else { return (None, None) };"
+    },
+    {
+     "cita": "api-rust/src/capacidad.rs:36",
+     "extracto": "let Ok(mut lector) = csv::Reader::from_path(carpeta.join(\"sae.csv\")) else { return (Vec::new(), Map::new()) };"
+    },
+    {
+     "cita": "api-rust/src/cuadra.rs:806",
+     "extracto": "let (gente, consultorio) = tokio::join!(poblacion(lat, lon, radio_m), crate::capacidad::dato_consultorio(lat, lon));"
+    }
+   ]
+  },
+  {
+   "texto": "La bitácora no limita ni rechaza consultas: es un middleware que deja pasar la solicitud, anota (fire and forget a Python, con timeout de 10 s y solo un warn si falla) y devuelve la respuesta. Si la respondió Python, no la toca. No hay límite de tasa en este archivo",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "api-rust/src/bitacora.rs:79-82",
+     "extracto": "let mut respuesta = next.run(req).await;\n    if respuesta.extensions().get::<Delegada>().is_some() {\n        return respuesta; // la respondió Python: ya quedó en su bitácora\n    }"
+    }
+   ]
+  }
+ ],
+ "entorno": [
+  {
+   "id": "breakpoint_760",
+   "texto": "Bajo 760 px (o con puntero táctil) cambia la disposición: título 27 px, sugerencias en una columna, barra de consulta reducida a lugar y dos botones, controles del mapa en una fila deslizable, el panel de resultados pasa a hoja inferior arrastrable, sin desenfoque (backdrop-filter) y con la capa de portada deslizable",
+   "valores": [
+    "<=760",
+    ">760",
+    "pointer: coarse"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:806-807",
+     "extracto": "@media (max-width: 760px) {\n  .inicio-titulo { font-size: 27px; }"
+    },
+    {
+     "cita": "dashboard/src/estilos.css:985",
+     "extracto": "@media (max-width: 760px), (pointer: coarse) {"
+    }
+   ]
+  },
+  {
+   "id": "breakpoint_560",
+   "texto": "Bajo 560 px las tarjetas de ejemplo de la portada pasan a una sola columna",
+   "valores": [
+    "<=560",
+    ">560"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:200",
+     "extracto": "@media (max-width: 560px) { .sugerencias { grid-template-columns: 1fr; gap: 8px; } }"
+    }
+   ]
+  },
+  {
+   "id": "breakpoint_520",
+   "texto": "Bajo 520 px los pasos de «Toma acción» pierden la sangría de 48 px",
+   "valores": [
+    "<=520",
+    ">520"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/actuar.css:76-77",
+     "extracto": "@media (max-width: 520px) {\n  .paso-cuerpo { padding-left: 14px; }"
+    }
+   ]
+  },
+  {
+   "id": "breakpoint_960",
+   "texto": "Bajo 960 px las columnas de la sección «promesa» pasan a una",
+   "valores": [
+    "<=960",
+    ">960"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:497",
+     "extracto": "@media (max-width: 960px) { .promesa-columnas { grid-template-columns: 1fr; } }"
+    }
+   ]
+  },
+  {
+   "id": "prefers_reduced_motion",
+   "texto": "Con prefers-reduced-motion se apagan animaciones y desplazamientos de la portada, el pensando de los mensajes y los botones; no quita funciones ni contenido",
+   "valores": [
+    "reduce",
+    "no-preference"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:173",
+     "extracto": "@media (prefers-reduced-motion: reduce) { .capa-inicio, .viendo-mapa .capa-inicio { translate: none; } .alternar-mapa-ayuda { animation: none; } }"
+    }
+   ]
+  },
+  {
+   "id": "prefers_color_scheme",
+   "texto": "Con tema oscuro del sistema cambian los colores de la página (fondo #0f0f0e, acento amarillo); el globo mantiene fondo oscuro fijo",
+   "valores": [
+    "dark",
+    "light"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:61-63",
+     "extracto": "@media (prefers-color-scheme: dark) {\n  :root {\n    color-scheme: dark;"
+    }
+   ]
+  },
+  {
+   "id": "hover_hover",
+   "texto": "Los estados :hover solo existen con puntero que pasa por encima (@media (hover: hover)); en táctil no hay hover",
+   "valores": [
+    "hover: hover",
+    "hover: none"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:194",
+     "extracto": "@media (hover: hover) { .enviar:not(:disabled):hover { background: var(--acento); color: var(--sobre-acento); } }"
+    }
+   ]
+  },
+  {
+   "id": "alto_vista_dvh",
+   "texto": "La altura útil sale de --alto-vista: 100vh por defecto, 100dvh si el navegador lo soporta y, según el comentario, el valor medido por src/vista.ts (JavaScript) en px; varias reglas siguen en vh",
+   "valores": [
+    "dvh soportado",
+    "solo vh",
+    "medido por JS"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:127-128",
+     "extracto": ":root { --alto-vista: 100vh; }\n@supports (height: 1dvh) { :root { --alto-vista: 100dvh; } }"
+    }
+   ]
+  },
+  {
+   "id": "field_sizing",
+   "texto": "La caja de consulta usa field-sizing: content para crecer sola; navegadores sin esa propiedad la dejan en altura fija",
+   "valores": [
+    "soporta field-sizing",
+    "no soporta"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:183",
+     "extracto": ".caja-texto { width: 100%; min-height: 3.2em; max-height: 220px; field-sizing: content;"
+    }
+   ]
+  },
+  {
+   "id": "print",
+   "texto": "Al imprimir, el reporte se expande (alto automático, sin recortes): el globo y el panel pasan a flujo normal",
+   "valores": [
+    "print",
+    "screen"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:854",
+     "extracto": "@media print {"
+    }
+   ]
+  }
+ ],
+ "pantallas": [
+  {
+   "id": "portada_consulta",
+   "ruta": "/",
+   "texto": "Portada: marca, título, caja de consulta (texto libre + campo «lugar» + botón enviar), tarjetas de ejemplo y «Ver el mapa». Sobre un globo 3D con velo claro",
+   "como_llegar": [],
+   "elementos": [
+    {
+     "id": "caja_texto",
+     "selector": ".caja-texto",
+     "texto": "caja de pregunta"
+    },
+    {
+     "id": "caja_lugar",
+     "selector": ".caja-lugar input",
+     "texto": "lugar"
+    },
+    {
+     "id": "enviar",
+     "selector": ".enviar",
+     "texto": "enviar"
+    },
+    {
+     "id": "ver_mapa",
+     "selector": ".alternar-mapa-boton",
+     "texto": "Ver el mapa"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:181",
+     "extracto": ".caja { width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px; text-align: left;"
+    }
+   ]
+  },
+  {
+   "id": "reporte_panel",
+   "ruta": "/",
+   "texto": "Reporte de resultados: panel a la derecha en pantallas anchas; hoja inferior arrastrable (46 %, cerrada 48 px, completa) hasta 760 px",
+   "como_llegar": [
+    {
+     "accion": "click",
+     "selector": ".enviar"
+    }
+   ],
+   "elementos": [
+    {
+     "id": "panel",
+     "selector": ".panel-contenido",
+     "texto": "panel de resultados"
+    },
+    {
+     "id": "asa_hoja",
+     "selector": ".panel-asa",
+     "texto": "asa de la hoja"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/estilos.css:265",
+     "extracto": ".panel { position: absolute; top: 12px; right: 12px; bottom: 12px; display: flex; align-items: flex-start; gap: 8px; pointer-events: none; }"
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "Que src/vista.ts escriba --alto-vista no está en este lote: no se verificó si cubre el caso de Instagram en iOS ni qué alto queda con las reglas que siguen en vh",
+  "Si la hoja arranca cerrada, media o completa tras una consulta lo decide el JavaScript (clases hoja-cerrada y hoja-completa), fuera de este lote",
+  "Cuántas personas llegan en celular, en iOS o por Instagram depende de datos que no están en el código",
+  "Los reintentos de externo::get_json (si los hay) no se leyeron; no se sabe cuánto tarda de verdad un MINSAL caído",
+  "Tests, bench y otras hojas de estilo del lote (consultas, indice, metricas, salud) no tocan el flujo de la portada; solo se revisaron por nombre"
+ ]
+}

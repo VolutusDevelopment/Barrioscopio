@@ -1,0 +1,12 @@
+{
+  "marcas": [
+    {"id": "M36", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe"],
+     "razon": "El objetivo es ver el lugar consultado en el globo 3D, pero la persona no escribe ningún lugar (sin_lugar), así que el globo no tendría qué mostrar."},
+    {"id": "M38", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe"],
+     "razon": "El objetivo es ver el lugar consultado en el globo 3D, pero la persona no escribe ningún lugar (sin_lugar) y el globo solo recibe el lugar como dato de entrada."},
+    {"id": "M41", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe", "tipo_lugar"],
+     "razon": "Quiere ver en el globo una dirección, pero no la escribe (sin_lugar): el globo no recibiría ningún lugar que mostrar."},
+    {"id": "M44", "tipo": "improbable", "dimensiones": ["objetivo", "como_escribe"],
+     "razon": "El objetivo es ver el lugar consultado en el globo 3D, pero la persona no escribe lugar (sin_lugar), por lo que no hay nada que ubicar en el mapa."}
+  ]
+}

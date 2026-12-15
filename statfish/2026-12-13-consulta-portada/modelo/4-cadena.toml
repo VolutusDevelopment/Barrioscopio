@@ -1,0 +1,722 @@
+# La cadena de uso: desde que llega a la portada hasta que ve el reporte (y el globo, si lo buscaba).
+[cadena]
+inicio = "llegada"
+profundidad_maxima = 40
+atribuibles = ["abandono_por_friccion", "reporte_con_friccion", "mapa_con_friccion", "reporte_parcial", "mapa_parcial", "reporte_sin_mapa"]
+perdida = ["abandono_por_friccion"]
+con_friccion = { reporte = "reporte_con_friccion", mapa = "mapa_con_friccion" }
+
+[cadena.desenlaces]
+reporte = "Obtiene el reporte sin fricción"
+reporte_con_friccion = "Obtiene el reporte después de una fricción"
+reporte_parcial = "Obtiene un reporte incompleto o sin «En simple»"
+mapa = "Ve el reporte y su lugar en el globo 3D"
+mapa_con_friccion = "Ve el reporte en el globo 3D después de una fricción"
+mapa_parcial = "Ve en el globo un reporte incompleto o sin «En simple»"
+reporte_sin_mapa = "Obtiene el reporte, pero el globo 3D no abre"
+abandono_por_friccion = "Se va por una fricción del código"
+abandono = "Se va sin lograrlo, sin una fricción del código"
+
+[cadena.cumple]
+reporte = { objetivo = "obtener_reporte", ruta = "prevista" }
+reporte_con_friccion = { objetivo = "obtener_reporte", ruta = "prevista" }
+reporte_parcial = { objetivo = "obtener_reporte", ruta = "prevista" }
+reporte_sin_mapa = { objetivo = "obtener_reporte", ruta = "prevista" }
+mapa = { objetivo = "ver_reporte_en_mapa", ruta = "prevista" }
+mapa_con_friccion = { objetivo = "ver_reporte_en_mapa", ruta = "prevista" }
+mapa_parcial = { objetivo = "ver_reporte_en_mapa", ruta = "prevista" }
+
+# --- Llegada y carga ---
+[[estados]]
+id = "llegada"
+nombre = "Llegada"
+superficies = ["/"]
+  [[estados.casos]]
+  si = "sin_js"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:abandono_por_friccion"
+    accion = "sin JavaScript solo ve la pantalla de carga"
+    regla = "R1"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "carga"
+    accion = "abre la portada"
+
+[[estados]]
+id = "carga"
+nombre = "Pantalla de carga"
+superficies = ["pantalla de carga"]
+  [[estados.casos]]
+  si = "red_lenta and not p.arreglo_carga"
+    [[estados.casos.ramas]]
+    prob = "p.abandona_carga"
+    va = "FIN:abandono_por_friccion"
+    accion = "mira el logo hasta 15 s y se va"
+    regla = "R2"
+
+    [[estados.casos.ramas]]
+    prob = "1 - p.abandona_carga"
+    va = "trozo"
+    accion = "espera la pantalla de carga"
+    regla = "R2"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "trozo"
+    accion = "la portada aparece"
+
+[[estados]]
+id = "trozo"
+nombre = "El código del globo"
+superficies = ["globo 3D"]
+  [[estados.casos]]
+  si = "falla_trozo"
+    [[estados.casos.ramas]]
+    prob = "p.recarga_pantalla_blanca"
+    va = "salud"
+    accion = "la página queda en blanco y recarga"
+    regla = "R24"
+
+    [[estados.casos.ramas]]
+    prob = "1 - p.recarga_pantalla_blanca"
+    va = "FIN:abandono_por_friccion"
+    accion = "la página queda en blanco y se va"
+    regla = "R24"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "salud"
+    accion = "el globo carga"
+
+[[estados]]
+id = "salud"
+nombre = "La portada consulta /api/salud"
+superficies = ["GET /api/salud"]
+  [[estados.ramas]]
+  prob = "1 - p.falla_salud"
+  va = "entrada"
+  accion = "la API responde"
+
+  [[estados.ramas]]
+  prob = "p.falla_salud"
+  va = "sin_api"
+  accion = "/api/salud no responde"
+  arco = "salud no responde"
+
+[[estados]]
+id = "sin_api"
+nombre = "Sin API: «Investigar» apagado"
+superficies = ["caja de consulta"]
+locales = { tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)" }
+  [[estados.casos]]
+  si = "p.arreglo_aviso_salud"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "entrada"
+    accion = "la portada reintenta sola y sigue"
+
+  [[estados.casos]]
+  locales = { r = "min(1, p.recarga_sin_api * tec)" }
+    [[estados.casos.ramas]]
+    prob = "r"
+    va = "entrada"
+    accion = "ve el botón apagado y «Corre pnpm dev», y recarga"
+    regla = "R3"
+
+    [[estados.casos.ramas]]
+    prob = "1 - r"
+    va = "FIN:abandono_por_friccion"
+    accion = "ve el botón apagado y «Corre pnpm dev», y se va"
+    regla = "R3"
+
+# --- Por dónde entra ---
+[[estados]]
+id = "entrada"
+nombre = "Por dónde entra"
+  [[estados.casos]]
+  si = "entrada == 'enlace_consulta'"
+    [[estados.casos.ramas]]
+    prob = "1 - p.enlace_incompleto"
+    va = "envio"
+    con = { via = "'enlace'" }
+    accion = "el enlace con lugar y pregunta corre la consulta solo"
+
+    [[estados.casos.ramas]]
+    si = "portada == 'agente'"
+    prob = "p.enlace_incompleto"
+    va = "agente"
+    accion = "el enlace trae solo una parte y la portada con AnIA lo ignora"
+    regla = "R21"
+
+    [[estados.casos.ramas]]
+    si = "portada == 'caja'"
+    prob = "p.enlace_incompleto"
+    va = "caja"
+    accion = "el enlace trae solo una parte y queda escrita en la caja"
+
+  [[estados.casos]]
+  si = "entrada == 'enlace_mapa' and sin_webgl"
+    [[estados.casos.ramas]]
+    prob = "p.vuelve_inicio"
+    va = "portada"
+    accion = "queda en modo mapa sin caja ni «Volver al chat», y logra volver"
+    regla = "R20"
+
+    [[estados.casos.ramas]]
+    prob = "1 - p.vuelve_inicio"
+    va = "FIN:abandono_por_friccion"
+    accion = "queda en modo mapa sin caja ni «Volver al chat», y se va"
+    regla = "R20"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "portada"
+    accion = "{'toca «Volver al chat»' if entrada == 'enlace_mapa' else 'llega a la portada'}"
+    arco = "llega a la portada"
+
+[[estados]]
+id = "portada"
+nombre = "Portada"
+superficies = ["/"]
+  [[estados.ramas]]
+  si = "portada == 'agente' and not salud_tarde"
+  prob = "1.0"
+  va = "agente"
+  accion = "ve la portada con AnIA"
+
+  [[estados.ramas]]
+  si = "portada == 'agente' and salud_tarde"
+  prob = "p.reescribe_tras_cambio"
+  va = "agente"
+  accion = "empezó a escribir en la caja, cambia a AnIA y lo vuelve a escribir"
+  regla = "R23"
+
+  [[estados.ramas]]
+  si = "portada == 'agente' and salud_tarde"
+  prob = "1 - p.reescribe_tras_cambio"
+  va = "FIN:abandono_por_friccion"
+  accion = "empezó a escribir en la caja, cambia a AnIA y se va"
+  regla = "R23"
+
+  [[estados.ramas]]
+  si = "portada == 'caja'"
+  prob = "1.0"
+  va = "caja"
+  accion = "ve la caja de consulta"
+
+# --- La caja de consulta ---
+[[estados]]
+id = "caja"
+nombre = "Caja de consulta"
+args = ["zoom"]
+por_defecto = { zoom = 0 }
+superficies = ["caja de consulta"]
+locales = { tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)" }
+  [[estados.casos]]
+  si = "zoom == 0 and sistema == 'ios' and como_escribe in ('completo', 'solo_lugar')"
+    [[estados.casos.ramas]]
+    prob = "1 - p.abandona_zoom"
+    va = "caja"
+    con = { zoom = "1" }
+    accion = "toca el campo del lugar, la página se amplía y la achica"
+    regla = "R26"
+
+    [[estados.casos.ramas]]
+    prob = "p.abandona_zoom"
+    va = "FIN:abandono_por_friccion"
+    accion = "toca el campo del lugar, la página se amplía y se va"
+    regla = "R26"
+
+  [[estados.casos]]
+  si = "como_escribe == 'solo_lugar' and not p.arreglo_solo_lugar"
+  locales = { a = "min(1, p.agrega_pregunta * tec)" }
+    [[estados.casos.ramas]]
+    prob = "a"
+    va = "boton"
+    accion = "escribe solo su comuna, ve el botón apagado y agrega una pregunta"
+    regla = "R4"
+
+    [[estados.casos.ramas]]
+    prob = "1 - a"
+    va = "FIN:abandono_por_friccion"
+    accion = "escribe solo su comuna, ve el botón apagado y se va"
+    regla = "R4"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "boton"
+    accion = "escribe su consulta"
+
+[[estados]]
+id = "boton"
+nombre = "Enviar la consulta"
+superficies = ["caja de consulta"]
+[estados.locales]
+tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
+q = "1 - (1 - min(1, p.ve_flecha_junto * tec)) * (1 - min(1, v.inicio.investigar * tec)) * (1 - p.usa_enter)"
+  [[estados.ramas]]
+  prob = "q"
+  va = "envio"
+  con = { via = "'caja'" }
+  accion = "toca «Investigar» o envía con Enter"
+
+  [[estados.ramas]]
+  prob = "1 - q"
+  va = "FIN:abandono"
+  accion = "no da con cómo enviar y se va"
+
+# --- La portada con AnIA ---
+[[estados]]
+id = "agente"
+nombre = "Portada con AnIA"
+superficies = ["/"]
+locales = { m = "p.quiere_voz * p.falla_microfono" }
+  [[estados.ramas]]
+  prob = "1 - m"
+  va = "sesion_agente"
+  accion = "le escribe (o le habla) a AnIA"
+
+  [[estados.ramas]]
+  prob = "m * p.escribe_tras_mic"
+  va = "sesion_agente"
+  accion = "el micrófono no abre y le escribe"
+  regla = "R7"
+
+  [[estados.ramas]]
+  prob = "m * (1 - p.escribe_tras_mic)"
+  va = "FIN:abandono_por_friccion"
+  accion = "el micrófono no abre y se va"
+  regla = "R7"
+
+[[estados]]
+id = "sesion_agente"
+nombre = "Conversación con AnIA"
+superficies = ["GET /api/voz/sesion"]
+locales = { fs = "p.falla_sesion_agente", inv = "p.agente_investiga" }
+  [[estados.ramas]]
+  prob = "(1 - fs) * inv"
+  va = "envio"
+  con = { via = "'agente'" }
+  accion = "AnIA lanza la investigación"
+
+  [[estados.ramas]]
+  prob = "(1 - fs) * (1 - inv)"
+  va = "FIN:abandono_por_friccion"
+  accion = "AnIA conversa pero no lanza la investigación, y se va"
+  regla = "R5"
+
+  [[estados.ramas]]
+  prob = "fs"
+  va = "directo_agente"
+  accion = "la conversación con AnIA no se abre"
+  regla = "R6"
+
+[[estados]]
+id = "directo_agente"
+nombre = "AnIA en error"
+superficies = ["/"]
+locales = { tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)" }
+  [[estados.ramas]]
+  prob = "min(1, p.usa_directo * tec)"
+  va = "envio"
+  con = { via = "'directo'" }
+  accion = "toca «Buscar sin el agente»"
+  regla = "R6"
+
+  [[estados.ramas]]
+  prob = "1 - min(1, p.usa_directo * tec)"
+  va = "FIN:abandono_por_friccion"
+  accion = "no ve cómo seguir y se va"
+  regla = "R6"
+
+# --- El envío ---
+[[estados]]
+id = "envio"
+nombre = "POST /api/investigar"
+args = ["via"]
+por_defecto = { via = "caja" }
+superficies = ["POST /api/investigar"]
+locales = { t = "p.tope_ip", s = "p.falla_servidor" }
+  [[estados.ramas]]
+  prob = "(1 - t) * (1 - s)"
+  va = "alcance"
+  con = { via = "via" }
+  accion = "la API acepta la consulta"
+
+  [[estados.ramas]]
+  prob = "t"
+  va = "tras_tope"
+  con = { via = "via" }
+  accion = "429: «Hiciste muchas consultas seguidas»"
+  regla = "R8"
+
+  [[estados.ramas]]
+  prob = "(1 - t) * s"
+  va = "tras_502"
+  con = { via = "via" }
+  accion = "502: «El servidor no respondió»"
+  regla = "R9"
+
+[[estados]]
+id = "tras_tope"
+nombre = "Tras el tope por IP"
+args = ["via"]
+por_defecto = { via = "caja" }
+  [[estados.ramas]]
+  prob = "p.espera_tope"
+  va = "alcance"
+  con = { via = "via" }
+  accion = "espera unos minutos y vuelve a enviar"
+  regla = "R8"
+
+  [[estados.ramas]]
+  prob = "1 - p.espera_tope"
+  va = "FIN:abandono_por_friccion"
+  accion = "no espera y se va"
+  regla = "R8"
+
+[[estados]]
+id = "tras_502"
+nombre = "Tras el 502"
+args = ["via"]
+por_defecto = { via = "caja" }
+locales = { r = "p.reintenta_urgente if necesidad == 'plazo' else p.reintenta" }
+  [[estados.ramas]]
+  prob = "r"
+  va = "alcance"
+  con = { via = "via" }
+  accion = "vuelve a enviar"
+  regla = "R9"
+
+  [[estados.ramas]]
+  prob = "1 - r"
+  va = "FIN:abandono_por_friccion"
+  accion = "no vuelve a intentar"
+  regla = "R9"
+
+# --- Ubicar el lugar ---
+[[estados]]
+id = "alcance"
+nombre = "Clasificar la pregunta"
+args = ["via"]
+por_defecto = { via = "caja" }
+superficies = ["POST /api/investigar"]
+  [[estados.ramas]]
+  prob = "1 - p.fuera_alcance"
+  va = "lugar"
+  con = { via = "via" }
+  accion = "la pregunta está dentro del alcance"
+
+  [[estados.ramas]]
+  prob = "p.fuera_alcance * p.reformula_alcance"
+  va = "lugar"
+  con = { via = "via" }
+  accion = "«Fuera de alcance»: reformula la pregunta"
+  regla = "R14"
+
+  [[estados.ramas]]
+  prob = "p.fuera_alcance * (1 - p.reformula_alcance)"
+  va = "FIN:abandono_por_friccion"
+  accion = "«Fuera de alcance»: se va"
+  regla = "R14"
+
+[[estados]]
+id = "lugar"
+nombre = "¿Viene el lugar?"
+args = ["via"]
+por_defecto = { via = "caja" }
+superficies = ["POST /api/investigar"]
+  # Sin lugar en la caja ni en el texto: aclaración «¿Dónde?».
+  [[estados.casos]]
+  si = "via in ('caja', 'directo') and como_escribe == 'sin_lugar'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "aclaracion"
+    accion = "no escribió ningún lugar: «¿Dónde?»"
+    regla = "R10"
+
+  # El lugar va dentro del texto: la clasificación tiene que sacarlo de ahí.
+  [[estados.casos]]
+  si = "via == 'directo' or (via == 'caja' and como_escribe == 'lugar_en_pregunta')"
+    [[estados.casos.ramas]]
+    prob = "p.deduce_lugar"
+    va = "geocodifica"
+    accion = "la clasificación saca el lugar del texto"
+
+    [[estados.casos.ramas]]
+    prob = "1 - p.deduce_lugar"
+    va = "aclaracion"
+    accion = "la clasificación no saca el lugar del texto: «¿Dónde?»"
+    regla = "R10"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "geocodifica"
+    accion = "el lugar viene en su campo"
+
+[[estados]]
+id = "aclaracion"
+nombre = "Aclaración: «¿Dónde?»"
+superficies = ["reporte"]
+locales = { r = "min(1, p.resuelve_aclaracion * (p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)))" }
+  [[estados.ramas]]
+  prob = "r"
+  va = "geocodifica"
+  accion = "vuelve a enviar con el lugar"
+  regla = "R10"
+
+  [[estados.ramas]]
+  prob = "1 - r"
+  va = "FIN:abandono_por_friccion"
+  accion = "no vuelve a enviar"
+  regla = "R10"
+
+[[estados]]
+id = "geocodifica"
+nombre = "Ubicar el lugar (Nominatim)"
+superficies = ["Nominatim"]
+locales = { nc = "p.nominatim_cae" }
+  [[estados.casos]]
+  si = "tipo_lugar == 'relativo'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "reformula"
+    accion = "«puede estar en cualquier parte de Chile»"
+    con = { causa = "'R11'" }
+    regla = "R11"
+
+  [[estados.casos]]
+  si = "tipo_lugar == 'direccion'"
+  locales = { ne = "p.no_encuentra_dir" }
+    [[estados.casos.ramas]]
+    prob = "(1 - nc) * (1 - ne)"
+    va = "precarga"
+    accion = "ubica la dirección"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - nc) * ne"
+    va = "reformula"
+    con = { causa = "'R12'" }
+    accion = "«No encontramos la dirección en Chile»"
+    regla = "R12"
+
+    [[estados.casos.ramas]]
+    prob = "nc"
+    va = "nominatim_cae"
+    accion = "OpenStreetMap no responde"
+    regla = "R13"
+
+  [[estados.casos]]
+  locales = { ne = "p.no_encuentra_comuna", amb = "p.comuna_ambigua" }
+    [[estados.casos.ramas]]
+    prob = "(1 - nc) * (1 - ne) * (1 - amb)"
+    va = "precarga"
+    accion = "ubica la comuna"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - nc) * ne"
+    va = "reformula"
+    con = { causa = "'R12'" }
+    accion = "«No encontramos la comuna en Chile»"
+    regla = "R12"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - nc) * (1 - ne) * amb"
+    va = "opciones"
+    accion = "el lugar es ambiguo: aclaración con opciones"
+    regla = "R10"
+
+    [[estados.casos.ramas]]
+    prob = "nc"
+    va = "nominatim_cae"
+    accion = "OpenStreetMap no responde"
+    regla = "R13"
+
+[[estados]]
+id = "precarga"
+nombre = "¿Hay precarga para el lugar?"
+superficies = ["POST /api/investigar"]
+  [[estados.casos]]
+  si = "nombre_no_calza"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "reformula"
+    con = { causa = "'R22'" }
+    accion = "«Este sitio responde solo sobre las comunas que ya tenemos cargadas»"
+    regla = "R22"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "investiga"
+    accion = "hay precarga para su comuna"
+
+[[estados]]
+id = "reformula"
+nombre = "Reescribir el lugar"
+args = ["causa"]
+por_defecto = { causa = "R12" }
+locales = { r = "min(1, p.reformula * (p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)))" }
+  [[estados.ramas]]
+  prob = "r"
+  va = "investiga"
+  accion = "reescribe el lugar y envía"
+  regla = "{causa}"
+
+  [[estados.ramas]]
+  prob = "1 - r"
+  va = "FIN:abandono_por_friccion"
+  accion = "no reescribe el lugar"
+  regla = "{causa}"
+
+[[estados]]
+id = "nominatim_cae"
+nombre = "OpenStreetMap no respondió"
+locales = { r = "p.reintenta_urgente if necesidad == 'plazo' else p.reintenta" }
+  [[estados.ramas]]
+  prob = "r"
+  va = "investiga"
+  accion = "vuelve a enviar"
+  regla = "R13"
+
+  [[estados.ramas]]
+  prob = "1 - r"
+  va = "FIN:abandono_por_friccion"
+  accion = "no vuelve a intentar"
+  regla = "R13"
+
+[[estados]]
+id = "opciones"
+nombre = "Aclaración con opciones"
+superficies = ["reporte"]
+  [[estados.ramas]]
+  prob = "p.elige_opcion"
+  va = "investiga"
+  accion = "elige una opción"
+  regla = "R10"
+
+  [[estados.ramas]]
+  prob = "1 - p.elige_opcion"
+  va = "FIN:abandono_por_friccion"
+  accion = "su lugar no está entre las opciones y se va"
+  regla = "R10"
+
+# --- La investigación ---
+[[estados]]
+id = "investiga"
+nombre = "La investigación"
+superficies = ["POST /api/investigar"]
+locales = { c = "p.corte_stream", l = "p.espera_larga", ab = "p.abandona_espera * (0.5 if necesidad == 'plazo' else 1)" }
+  [[estados.ramas]]
+  prob = "(1 - c) * (1 - l)"
+  va = "reporte"
+  accion = "la investigación termina"
+
+  [[estados.ramas]]
+  prob = "(1 - c) * l * (1 - ab)"
+  va = "reporte"
+  accion = "espera más de 40 s y llega el reporte"
+  regla = "R16"
+
+  [[estados.ramas]]
+  prob = "(1 - c) * l * ab"
+  va = "FIN:abandono_por_friccion"
+  accion = "espera más de 40 s y se va"
+  regla = "R16"
+
+  [[estados.ramas]]
+  prob = "c"
+  va = "tras_corte"
+  accion = "la investigación se corta antes de la ficha"
+  regla = "R15"
+
+[[estados]]
+id = "tras_corte"
+nombre = "Tras el corte"
+locales = { r = "p.reintenta_urgente if necesidad == 'plazo' else p.reintenta" }
+  [[estados.ramas]]
+  prob = "r"
+  va = "reporte"
+  accion = "vuelve a enviar y llega el reporte"
+  regla = "R15"
+
+  [[estados.ramas]]
+  prob = "1 - r"
+  va = "FIN:abandono_por_friccion"
+  accion = "no vuelve a intentar"
+  regla = "R15"
+
+# --- El reporte ---
+[[estados]]
+id = "reporte"
+nombre = "El reporte"
+superficies = ["reporte"]
+locales = { fx = "p.fuente_falla", se = "p.sin_explicacion" }
+  [[estados.casos]]
+  si = "sin_almacenamiento"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:abandono_por_friccion"
+    accion = "la pantalla se cae al montar «Toma acción» y no ve el reporte"
+    regla = "R25"
+
+  [[estados.casos]]
+  si = "objetivo == 'ver_reporte_en_mapa' and not sin_webgl and pierde_contexto"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:reporte_sin_mapa"
+    accion = "ve el reporte, pero el globo se detiene con un error de WebGL"
+    regla = "R27"
+
+  [[estados.casos]]
+  si = "objetivo == 'ver_reporte_en_mapa' and sin_webgl"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:reporte_sin_mapa"
+    accion = "ve el reporte, pero el globo 3D no abre"
+    regla = "R19"
+
+  [[estados.casos]]
+  si = "objetivo == 'ver_reporte_en_mapa'"
+    [[estados.casos.ramas]]
+    prob = "(1 - fx) * (1 - se)"
+    va = "FIN:mapa"
+    accion = "ve el reporte y el lugar en el globo"
+
+    [[estados.casos.ramas]]
+    prob = "fx"
+    va = "FIN:mapa_parcial"
+    accion = "una fuente no respondió y el reporte sale incompleto"
+    regla = "R17"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - fx) * se"
+    va = "FIN:mapa_parcial"
+    accion = "el reporte sale sin «En simple»"
+    regla = "R18"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "(1 - fx) * (1 - se)"
+    va = "FIN:reporte"
+    accion = "ve el reporte"
+
+    [[estados.casos.ramas]]
+    prob = "fx"
+    va = "FIN:reporte_parcial"
+    accion = "una fuente no respondió y el reporte sale incompleto"
+    regla = "R17"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - fx) * se"
+    va = "FIN:reporte_parcial"
+    accion = "el reporte sale sin «En simple»"
+    regla = "R18"

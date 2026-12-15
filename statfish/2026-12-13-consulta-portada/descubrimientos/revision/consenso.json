@@ -1,0 +1,72 @@
+{
+ "jueces": 3,
+ "minimo": 2,
+ "marcas": [
+  {
+   "id": "M36",
+   "jueces": [
+    "k1",
+    "k3"
+   ],
+   "dimensiones": [
+    "objetivo",
+    "como_escribe"
+   ],
+   "razones": [
+    "k1: El objetivo es ver el lugar consultado en el globo 3D, pero la persona no escribe ningún lugar (sin_lugar), así que el globo no tendría qué mostrar.",
+    "k3: El objetivo es ver en el globo el lugar consultado, pero la persona escribe la consulta sin lugar, así que no habría nada que ubicar en el globo."
+   ],
+   "tipo": "improbable"
+  },
+  {
+   "id": "M38",
+   "jueces": [
+    "k1",
+    "k3"
+   ],
+   "dimensiones": [
+    "objetivo",
+    "como_escribe"
+   ],
+   "razones": [
+    "k1: El objetivo es ver el lugar consultado en el globo 3D, pero la persona no escribe ningún lugar (sin_lugar) y el globo solo recibe el lugar como dato de entrada.",
+    "k3: El objetivo es ver en el globo el lugar consultado, pero la persona escribe la consulta sin lugar, así que no habría nada que ubicar en el globo."
+   ],
+   "tipo": "improbable"
+  },
+  {
+   "id": "M41",
+   "jueces": [
+    "k1",
+    "k3"
+   ],
+   "dimensiones": [
+    "objetivo",
+    "como_escribe",
+    "tipo_lugar"
+   ],
+   "razones": [
+    "k1: Quiere ver en el globo una dirección, pero no la escribe (sin_lugar): el globo no recibiría ningún lugar que mostrar.",
+    "k3: Quiere ver una dirección en el globo pero escribe la consulta sin lugar; tipo de lugar y forma de escribir se contradicen y no se ubicaría nada."
+   ],
+   "tipo": "improbable"
+  },
+  {
+   "id": "M44",
+   "jueces": [
+    "k1",
+    "k3"
+   ],
+   "dimensiones": [
+    "objetivo",
+    "como_escribe",
+    "tipo_lugar"
+   ],
+   "razones": [
+    "k1: El objetivo es ver el lugar consultado en el globo 3D, pero la persona no escribe lugar (sin_lugar), por lo que no hay nada que ubicar en el mapa.",
+    "k3: El objetivo es ver el lugar consultado en el globo, pero no escribe lugar (y el lugar relativo no lo ubica OpenStreetMap), así que no habría nada que mostrar."
+   ],
+   "tipo": "improbable"
+  }
+ ]
+}

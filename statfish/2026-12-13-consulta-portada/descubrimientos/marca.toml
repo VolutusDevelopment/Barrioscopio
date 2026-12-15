@@ -1,0 +1,17 @@
+# La marca: tono, colores, tipografías y logo.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[marca]]
+campo = "colores"
+valor = "amarillo #ffd60a sobre fondo oscuro #141414"
+evidencia = [{ cita = "dashboard/index.html:13", extracto = "<meta name=\"theme-color\" content=\"#ffd60a\" />" }]
+
+[[marca]]
+campo = "voz"
+valor = "cercana y simple, en segunda persona, sin jerga"
+evidencia = [{ cita = "dashboard/src/App.tsx:454", extracto = "<p className=\"inicio-bajada\">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>" }, { cita = "dashboard/src/componentes/Inicio.tsx:126", extracto = "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>" }]
+
+[[marca]]
+campo = "voz"
+valor = "tuteo, cercano y sencillo: «Cuéntanos qué te preocupa… te lo explicamos en simple»"
+evidencia = [{ cita = "dashboard/src/componentes/Inicio.tsx:126", extracto = "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>" }]

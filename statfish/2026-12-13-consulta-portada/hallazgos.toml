@@ -1,0 +1,709 @@
+# Hallazgos de la corrida. Las cifras van con marcadores y describen el modelo, no el mercado.
+
+[[hallazgos]]
+id = "H-R5"
+regla = "R5"
+clase = "falla"
+titulo = "Con AnIA en la portada, la consulta escrita no siempre lanza la investigación"
+estado = "issue #169"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" },
+  { cita = "dashboard/src/App.tsx:447", extracto = "{conAgente ? (" },
+]
+resumen = "{{reglas.R5.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R5.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Mientras quedan conversaciones de AnIA en el día (`salud.voz`), la portada es la conversación con AnIA (`dashboard/src/App.tsx:229`) y lo que la persona escribe va a AnIA, no a `POST /api/investigar` (`App.tsx:457-458`). El reporte solo llega si AnIA decide llamar a su herramienta `investigar`. Quien vino a escribir su comuna y su pregunta puede quedarse conversando sin reporte.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R5.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R5.friccion|mil:1}} lo logran después de tropezar. Con el arreglo, la pérdida total por el código bajaría de {{hipotesis.base.perdida|pct}} a {{hipotesis.h_agente_directo.perdida|pct}}, y quienes obtienen el reporte subirían de {{hipotesis.base.obtiene_reporte|pct}} a {{hipotesis.h_agente_directo.obtiene_reporte|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+Que la caja de la portada con AnIA lance la investigación directo con lo escrito, y que AnIA acompañe el reporte en vez de decidir si se hace.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R2"
+regla = "R2"
+clase = "confuso"
+titulo = "La pantalla de carga tapa la caja de consulta hasta 15 s mientras carga el globo"
+estado = "issue #170"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/carga.ts:6-8", extracto = "const MINIMO_MS = 1200;\nconst MAXIMO_MS = 15000;\nconst SALIDA_MS = 500; // lo que dura el fundido de index.html (.carga-fuera)" },
+  { cita = "dashboard/src/carga.ts:19-23", extracto = "window.setTimeout(() => {\n    document.documentElement.classList.remove(\"cargando\"); // las animaciones de entrada de la app parten ahora\n    pantalla.classList.add(\"carga-fuera\");\n    window.setTimeout(() => pantalla.remove(), SALIDA_MS);\n  }, falta);" },
+]
+resumen = "{{reglas.R2.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R2.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+La pantalla de carga cubre toda la portada, caja incluida, hasta que el globo trae su primera vista o pasan 15 s (`dashboard/src/carga.ts:26`). Con una red lenta, la persona mira «Cargando el mapa de Chile…» sin poder escribir, y nada le dice cuánto falta.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R2.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R2.friccion|mil:1}} lo logran después de tropezar. Con el arreglo, la pérdida total por el código bajaría de {{hipotesis.base.perdida|pct}} a {{hipotesis.h_carga.perdida|pct}}, y quienes obtienen el reporte subirían de {{hipotesis.base.obtiene_reporte|pct}} a {{hipotesis.h_carga.obtiene_reporte|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+Mostrar la caja de consulta apenas carga la app y dejar que el globo termine detrás.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R16"
+regla = "R16"
+clase = "funcion_que_falta"
+titulo = "La investigación no tiene tiempo máximo: una fuente lenta deja la pantalla esperando"
+estado = "issue #171"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/investigar.py:355-358", extracto = "    with ThreadPoolExecutor(max_workers=len(tareas)) as pool:\n        inicio = time.monotonic()\n        futuros = {pool.submit(t[2][0], *t[2][1:]): t for t in tareas}\n        for futuro in as_completed(futuros):" },
+  { cita = "hif/zona/llm.py:148", extracto = "        h.timeout = 120.0" },
+]
+resumen = "{{reglas.R16.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R16.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+La etapa 2 espera a todas las fuentes en paralelo y cada una tiene su propio timeout (25 s; 120 s la IA), sin un tope global (`hif/zona/investigar.py:355-358`). Entre Rust y Python tampoco hay tiempo límite de lectura (`api-rust/src/main.rs:166-172`).
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R16.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R16.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Un tope global (por ejemplo 30 s) que entregue el reporte con lo que llegó y marque las fuentes pendientes.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R14"
+regla = "R14"
+clase = "confuso"
+titulo = "Una pregunta «fuera de alcance» deja a la persona sin el reporte de su lugar"
+estado = "issue #172"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/investigar.py:310-313", extracto = "    if c.tipo == \"fuera_de_alcance\":\n        yield _evento(\"fuera_de_alcance\", mensaje=FUERA_DE_ALCANCE)\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return" },
+  { cita = "hif/zona/investigar.py:47-49", extracto = "FUERA_DE_ALCANCE = (\"Eso no lo podemos responder: no damos precios ni plusvalía, no damos veredictos legales sobre \"\n                    \"casos personales y no opinamos de política." },
+]
+resumen = "{{reglas.R14.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R14.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Si la clasificación marca la pregunta fuera de alcance (precios, plusvalía, veredictos legales, política), la consulta termina en la tarjeta «Fuera de alcance» sin reporte (`hif/zona/investigar.py:310-313`, `dashboard/src/estado.ts:84-85`), aunque el lugar estaba bien escrito. Sin IA, la clasificación es por palabras clave.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R14.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R14.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Entregar igual el reporte básico del lugar y decir qué parte de la pregunta no se puede responder.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R11"
+regla = "R11"
+clase = "confuso"
+titulo = "Un lugar como «cerca del aeropuerto» no se ubica y la consulta termina en error"
+estado = "issue #173"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/recolectar.py:336-338", extracto = "        if not ref.es_nombre_propio(referencia):\n            raise SinLugar(f\"«{texto}» puede estar en cualquier parte de Chile. Dinos la comuna o el sector: por \"\n                           f\"ejemplo, «Quilicura, {relacion} {referencia}».\")" },
+]
+resumen = "{{reglas.R11.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R11.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Un lugar relativo sin nombre propio no se ubica: «puede estar en cualquier parte de Chile. Dinos la comuna o el sector» (`hif/zona/recolectar.py:336-338`). La persona tiene que reescribir y volver a enviar, y el reintento gasta cupo del tope por IP.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R11.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R11.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Pedir la comuna en la misma pantalla (una aclaración con campo) en vez de terminar en error.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R12"
+regla = "R12"
+clase = "funcion_que_falta"
+titulo = "Si OpenStreetMap no encuentra la dirección, la consulta termina sin sugerencias"
+estado = "issue #174"
+perfiles = ["P3"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/recolectar.py:197-198", extracto = "    if not resultados:\n        raise SinLugar(f\"No encontramos «{texto}» en Chile. Prueba con calle y número, o con el nombre de la comuna.\")" },
+  { cita = "hif/zona/investigar.py:326-330", extracto = "    try:\n        ubicado = recolectar.geocodificar(c.lugar)\n    except recolectar.SinLugar as exc:\n        yield _evento(\"error\", mensaje=str(exc))\n        return" },
+]
+resumen = "{{reglas.R12.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R12.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Si Nominatim no encuentra la dirección o la comuna en Chile, la investigación se corta con «No encontramos «X» en Chile. Prueba con calle y número, o con el nombre de la comuna.» (`hif/zona/recolectar.py:197-198`), sin proponer lugares parecidos.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R12.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R12.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Ofrecer las coincidencias cercanas de Nominatim o las comunas con nombre parecido como opciones.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R4"
+regla = "R4"
+clase = "confuso"
+titulo = "Con solo la comuna escrita, «Investigar» queda apagado sin explicar que falta la pregunta"
+estado = "issue #175"
+perfiles = ["P2"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" },
+  { cita = "dashboard/src/componentes/Inicio.tsx:146", extracto = "<button className=\"enviar\" type=\"submit\" disabled={!listo} aria-label=\"Investigar\">" },
+]
+resumen = "{{reglas.R4.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R4.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+El campo del lugar dice «(opcional)» (`dashboard/src/componentes/Inicio.tsx:144`) y el botón solo se enciende con una pregunta (`Inicio.tsx:116`). Quien escribe solo su comuna ve el botón apagado y nada le dice por qué. Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R4.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R4.friccion|mil:1}} lo logran después de tropezar. Con el arreglo, la pérdida total por el código bajaría de {{hipotesis.base.perdida|pct}} a {{hipotesis.h_solo_lugar.perdida|pct}}, y quienes obtienen el reporte subirían de {{hipotesis.base.obtiene_reporte|pct}} a {{hipotesis.h_solo_lugar.obtiene_reporte|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+Aceptar la consulta con solo el lugar, con una pregunta por defecto («¿Qué viene cerca?»), o decir junto al botón que falta la pregunta.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R10"
+regla = "R10"
+clase = "confuso"
+titulo = "La aclaración «¿Dónde?» detiene la consulta y obliga a enviarla de nuevo"
+estado = "issue #176"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/investigar.py:314-319", extracto = "    if not c.lugar:\n        yield _evento(\"aclaracion\", campo=\"lugar\", bloquea=True,\n                      pregunta=\"¿Dónde? Escribe una dirección, un sector o una comuna.\",\n                      opciones=_opciones_lugar())\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return" },
+  { cita = "hif/zona/clasificar.py:68", extracto = "    return m.group(1) if m else \"\"" },
+]
+resumen = "{{reglas.R10.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R10.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Sin lugar, o con uno ambiguo, la investigación se detiene con una aclaración bloqueante (`hif/zona/investigar.py:314-319`). Las opciones son chips cerrados y no hay campo para escribir otro lugar (`dashboard/src/componentes/Recorrido.tsx:11`). Comprobado en el navegador: sin reporte y sin un campo para responder.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R10.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R10.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Un campo para escribir el lugar dentro de la aclaración, que relance la consulta sin volver a la caja.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R3"
+regla = "R3"
+clase = "falla"
+titulo = "Si /api/salud falla una vez, «Investigar» queda apagado hasta recargar, con un aviso para desarrolladores"
+estado = "issue #177"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/App.tsx:138", extracto = "pedirSalud().then(setSalud).catch(() => setSinApi(true));" },
+  { cita = "dashboard/src/componentes/Inicio.tsx:154-157", extracto = "{sinApi && (\n        <p className=\"aviso inicio-aviso\">\n          No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>." },
+]
+resumen = "{{reglas.R3.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R3.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Si la carga de `/api/salud` falla, aunque sea un corte pasajero, `sinApi` queda verdadero y el botón se apaga hasta recargar (`dashboard/src/App.tsx:138-139`). El aviso dice «No hay conexión con la API. Corre pnpm dev en dashboard/», un texto para quien desarrolla. Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R3.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R3.friccion|mil:1}} lo logran después de tropezar. Con el arreglo, la pérdida total por el código bajaría de {{hipotesis.base.perdida|pct}} a {{hipotesis.h_salud.perdida|pct}}, y quienes obtienen el reporte subirían de {{hipotesis.base.obtiene_reporte|pct}} a {{hipotesis.h_salud.obtiene_reporte|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+Reintentar `/api/salud` solo y, mientras tanto, mostrar un aviso para el público («Estamos reconectando…»).
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R8"
+regla = "R8"
+clase = "confuso"
+titulo = "El tope de 20 consultas por IP cuenta también las que terminan en aclaración o error"
+estado = "issue #178"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/api.py:145-146", extracto = "    if publico.limitado(request):\n        return _demasiadas()" },
+  { cita = "hif/zona/api.py:121-122", extracto = "def _demasiadas() -> JSONResponse:\n    return JSONResponse({\"error\": publico.DEMASIADAS}, status_code=429, headers={\"Retry-After\": str(publico.VENTANA_S)})" },
+]
+resumen = "{{reglas.R8.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R8.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+En el sitio público cada IP tiene 20 consultas cada 10 minutos (`hif/zona/api.py:145-146`). El cupo se descuenta antes de ubicar el lugar (`hif/zona/publico.py:125`), así que cada reintento tras «No encontramos…» o una aclaración gasta cupo, y quien comparte IP (CGNAT móvil, oficina, universidad) comparte el tope. Comprobado en el navegador: con un 429 no hay reporte.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R8.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R8.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+No descontar las consultas que terminan en aclaración o error, y decir cuántos minutos faltan.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R9"
+regla = "R9"
+clase = "confuso"
+titulo = "Un 502 al enviar la consulta pierde el intento sin reintento automático"
+estado = "issue #179"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/worker/index.js:31-35", extracto = "    } catch (error) {\n      console.error(\"La API no respondió\", destino.pathname, error);\n      return Response.json({ error: \"El servidor de datos no responde ahora. Intenta de nuevo en un momento.\" },\n        { status: 502 });\n    }" },
+  { cita = "api-rust/src/proxy.rs:62-69", extracto = "let respuesta = match pedido.send().await {\n        Ok(r) => r,\n        Err(error) => {\n            tracing::warn!(%error, ruta, \"la API de Python no respondió\");\n            let mut r = (\n                StatusCode::BAD_GATEWAY,\n                Json(json!({\"error\": \"El servidor no respondió. Intenta de nuevo en unos segundos.\"}))," },
+]
+resumen = "{{reglas.R9.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R9.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Si la API no responde, `POST /api/investigar` devuelve 502 (`api-rust/src/proxy.rs:62-69`, `dashboard/worker/index.js:31-35`) y la persona tiene que volver a enviar. Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R9.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R9.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Un reintento automático con espera corta, o un botón «Reintentar» junto al aviso.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R15"
+regla = "R15"
+clase = "falla"
+titulo = "Si el flujo de la investigación se corta, queda el error sin reporte ni reintento"
+estado = "issue #180"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/api.ts:76-80", extracto = "const lineas = resto.split(\"\\n\");\n    resto = lineas.pop() ?? \"\";\n    for (const linea of lineas) if (linea.trim()) alEvento(JSON.parse(linea));\n  }\n  if (resto.trim()) alEvento(JSON.parse(resto));" },
+  { cita = "dashboard/src/investigaciones.ts:99", extracto = "if (final.fase === \"corriendo\") aplicar({ tipo: \"fallo\", mensaje: \"La investigación se cortó antes de terminar.\" });" },
+]
+resumen = "{{reglas.R15.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R15.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Si el NDJSON se corta antes del evento `fin`, o el motor da una excepción, la investigación queda en error (`dashboard/src/api.ts:76-80`, `hif/zona/api.py:158-164`). Si Python se cae a mitad, Rust ya mandó el 200 y el cuerpo se corta sin línea de error (`api-rust/src/proxy.rs:76-82`). Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R15.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R15.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Reintentar la consulta una vez cuando el flujo se corta, y mostrar un botón «Reintentar».
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R18"
+regla = "R18"
+clase = "confuso"
+titulo = "Sin IA disponible el reporte sale sin respuesta redactada"
+estado = "issue #181"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/investigar.py:239-242", extracto = "def explicar(c: Clasificacion, ficha: Ficha, uso: llm.Uso | None = None) -> dict[str, Any]:\n    if not llm.disponible():\n        log.warning(\"Falta MISTRAL_API_KEY en .env: la ficha sale igual, sin la explicación.\")\n        return {\"disponible\": False, \"motivo\": SIN_EXPLICACION}" },
+  { cita = "hif/zona/investigar.py:235-236", extracto = "SIN_EXPLICACION = (\"La explicación en lenguaje simple no está disponible ahora. \"\n                   \"La ficha de abajo trae los datos, cada uno con su fuente.\")" },
+]
+resumen = "{{reglas.R18.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R18.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Con el tope diario de IA agotado (300 llamadas en el sitio público), si la IA falla o sus citas no se verifican, el reporte sale sin explicación: «No tenemos una respuesta redactada para esta pregunta» (`hif/zona/investigar.py:239-242`, `dashboard/src/componentes/Reporte.tsx:125`). Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R18.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R18.friccion|mil:1}} lo logran después de tropezar. Con el arreglo, la pérdida total por el código bajaría de {{hipotesis.base.perdida|pct}} a {{hipotesis.h_cupo_ia.perdida|pct}}, y quienes obtienen el reporte subirían de {{hipotesis.base.obtiene_reporte|pct}} a {{hipotesis.h_cupo_ia.obtiene_reporte|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+Un resumen sin IA, armado con plantillas desde la ficha, para cuando no hay explicación.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R21"
+regla = "R21"
+clase = "confuso"
+titulo = "Un enlace compartido con solo el lugar o solo la pregunta no corre la consulta"
+estado = "issue #182"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/App.tsx:119-123", extracto = "const [inicial] = useState<Consulta>(() => {\n    const q = new URLSearchParams(window.location.search);\n    return { lugar: q.get(\"lugar\") ?? \"\", pregunta: q.get(\"pregunta\") ?? \"\", perfil: q.get(\"perfil\") ?? \"\",\n             lente: q.get(\"lente\") ?? \"\" };\n  });" },
+  { cita = "dashboard/src/App.tsx:316-321", extracto = "useEffect(() => {\n    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {\n      autoCorrida.current = true;\n      buscar({ ...inicial, origen: \"enlace\" });\n    }\n  }, [salud]); // eslint-disable-line react-hooks/exhaustive-deps" },
+]
+resumen = "{{reglas.R21.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R21.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Un enlace `?lugar=…&pregunta=…` corre solo si trae los dos (`dashboard/src/App.tsx:119-123`). El enlace para compartir que arma «Toma acción» puede ir con el lugar vacío (`dashboard/src/actuar.ts:298-299`), y la portada con AnIA ignora la semilla. Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R21.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R21.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Correr la consulta con lo que traiga el enlace y pedir lo que falte, o no armar enlaces sin lugar.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R20"
+regla = "R20"
+clase = "falla"
+titulo = "Sin WebGL, un enlace al mapa deja la portada sin caja y sin «Volver al chat»"
+estado = "issue #183"
+perfiles = ["P1"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/App.tsx:116", extracto = "const [verMapa, setVerMapa] = useState(() => { const e = leerEnlace(); return !!(e.vista || e.punto); });" },
+  { cita = "dashboard/src/App.tsx:209", extracto = "setVerMapa(true);" },
+]
+resumen = "{{reglas.R20.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R20.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Un enlace con `#v=` o `#p=` abre la portada en modo mapa: el chat queda oculto e inerte (`dashboard/src/App.tsx:116`). Si el globo no abre, el botón «Volver al chat» no se dibuja y la persona no tiene cómo llegar a la caja.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R20.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R20.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Volver a la caja cuando el globo falla, o dibujar «Volver al chat» siempre.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R6"
+regla = "R6"
+clase = "confuso"
+titulo = "Si AnIA no abre, «Buscar sin el agente» busca con el lugar vacío"
+estado = "issue #184"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/api.ts:83-86", extracto = "async function error(r: Response): Promise<Error> {\n  const detalle = await r.json().catch(() => ({}));\n  return new Error(detalle.error ?? `La API respondió ${r.status}`);\n}" },
+  { cita = "dashboard/src/api.ts:89-92", extracto = "export async function vozSesion(): Promise<string> {\n  const r = await fetch(`${API}/voz/sesion`, { cache: \"no-store\" });\n  if (!r.ok) throw await error(r);\n  return (await r.json()).signed_url;" },
+]
+resumen = "{{reglas.R6.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R6.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Si la sesión con AnIA no se abre (cupo del día agotado entre que cargó la portada y escribió, ElevenLabs caído), el hilo queda en error y hay que tocar «Buscar sin el agente, con lo que escribiste» (`dashboard/src/api.ts:83-86`). Esa búsqueda va con el lugar vacío, así que depende de que la clasificación saque el lugar del texto.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R6.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R6.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Volver a la portada con la caja, con lo escrito, cuando AnIA no abre.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R1"
+regla = "R1"
+clase = "funcion_que_falta"
+titulo = "Sin JavaScript la portada queda en la pantalla de carga, sin aviso"
+estado = "issue #185"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/index.html:91-92", extracto = "<div id=\"raiz\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>" },
+]
+resumen = "{{reglas.R1.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R1.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+La portada es una app de React: sin JavaScript solo queda la pantalla de carga y un `#raiz` vacío, sin `<noscript>` (`dashboard/index.html:91-92`). Comprobado en el navegador.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R1.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R1.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Un `<noscript>` que explique que hace falta JavaScript y ofrezca la API o el MCP.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R22"
+regla = "R22"
+clase = "confuso"
+titulo = "Si el nombre de comuna de OpenStreetMap no calza con la precarga, el sitio público dice que no tiene esa comuna"
+estado = "nuevo"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "hif/zona/investigar.py:334-338", extracto = "    if publico.activo() and not lentes.precarga_para(ubicado.comuna, ubicado.lat, ubicado.lon):\n        yield _evento(\"aclaracion\", campo=\"lugar\", bloquea=True, pregunta=publico.FUERA_DE_PRECARGAS,\n                      opciones=_opciones_lugar())\n        yield _evento(\"fin\", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))\n        return" },
+  { cita = "hif/zona/lentes.py:44", extracto = "RADIO_PRECARGA_M = 25000" },
+]
+resumen = "{{reglas.R22.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R22.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+En el sitio público, `precarga_para` busca la comuna por su nombre normalizado (`hif/zona/lentes.py:86-87`) y, si no calza, la precarga más cercana a menos de 25 km. Si ninguna sirve, la consulta termina con la aclaración «Este sitio responde solo sobre las comunas que ya tenemos cargadas» (`hif/zona/investigar.py:334-338`), aunque la comuna sí esté cargada con otro nombre (por ejemplo, una variante de escritura que devuelva OpenStreetMap) y el punto quede lejos del centro, como pasa en comunas rurales grandes. El supuesto de frecuencia es un prior de una sola estimación.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R22.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R22.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Normalizar los nombres de OpenStreetMap con los alias de las comunas, o resolver la comuna por el punto (polígono) y no por el nombre.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R23"
+regla = "R23"
+clase = "falla"
+titulo = "Si /api/salud llega tarde con la voz encendida, la caja se reemplaza por AnIA y se pierde lo escrito"
+estado = "nuevo"
+perfiles = ["P4"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" },
+  { cita = "dashboard/src/App.tsx:447", extracto = "{conAgente ? (" },
+]
+resumen = "{{reglas.R23.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R23.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+Mientras `salud` no llega, la portada muestra `Inicio` (`dashboard/src/App.tsx:469`). Si llega con la voz encendida, `conAgente` cambia (`App.tsx:229`) y `Inicio` se desmonta: la pregunta que la persona ya escribía vivía en su estado (`dashboard/src/componentes/Inicio.tsx:110-111`) y se pierde sin aviso. Pasa con una red lenta, cuando la pantalla de carga se quita antes de que llegue `salud`.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R23.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R23.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Guardar lo escrito y pasarlo a la conversación con AnIA, o decidir la portada antes de mostrar la caja.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R24"
+regla = "R24"
+clase = "falla"
+titulo = "Sin ErrorBoundary, si el código del globo no baja la app entera queda en blanco"
+estado = "nuevo"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/App.tsx:46", extracto = "const Globo = lazy(() => import(\"./globo/Globo\"));" },
+  { cita = "dashboard/src/App.tsx:404", extracto = "<Suspense fallback={<div className=\"globo-cargando\">Cargando el globo…</div>}>" },
+]
+resumen = "{{reglas.R24.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R24.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+El globo se carga aparte con `lazy()` (`dashboard/src/App.tsx:46`) y solo tiene un `Suspense`; en el dashboard no hay ningún ErrorBoundary. Si el trozo de Cesium (unos 3 MB) no termina de bajar, el error sube hasta la raíz y React desmonta toda la app: la persona ve la página en blanco, sin caja ni mensaje.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R24.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R24.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Un ErrorBoundary alrededor del globo que caiga al mapa plano (como ya hace `onFallo`) y otro en la raíz con un mensaje y «Recargar».
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R25"
+regla = "R25"
+clase = "falla"
+titulo = "Con localStorage bloqueado, «Toma acción» tumba la pantalla justo cuando llega el reporte"
+estado = "nuevo"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/componentes/Actuar.tsx:35", extracto = "const [recordar, setRecordar] = useState(() => !!localStorage.getItem(\"hif.actuar.datos\"));" },
+  { cita = "dashboard/src/componentes/Guia.tsx:6", extracto = "try { return window.localStorage.getItem(CLAVE) === \"1\"; } catch { return true; } // sin almacenamiento: no insistir" },
+]
+resumen = "{{reglas.R25.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R25.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+«Toma acción» lee `localStorage` sin try/catch al montarse (`dashboard/src/componentes/Actuar.tsx:35`). Con el almacenamiento bloqueado lanza un error al renderizar y, sin ErrorBoundary, se cae la app entera en el momento en que el reporte iba a aparecer. Los demás usos de localStorage (`api.ts:10-19`, `globo/vistas.ts:27-30`) sí están protegidos.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R25.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R25.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Envolver esa lectura en try/catch, como las otras, o leerla con el helper de `actuar.ts`.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R26"
+regla = "R26"
+clase = "confuso"
+titulo = "En iPhone, tocar el campo del lugar amplía la página (fuente de 14 px)"
+estado = "nuevo"
+perfiles = ["P4"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/estilos.css:191", extracto = ".caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }" },
+  { cita = "dashboard/src/estilos.css:905", extracto = ".conversacion-compacta .caja-texto { order: 2; flex: 1 1 0; width: auto; min-width: 0; min-height: 0; max-height: 120px; padding: 7px 4px; font-size: 14.5px; }" },
+]
+resumen = "{{reglas.R26.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R26.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+En el celular el campo «Comuna o dirección» usa 14 px (`dashboard/src/estilos.css:191`). Bajo 16 px, Safari de iOS hace zoom al enfocar el campo y la página queda ampliada: hay que achicarla para ver el botón. El mismo CSS ya lo evita en otro selector (`estilos.css:1037`).
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R26.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R26.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Subir a 16 px la fuente de los campos de la caja en pantallas táctiles.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R27"
+regla = "R27"
+clase = "funcion_que_falta"
+titulo = "Si el celular pierde el contexto WebGL, el globo se detiene con el error técnico de Cesium"
+estado = "nuevo"
+perfiles = ["P1", "P4"]
+commit = "ba7bc83"
+evidencia = [
+  { cita = "dashboard/src/globo/Globo.tsx:209", extracto = "v = new Viewer(div.current, {" },
+]
+resumen = "{{reglas.R27.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R27.friccion|mil:1}} lo logran después de tropezar."
+cuerpo = '''
+## Qué pasa
+
+El visor se crea sin manejar los errores de dibujo (`dashboard/src/globo/Globo.tsx:209`): si el celular pierde el contexto WebGL (poca memoria, otra app), Cesium muestra su propio cuadro de error y detiene el mapa. El reporte sigue, pero quien venía por el mapa no lo tiene.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R27.perdida|mil:1}} de cada 1.000 llegadas se van por esto y {{reglas.R27.friccion|mil:1}} lo logran después de tropezar.
+
+## Propuesta (para discutir, no implementada)
+
+Escuchar `webglcontextlost` y la falla de dibujo, y caer al mapa plano con un aviso en simple.
+
+Corrida de Statfish `statfish/2026-12-13-consulta-portada`, 250.000 usuarios sintéticos, commit `ba7bc83`.
+'''
+
+[[hallazgos]]
+id = "H-R17"
+regla = "R17"
+clase = "no_es_falla"
+titulo = "Si una fuente falla, el reporte sale con menos datos y el recorrido lo dice"
+estado = "nuevo"
+evidencia = [
+  { cita = "hif/zona/investigar.py:361-366", extracto = "            try:\n                resultado = futuro.result()\n            except Exception as exc:  # noqa: BLE001  (una fuente caída no bota la investigación)\n                errores.append({\"id\": id_, \"nombre\": nombre, \"detalle\": str(exc)[:200]})\n                yield _evento(\"fuente\", id=id_, nombre=nombre, estado=\"error\", ms=ms, detalle=str(exc)[:200])\n                continue" },
+]
+resumen = "Tiene salida: {{reglas.R17.friccion|mil:1}} de cada 1.000 llegadas pasan por aquí."
+
+[[hallazgos]]
+id = "H-R19"
+regla = "R19"
+clase = "no_es_falla"
+titulo = "Sin WebGL queda un mapa plano y el reporte sigue"
+estado = "nuevo"
+evidencia = [
+  { cita = "dashboard/src/globo/Globo.tsx:219", extracto = "onFallo((err as Error).message || \"WebGL no disponible\");" },
+]
+resumen = "Tiene salida: {{reglas.R19.friccion|mil:1}} de cada 1.000 llegadas pasan por aquí."
+
+[[hallazgos]]
+id = "H-R13"
+regla = "R13"
+clase = "no_es_falla"
+titulo = "Si Nominatim no responde, la consulta lo dice y se puede reenviar"
+estado = "nuevo"
+evidencia = [
+  { cita = "hif/zona/investigar.py:331-333", extracto = "    except ServiceError as exc:\n        yield _evento(\"error\", mensaje=f\"No pudimos ubicar el lugar (OpenStreetMap no respondió: {exc}).\")\n        return" },
+]
+resumen = "Tiene salida: {{reglas.R13.friccion|mil:1}} de cada 1.000 llegadas pasan por aquí."
+
+[[hallazgos]]
+id = "H-R7"
+regla = "R7"
+clase = "no_es_falla"
+titulo = "Sin micrófono, AnIA lo dice y deja escribir"
+estado = "nuevo"
+evidencia = [
+  { cita = "dashboard/src/agente.ts:86-88", extracto = "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {\n    return \"Este navegador no deja usar el micrófono en esta dirección (hace falta https). Puedes escribirle a AnIA.\";\n  }" },
+]
+resumen = "Tiene salida: {{reglas.R7.friccion|mil:1}} de cada 1.000 llegadas pasan por aquí."

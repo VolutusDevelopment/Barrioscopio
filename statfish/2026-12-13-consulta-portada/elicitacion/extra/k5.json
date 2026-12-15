@@ -1,0 +1,6 @@
+{
+  "parametros": {
+    "ve_flecha_junto": {"p10": 0.50, "p50": 0.72, "p90": 0.87, "razon": "La flecha hacia arriba dentro de la caja copia el patrón de ChatGPT y WhatsApp, muy conocido en Chile, y se oscurece justo cuando hay texto, en la zona donde ya está la mirada; pero mide solo 32 px, no tiene etiqueta y compite con los perfiles y las tarjetas de debajo. Además, quienes no usan Enter suelen ser usuarios de celular o menos expertos, que esperan un botón grande con texto, así que el rango es ancho."}
+  },
+  "distribuciones": {}
+}

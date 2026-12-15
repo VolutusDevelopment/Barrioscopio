@@ -1,0 +1,6 @@
+{
+  "parametros": {
+    "ve_flecha_junto": {"p10": 0.6, "p50": 0.8, "p90": 0.92, "razon": "La flecha dentro de la caja sigue el patrón de ChatGPT, que mucha gente ya conoce, y se oscurece justo cuando hay texto, así que se nota más. Aun así mide solo 32 px, no tiene texto y queda junto al campo de comuna, que parece opcional. Además, quienes no envían con Enter tienden a ser menos expertos o a usar el móvil, y los perfiles y tarjetas de abajo compiten por la mirada. Por eso dejo una cola ancha hacia abajo."}
+  },
+  "distribuciones": {}
+}

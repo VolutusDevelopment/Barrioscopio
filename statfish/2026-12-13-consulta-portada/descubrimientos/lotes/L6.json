@@ -1,0 +1,904 @@
+{
+ "lote": "L6",
+ "leidos": [
+  "dashboard/src/reporte.ts",
+  "dashboard/src/tipos.ts",
+  "dashboard/src/vista.ts",
+  "dashboard/src/voces.ts",
+  "dashboard/src/componentes/Acciones.tsx",
+  "dashboard/src/componentes/Actuar.tsx",
+  "dashboard/src/componentes/AsaHoja.tsx",
+  "dashboard/src/componentes/ControlAfectacion.tsx",
+  "dashboard/src/componentes/ControlClima.tsx",
+  "dashboard/src/componentes/ControlComunas.tsx",
+  "dashboard/src/componentes/Donar.tsx",
+  "dashboard/src/componentes/FichaVista.tsx",
+  "dashboard/src/componentes/Guia.tsx",
+  "dashboard/src/componentes/Mapa.tsx",
+  "dashboard/src/componentes/PedirMejora.tsx",
+  "dashboard/src/componentes/Proyectos.tsx",
+  "dashboard/src/componentes/Recorrido.tsx",
+  "dashboard/src/componentes/Reporte.tsx",
+  "dashboard/src/componentes/ReporteConjunto.tsx",
+  "dashboard/src/componentes/Simple.tsx",
+  "dashboard/src/componentes/Tablero.tsx",
+  "dashboard/src/App.tsx (solo 396-600)",
+  "dashboard/src/actuar.ts (solo leerDatos y leerTramites)"
+ ],
+ "candidatos": [
+  {
+   "id": "C137",
+   "respuesta": "sin_friccion",
+   "motivo": "si no hay acciones no dibuja la tarjeta; no hay nada que pierda la persona"
+  },
+  {
+   "id": "C138",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C139",
+   "respuesta": "regla",
+   "motivo": "las opciones de la aclaración son un conjunto cerrado (chips) y se apagan mientras corre: quien no calza con ninguna opción no puede seguir; falta confirmar en navegador qué opciones salen"
+  },
+  {
+   "id": "C140",
+   "respuesta": "regla",
+   "motivo": "localStorage.getItem sin try/catch al montar Actuar: con almacenamiento bloqueado lanza al renderizar y, sin límite de error, puede tumbar la pantalla justo cuando el reporte terminó; falta confirmar en un navegador"
+  },
+  {
+   "id": "C141",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C142",
+   "respuesta": "regla",
+   "motivo": "si falla pedirPlan se muestra «No pudimos armar los pasos» sin botón de reintento: la sección «Toma acción» queda vacía (con salida: el reporte de arriba sigue visible)"
+  },
+  {
+   "id": "C143",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C144",
+   "respuesta": "regla",
+   "motivo": "si falla pedirPlan se muestra «No pudimos armar los pasos» sin botón de reintento: la sección «Toma acción» queda vacía (con salida: el reporte de arriba sigue visible)"
+  },
+  {
+   "id": "C145",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C146",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C147",
+   "respuesta": "sin_friccion",
+   "motivo": "temporizador cosmético de scroll o de «Copiada ✔»"
+  },
+  {
+   "id": "C148",
+   "respuesta": "regla",
+   "motivo": "navigator.clipboard.writeText sin try/catch ni aviso: si el navegador la rechaza (contexto no seguro, navegador de app) el botón no hace nada y «irAEnviar» no se llama; falta confirmar en navegador"
+  },
+  {
+   "id": "C149",
+   "respuesta": "sin_friccion",
+   "motivo": "temporizador cosmético de scroll o de «Copiada ✔»"
+  },
+  {
+   "id": "C150",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C151",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C152",
+   "respuesta": "sin_friccion",
+   "motivo": "temporizador cosmético de scroll o de «Copiada ✔»"
+  },
+  {
+   "id": "C153",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C154",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C155",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C156",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C157",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C158",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C159",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C160",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C161",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C162",
+   "respuesta": "regla",
+   "motivo": "navigator.clipboard.writeText sin try/catch ni aviso: si el navegador la rechaza (contexto no seguro, navegador de app) el botón no hace nada y «irAEnviar» no se llama; falta confirmar en navegador"
+  },
+  {
+   "id": "C163",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C164",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C165",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C166",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "mensaje anónimo a los vecinos: no toca el flujo de obtener el reporte (el error se muestra y el botón sigue disponible)"
+  },
+  {
+   "id": "C167",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "mensaje anónimo a los vecinos: no toca el flujo de obtener el reporte (el error se muestra y el botón sigue disponible)"
+  },
+  {
+   "id": "C168",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "mensaje anónimo a los vecinos: no toca el flujo de obtener el reporte (el error se muestra y el botón sigue disponible)"
+  },
+  {
+   "id": "C169",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C170",
+   "respuesta": "sin_friccion",
+   "motivo": "guarda, cancelación o aborto interno sin costo para quien usa la pantalla (la salida de share/arrastre tiene alternativa)"
+  },
+  {
+   "id": "C171",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C172",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C173",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C174",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C175",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C176",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C177",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C178",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C179",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C180",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C181",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C182",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "control del globo (viento, capas, clima, comparar comunas): filtros opcionales posteriores a la consulta, no el reporte"
+  },
+  {
+   "id": "C183",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C184",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C185",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C186",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C187",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C188",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C189",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C190",
+   "respuesta": "sin_friccion",
+   "motivo": "la guía usa try/catch y, sin almacenamiento, no insiste; no bloquea nada"
+  },
+  {
+   "id": "C191",
+   "respuesta": "sin_friccion",
+   "motivo": "la guía usa try/catch y, sin almacenamiento, no insiste; no bloquea nada"
+  },
+  {
+   "id": "C192",
+   "respuesta": "sin_friccion",
+   "motivo": "la guía usa try/catch y, sin almacenamiento, no insiste; no bloquea nada"
+  },
+  {
+   "id": "C193",
+   "respuesta": "sin_friccion",
+   "motivo": "sin pregunta no se ofrece; el botón se apaga solo mientras envía"
+  },
+  {
+   "id": "C194",
+   "respuesta": "regla",
+   "motivo": "si falla sugerirMejora el aviso dice «Intenta de nuevo en un momento» (con salida: reintentar); la persona pierde un intento al pedir que aprendan a responder su pregunta"
+  },
+  {
+   "id": "C195",
+   "respuesta": "sin_friccion",
+   "motivo": "sin pregunta no se ofrece; el botón se apaga solo mientras envía"
+  },
+  {
+   "id": "C196",
+   "respuesta": "regla",
+   "motivo": "si falla sugerirMejora el aviso dice «Intenta de nuevo en un momento» (con salida: reintentar); la persona pierde un intento al pedir que aprendan a responder su pregunta"
+  },
+  {
+   "id": "C197",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C198",
+   "respuesta": "sin_friccion",
+   "motivo": "sin promesas no se dibuja la sección"
+  },
+  {
+   "id": "C199",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C200",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C201",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C202",
+   "respuesta": "regla",
+   "motivo": "cada fuente que no respondió se muestra «no respondió» con su detalle: el reporte sale con menos datos; el aviso informa pero el dato falta"
+  },
+  {
+   "id": "C203",
+   "respuesta": "regla",
+   "motivo": "si «Escuchar» falla, se muestra el mensaje bajo el botón (con salida: reintentar); la persona pierde la lectura en voz alta, no el reporte escrito"
+  },
+  {
+   "id": "C204",
+   "respuesta": "regla",
+   "motivo": "si falla guardar un hallazgo el botón se reemplaza por el mensaje de error y no queda cómo reintentar sin recargar"
+  },
+  {
+   "id": "C205",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C206",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C207",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C208",
+   "respuesta": "regla",
+   "motivo": "el reporte de varios lugares muestra «No pudimos armar el resumen» y solo ofrece actualizar cuando hay lugares nuevos: sin reintento propio (la tabla y los reportes por lugar siguen)"
+  },
+  {
+   "id": "C209",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C210",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "enlace o texto de salida de un bloque posterior al reporte (acciones, fuentes, donaciones, controles del globo): no impide obtener el reporte"
+  },
+  {
+   "id": "C211",
+   "respuesta": "regla",
+   "motivo": "navigator.clipboard.writeText sin try/catch ni aviso: si el navegador la rechaza (contexto no seguro, navegador de app) el botón no hace nada y «irAEnviar» no se llama; falta confirmar en navegador"
+  },
+  {
+   "id": "C212",
+   "respuesta": "sin_friccion",
+   "motivo": "temporizador cosmético de scroll o de «Copiada ✔»"
+  },
+  {
+   "id": "C213",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C214",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C215",
+   "respuesta": "sin_friccion",
+   "motivo": "formato o ausencia de un bloque opcional: o se muestra el valor tal cual o no se dibuja, sin que la persona pierda un paso"
+  },
+  {
+   "id": "C216",
+   "respuesta": "regla",
+   "motivo": "la altura visible se mide con visualViewport; si el navegador de una app informa mal o la barra pasa de 150 px, la hoja del reporte puede quedar tras la barra; falta confirmar en un celular"
+  },
+  {
+   "id": "C217",
+   "respuesta": "fuera_del_flujo",
+   "motivo": "el intervalo solo corre con ?diag=1 (diagnóstico)"
+  },
+  {
+   "id": "C218",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  },
+  {
+   "id": "C219",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  },
+  {
+   "id": "C220",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  },
+  {
+   "id": "C221",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  },
+  {
+   "id": "C222",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  },
+  {
+   "id": "C223",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  },
+  {
+   "id": "C224",
+   "respuesta": "regla",
+   "motivo": "si el navegador no deja sonar, «Escuchar» dice «Toca otra vez» (con salida: reintentar); la narración automática se descarta en silencio y quedan los botones"
+  },
+  {
+   "id": "C225",
+   "respuesta": "sin_friccion",
+   "motivo": "desbloqueo del audio y carreras de cola: se reintentan solos al siguiente toque o se descartan sin que la persona vea nada"
+  }
+ ],
+ "reglas": [
+  {
+   "texto": "Sin respuesta redactada (respuesta no disponible o sin IA) el reporte dice «No tenemos una respuesta redactada para esta pregunta» y solo deja los resultados de las fuentes; se ofrece «Pedir que aprendamos a responderlo»",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Reporte.tsx:125",
+     "extracto": ": <p className=\"nota\">No tenemos una respuesta redactada para esta pregunta. {c.noticias.length > 0"
+    },
+    {
+     "cita": "dashboard/src/reporte.ts:122",
+     "extracto": "const respuesta = oficial ? acotar(r?.respuesta || r?.puntos?.[0]?.texto || \"\") : \"\";"
+    }
+   ]
+  },
+  {
+   "texto": "Si el motor marca la respuesta como no disponible, «En simple» solo muestra el motivo, sin puntos ni citas",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Simple.tsx:35-40",
+     "extracto": "if (!r.disponible) {\n    return (\n      <section className=\"tarjeta simple\">\n        <p className=\"antetitulo\">En simple</p>\n        <p>{r.motivo}</p>"
+    }
+   ]
+  },
+  {
+   "texto": "«Pedir que aprendamos a responderlo»: si falla, solo dice «No pudimos anotarla ahora. Intenta de nuevo en un momento.» (con salida: reintentar)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/PedirMejora.tsx:24",
+     "extracto": "} catch {"
+    },
+    {
+     "cita": "dashboard/src/componentes/PedirMejora.tsx:34",
+     "extracto": "{paso === \"error\" && <small className=\"nota\">No pudimos anotarla ahora. Intenta de nuevo en un momento.</small>}"
+    }
+   ]
+  },
+  {
+   "texto": "Guardar un hallazgo anónimo: si falla, el botón se reemplaza por el mensaje de error y no queda cómo reintentar",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Reporte.tsx:47-48",
+     "extracto": "} catch (e) {\n      setGuardado((e as Error).message);"
+    },
+    {
+     "cita": "dashboard/src/componentes/Reporte.tsx:70",
+     "extracto": ": <span className=\"nota nota-error\">{guardado}</span>}"
+    }
+   ]
+  },
+  {
+   "texto": "«Escuchar» (voz del reporte): si falla muestra el error bajo el botón; si el navegador no deja sonar pide tocar otra vez; la narración automática fallida se descarta en silencio. El audio viene del servidor (leer) y en teléfonos depende de un toque previo",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Reporte.tsx:20-21",
+     "extracto": "} catch (e) {\n      setError((e as Error).message);"
+    },
+    {
+     "cita": "dashboard/src/voces.ts:102",
+     "extracto": "if (nombre === \"NotAllowedError\") throw new Error(\"El navegador no dejó sonar el audio. Toca «Escuchar» otra vez.\");"
+    },
+    {
+     "cita": "dashboard/src/voces.ts:105",
+     "extracto": "cola = []; // el navegador no deja sonar solo (sin un toque antes): quedan los botones «Escuchar»"
+    }
+   ]
+  },
+  {
+   "texto": "«Toma acción» lee localStorage sin try/catch al montar; con almacenamiento bloqueado puede lanzar al renderizar y, si no hay límite de error (no se encontró ninguno en dashboard/src), tumbar la pantalla tras terminar el reporte. Falta confirmar en un navegador",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Actuar.tsx:35",
+     "extracto": "const [recordar, setRecordar] = useState(() => !!localStorage.getItem(\"hif.actuar.datos\"));"
+    },
+    {
+     "cita": "dashboard/src/componentes/Guia.tsx:6",
+     "extracto": "try { return window.localStorage.getItem(CLAVE) === \"1\"; } catch { return true; } // sin almacenamiento: no insistir"
+    }
+   ]
+  },
+  {
+   "texto": "«Toma acción»: si pedirPlan falla se ve «No pudimos armar los pasos: …» sin botón de reintento (con salida: el reporte sigue visible arriba)",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Actuar.tsx:42-44",
+     "extracto": "pedirPlan(cuerpo, control.signal).then(setPlan).catch((e) => {\n      if (!control.signal.aborted) setError((e as Error).message);"
+    },
+    {
+     "cita": "dashboard/src/componentes/Actuar.tsx:82",
+     "extracto": "{error && <p className=\"aviso aviso-error\">No pudimos armar los pasos: {error}</p>}"
+    }
+   ]
+  },
+  {
+   "texto": "Copiar la carta, el enlace o el borrador usa navigator.clipboard.writeText sin catch ni aviso: si el navegador lo rechaza, el botón no hace nada visible",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Actuar.tsx:199",
+     "extracto": "await navigator.clipboard.writeText(texto);"
+    },
+    {
+     "cita": "dashboard/src/componentes/Actuar.tsx:508",
+     "extracto": "await navigator.clipboard.writeText(enlace);"
+    },
+    {
+     "cita": "dashboard/src/componentes/Simple.tsx:46",
+     "extracto": "await navigator.clipboard.writeText(paso.borrador);"
+    }
+   ]
+  },
+  {
+   "texto": "Reporte de varios lugares: si el resumen falla muestra «No pudimos armar el resumen» y no hay reintento propio; «actualizar» solo aparece si hay lugares nuevos",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/ReporteConjunto.tsx:61",
+     "extracto": "<p className=\"nota nota-error\">{resumen.motivo ?? \"No pudimos armar el resumen.\"}</p>"
+    },
+    {
+     "cita": "dashboard/src/componentes/ReporteConjunto.tsx:68",
+     "extracto": "{desactualizado && resumen?.estado !== \"cargando\" && ("
+    }
+   ]
+  },
+  {
+   "texto": "Aclaración que bloquea (falta el lugar o el perfil): la persona debe elegir uno de los chips ofrecidos, se apagan mientras corre y los pasos 2 a 4 quedan pendientes hasta que responde; no hay campo para escribir otro lugar aquí",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Recorrido.tsx:11",
+     "extracto": "if (s.aclaracion?.bloquea && n > 1) return \"pendiente\"; // falta el lugar: lo que sigue espera la respuesta"
+    },
+    {
+     "cita": "dashboard/src/componentes/Acciones.tsx:49-51",
+     "extracto": "{a.opciones.map((o) => (\n        <button key={o.valor} type=\"button\" className=\"chip\" disabled={deshabilitado} onClick={() => onElegir(o.valor)}>"
+    }
+   ]
+  },
+  {
+   "texto": "Cuando una fuente no responde, el recorrido lo dice («no respondió» con su detalle) y la etapa puede quedar «fallida» si el motor da error; el reporte sale con menos datos",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Recorrido.tsx:40",
+     "extracto": "{f.estado === \"error\" && f.detalle && <small className=\"fuente-detalle\">{f.detalle}</small>}"
+    },
+    {
+     "cita": "dashboard/src/componentes/Recorrido.tsx:13",
+     "extracto": "if (s.etapa === n) return s.fase === \"error\" ? \"fallida\" : \"activa\";"
+    }
+   ]
+  },
+  {
+   "texto": "El alto visible en celulares y navegadores de apps se mide por JavaScript con tope de 150 px de barra; fuera de eso la hoja del reporte podría quedar detrás de la barra del navegador. Falta confirmar en un celular",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/vista.ts:15",
+     "extracto": "const MAX_BARRA = 150;"
+    },
+    {
+     "cita": "dashboard/src/vista.ts:20",
+     "extracto": "if (v && v.height > 0 && v.height < dentro && dentro - v.height <= MAX_BARRA) return Math.round(v.height);"
+    }
+   ]
+  },
+  {
+   "texto": "El reporte corto se arma solo con lo que llegó: cifras máx. 3, puntos máx. 3, noticias máx. 4; «No sabemos» muestra la primera y cuenta el resto",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/reporte.ts:38",
+     "extracto": "const MAX_CIFRAS = 3;"
+    },
+    {
+     "cita": "dashboard/src/reporte.ts:65",
+     "extracto": "const MAX_PUNTOS = 3;"
+    }
+   ]
+  },
+  {
+   "texto": "«Toma acción» y «Ver todo el detalle» no salen en la versión VITE_SOLO_RESPUESTA=1",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "dashboard/src/App.tsx:48",
+     "extracto": "const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === \"1\";"
+    }
+   ]
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "ver_reporte",
+   "texto": "Ver el reporte de una comuna o dirección tras consultar",
+   "entrada": "/",
+   "exito": "tarjeta «Tu reporte» con respuesta, cifras y fuentes",
+   "rutas": [
+    "leer la tarjeta",
+    "escuchar",
+    "ver todo el detalle",
+    "reporte conjunto de varios lugares"
+   ],
+   "requisitos": [
+    {
+     "texto": "Que la investigación termine (listoReporte) y el lugar se ubique",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:519",
+       "extracto": "{listoReporte && actual && ("
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Reporte.tsx:105",
+     "extracto": "<section className=\"reporte\" aria-labelledby=\"titulo-reporte\">"
+    }
+   ]
+  }
+ ],
+ "pantallas": [
+  {
+   "id": "recorrido",
+   "ruta": "/ (panel de resultados)",
+   "texto": "Los 4 pasos de la investigación: entendiendo, fuentes, ficha, explicación",
+   "como_llegar": [],
+   "elementos": [
+    {
+     "id": "pasos",
+     "selector": "ol[aria-label='Pasos de la investigación']",
+     "texto": "Entendiendo tu consulta"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Recorrido.tsx:5",
+     "extracto": "const PASOS = [\"Entendiendo tu consulta\", \"Revisando fuentes oficiales\", \"Armando la ficha\", \"Explicándolo en simple\"];"
+    }
+   ]
+  },
+  {
+   "id": "reporte",
+   "ruta": "/ (panel de resultados)",
+   "texto": "«Tu reporte»: pregunta, respuesta, cifras, puntos, hallazgos, acción y «Ver todo el detalle»",
+   "como_llegar": [],
+   "elementos": [
+    {
+     "id": "titulo_reporte",
+     "selector": "#titulo-reporte",
+     "texto": "Tu reporte"
+    },
+    {
+     "id": "boton_detalle",
+     "selector": "button.boton-detalle",
+     "texto": "Ver todo el detalle"
+    },
+    {
+     "id": "escuchar",
+     "selector": "button.boton-escuchar",
+     "texto": "Escuchar"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Reporte.tsx:107",
+     "extracto": "<p className=\"antetitulo\" id=\"titulo-reporte\">Tu reporte{c.lugar ? ` · ${c.lugar}` : \"\"}</p>"
+    }
+   ]
+  },
+  {
+   "id": "toma_accion",
+   "ruta": "/ (tras el reporte)",
+   "texto": "«Toma acción»: pasos, carta lista, mis trámites, compartir",
+   "como_llegar": [
+    {
+     "accion": "esperar",
+     "selector": "#titulo-actuar"
+    }
+   ],
+   "elementos": [
+    {
+     "id": "titulo_actuar",
+     "selector": "#titulo-actuar",
+     "texto": "Qué puedes hacer ahora"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Actuar.tsx:76",
+     "extracto": "<h3 id=\"titulo-actuar\">Qué puedes hacer ahora</h3>"
+    }
+   ]
+  },
+  {
+   "id": "reporte_conjunto",
+   "ruta": "/ (varios lugares)",
+   "texto": "Reporte de N lugares con resumen y tabla",
+   "como_llegar": [],
+   "elementos": [
+    {
+     "id": "titulo_conjunto",
+     "selector": "#titulo-conjunto",
+     "texto": "Reporte de lugares"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/ReporteConjunto.tsx:48",
+     "extracto": "<h2 className=\"conjunto-titulo\" id=\"titulo-conjunto\">{unir(nombres)}</h2>"
+    }
+   ]
+  },
+  {
+   "id": "guia_mapa",
+   "ruta": "/ (portada con globo)",
+   "texto": "Guía de tres pasos la primera vez; se cierra con «Entendido»",
+   "como_llegar": [],
+   "elementos": [
+    {
+     "id": "entendido",
+     "selector": "aside.guia button.boton-secundario",
+     "texto": "Entendido"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Guia.tsx:30",
+     "extracto": "<button type=\"button\" className=\"boton-secundario\" onClick={cerrar}>Entendido</button>"
+    }
+   ]
+  }
+ ],
+ "entorno": [
+  {
+   "id": "movil_hoja",
+   "texto": "En celular las hojas (Capas, Comunas, Clima, Tu cuadra) llevan asa y × para cerrarse; en pantallas grandes no se dibuja",
+   "valores": [
+    "MOVIL",
+    "no MOVIL"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/AsaHoja.tsx:13",
+     "extracto": "if (!hoja || !window.matchMedia(MOVIL).matches || (e.target as HTMLElement).closest(\"button\")) return;"
+    }
+   ]
+  },
+  {
+   "id": "alto_vista",
+   "texto": "Se mide el alto visible por JavaScript y se escribe en --alto-vista; sin JS queda 100dvh/100vh",
+   "valores": [
+    "JS activo",
+    "sin JS"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/vista.ts:34",
+     "extracto": "raiz.style.setProperty(\"--alto-vista\", `${alto}px`);"
+    }
+   ]
+  },
+  {
+   "id": "sin_almacenamiento",
+   "texto": "La guía distingue navegador sin localStorage; Actuar no",
+   "valores": [
+    "con localStorage",
+    "sin localStorage"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Guia.tsx:6",
+     "extracto": "try { return window.localStorage.getItem(CLAVE) === \"1\"; } catch { return true; } // sin almacenamiento: no insistir"
+    }
+   ]
+  },
+  {
+   "id": "audio_toque",
+   "texto": "El audio solo suena tras un toque (iOS y navegadores de apps); se desbloquea en click, touchend y keydown",
+   "valores": [
+    "con toque previo",
+    "sin toque"
+   ],
+   "evidencia": [
+    {
+     "cita": "dashboard/src/voces.ts:51",
+     "extracto": "for (const gesto of [\"click\", \"touchend\", \"keydown\"]) {"
+    }
+   ]
+  }
+ ],
+ "audiencia": [
+  {
+   "texto": "Textos en español de Chile para vecinos sin nivel técnico: «tu cuadra», «Toma acción», borradores de cartas para reclamar; fechas es-CL",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Guia.tsx:24",
+     "extracto": "<li><strong>Elige un lugar.</strong> Pregunta por una comuna o toca una ciudad en el mapa.</li>"
+    }
+   ]
+  }
+ ],
+ "producto": [
+  {
+   "campo": "nombre",
+   "valor": "Barrioscopio (reporte «Tu reporte» con fuentes oficiales y citas verificadas)",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Donar.tsx:12",
+     "extracto": "<h2 id=\"titulo-donar\" className=\"donar-titulo\">Ayúdanos a mantener Barrioscopio</h2>"
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "Se desconoce el valor de MOVIL (dashboard/src/hoja.ts, fuera del lote)",
+  "No se vio si hay un límite de error de React en main.tsx; sin él, un lanzamiento en Actuar tumba la pantalla",
+  "conReporte(s) en App decide cuándo sale el reporte; no está en el lote",
+  "El texto de r.motivo cuando disponible=false lo decide el backend",
+  "Qué hacen pedirPlan, leer y sugerirMejora ante fallos depende de dashboard/src/api.ts y actuar.ts, fuera del lote"
+ ]
+}

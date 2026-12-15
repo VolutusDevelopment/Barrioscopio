@@ -1,0 +1,1083 @@
+{
+ "instrucciones": "Marca las personas cuya combinación no tiene sentido para este producto. Los usuarios de cobertura son raros a propósito: márcalos solo si son imposibles o improbables, no por ser poco comunes.",
+ "dimensiones": [
+  "genero",
+  "edad",
+  "nivel_socioeconomico",
+  "nivel_tecnologico",
+  "ubicacion",
+  "objetivo",
+  "necesidad",
+  "dispositivo",
+  "pantalla",
+  "entrada",
+  "como_escribe",
+  "tipo_lugar",
+  "portada"
+ ],
+ "producto": [
+  {
+   "campo": "arquitectura",
+   "valor": "Rust va delante de Python: atiende las rutas migradas y reenvía todo lo demás, incluido POST /api/investigar, con streaming",
+   "evidencia": [
+    {
+     "cita": "api-rust/src/main.rs:3-4",
+     "extracto": "//! Va delante de la API de Python: atiende las rutas que ya se pasaron a Rust y le reenvía todo lo demás, tal cual,\n//! con streaming (NDJSON de /api/investigar, MCP)."
+    }
+   ]
+  },
+  {
+   "campo": "idioma",
+   "valor": "es (mensajes de error en español de Chile)",
+   "evidencia": [
+    {
+     "cita": "api-rust/src/publico.rs:14",
+     "extracto": "pub const DEMASIADAS: &str = \"Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo.\";"
+    }
+   ]
+  },
+  {
+   "campo": "idioma",
+   "valor": "español de Chile (feriados y comunas chilenas)",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/actuar.ts:84",
+     "extracto": "// Feriados nacionales de Chile 2026 y 2027 (date.nager.at, revisados el 6-dic-2026). Un feriado regional o una"
+    }
+   ]
+  },
+  {
+   "campo": "idioma_pais",
+   "valor": "español, Chile (345 comunas)",
+   "evidencia": [
+    {
+     "cita": "dashboard/index.html:2",
+     "extracto": "<html lang=\"es\" class=\"cargando\">"
+    }
+   ]
+  },
+  {
+   "campo": "nombre",
+   "valor": "Barrioscopio (reporte «Tu reporte» con fuentes oficiales y citas verificadas)",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Donar.tsx:12",
+     "extracto": "<h2 id=\"titulo-donar\" className=\"donar-titulo\">Ayúdanos a mantener Barrioscopio</h2>"
+    }
+   ]
+  },
+  {
+   "campo": "nombre",
+   "valor": "Barrioscopio",
+   "evidencia": [
+    {
+     "cita": "dashboard/index.html:6",
+     "extracto": "<title>Barrioscopio · ¿Qué pasa en tu zona?</title>"
+    }
+   ]
+  },
+  {
+   "campo": "nombre",
+   "valor": "¿Qué pasa en tu zona? (asistente AnIA)",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:125",
+     "extracto": "<h1 id=\"titulo-inicio\" className=\"inicio-titulo\">¿Qué pasa en tu zona?</h1>"
+    },
+    {
+     "cita": "dashboard/src/agente.ts:52",
+     "extracto": "export const SALUDO_POR_DEFECTO = \"¡Hola! Soy AnIA, ¿en qué te puedo ayudar?\";"
+    }
+   ]
+  },
+  {
+   "campo": "propuesta",
+   "valor": "Qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente",
+   "evidencia": [
+    {
+     "cita": "dashboard/index.html:7",
+     "extracto": "<meta name=\"description\" content=\"Barrioscopio: qué proyectos vienen cerca de tu casa y cómo cambia tu calidad de vida, en cualquier comuna de Chile, con datos oficiales y su fuente.\" />"
+    }
+   ]
+  },
+  {
+   "campo": "propuesta",
+   "valor": "revisa fuentes oficiales y explica en simple qué pasa en una comuna o dirección",
+   "evidencia": [
+    {
+     "cita": "dashboard/src/componentes/Inicio.tsx:126",
+     "extracto": "<p className=\"inicio-bajada\">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>"
+    }
+   ]
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "explorar_cuadra",
+   "texto": "Revisar lo que hay alrededor de una dirección o punto con «Tu cuadra»",
+   "requisitos": [
+    {
+     "texto": "Necesita globo (WebGL) y que la API /cuadra responda",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/globo/Cuadra.tsx:591",
+       "extracto": "if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "obtener_reporte",
+   "texto": "Obtener el reporte de una comuna o dirección (qué proyectos vienen, qué pasa en la zona) desde la portada",
+   "requisitos": [
+    {
+     "texto": "Hay que escribir una pregunta; el lugar es opcional",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/componentes/Inicio.tsx:116",
+       "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+      }
+     ]
+    },
+    {
+     "texto": "La API debe responder (salud)",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:138",
+       "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));"
+      }
+     ]
+    },
+    {
+     "texto": "La pregunta es obligatoria; el lugar es opcional (comuna o dirección)",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/componentes/Inicio.tsx:116",
+       "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+      },
+      {
+       "cita": "dashboard/src/agente.ts:296",
+       "extracto": "if (!consulta.pregunta) return \"Falta la pregunta: pregúntale a la persona qué quiere saber.\";"
+      }
+     ]
+    },
+    {
+     "texto": "La API tiene que responder /api/salud; si no, el botón queda apagado",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:138-139",
+       "extracto": "pedirSalud().then(setSalud).catch(() => setSinApi(true));\n    mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: \"osm\", google_key: null, cesium_token: null }));"
+      },
+      {
+       "cita": "dashboard/src/componentes/Inicio.tsx:116",
+       "extracto": "const listo = !!pregunta.trim() && !sinApi;"
+      }
+     ]
+    },
+    {
+     "texto": "Para la voz: https, permiso y micrófono",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/agente.ts:86-88",
+       "extracto": "if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {\n    return \"Este navegador no deja usar el micrófono en esta dirección (hace falta https). Puedes escribirle a AnIA.\";\n  }"
+      }
+     ]
+    },
+    {
+     "texto": "Navegador con WebGL para el globo 3D; sin él queda un mapa plano",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/globo/Globo.tsx:219",
+       "extracto": "onFallo((err as Error).message || \"WebGL no disponible\");"
+      },
+      {
+       "cita": "dashboard/src/App.tsx:413-415",
+       "extracto": "{sinGlobo && (\n          <div className=\"globo-respaldo\">\n            <p className=\"aviso\">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>"
+      }
+     ]
+    },
+    {
+     "texto": "Una pregunta no vacía (hasta 500 caracteres)",
+     "evidencia": [
+      {
+       "cita": "hif/zona/api.py:155-156",
+       "extracto": "    if not pregunta:\n        return JSONResponse({\"error\": \"Escribe una pregunta.\"}, status_code=400)"
+      }
+     ]
+    },
+    {
+     "texto": "Un lugar que OpenStreetMap ubique en Chile (comuna, dirección o sector)",
+     "evidencia": [
+      {
+       "cita": "hif/zona/recolectar.py:197-198",
+       "extracto": "    if not resultados:\n        raise SinLugar(f\"No encontramos «{texto}» en Chile."
+      }
+     ]
+    },
+    {
+     "texto": "En el sitio público, un lugar dentro de una comuna precargada o a menos de 25 km de una",
+     "evidencia": [
+      {
+       "cita": "hif/zona/investigar.py:334",
+       "extracto": "    if publico.activo() and not lentes.precarga_para(ubicado.comuna, ubicado.lat, ubicado.lon):"
+      }
+     ]
+    },
+    {
+     "texto": "No superar 20 consultas por IP cada 10 minutos en el sitio público",
+     "evidencia": [
+      {
+       "cita": "hif/zona/publico.py:96-100",
+       "extracto": "    \"\"\"Consultas por IP cada 10 minutos (ZONA_TOPE_IP, 20 por defecto).\"\"\"\n    try:\n        return max(1, int(os.environ.get(\"ZONA_TOPE_IP\", \"20\")))"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ver_reporte",
+   "texto": "Ver el reporte de una comuna o dirección tras consultar",
+   "requisitos": [
+    {
+     "texto": "Que la investigación termine (listoReporte) y el lugar se ubique",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:519",
+       "extracto": "{listoReporte && actual && ("
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ver_reporte_en_mapa",
+   "texto": "Ver el lugar consultado en el globo 3D con sus capas, junto al reporte",
+   "requisitos": [
+    {
+     "texto": "El reporte sale del estado de la consulta y no necesita el visor; el globo solo recibe lugar, proyectos y afectación como props",
+     "evidencia": [
+      {
+       "cita": "dashboard/src/App.tsx:405",
+       "extracto": "<Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "M1",
+   "origen": "ficha del perfil P1 (Viene por el mapa 3D)",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.002722453073506233
+  },
+  {
+   "id": "M2",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "45-59",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.002435879065768735
+  },
+  {
+   "id": "M3",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0021493050580312367
+  },
+  {
+   "id": "M4",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0021493050580312367
+  },
+  {
+   "id": "M5",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "regiones_urbana",
+    "edad": "45-59",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0018627310502937384
+  },
+  {
+   "id": "M6",
+   "origen": "ficha del perfil P2 (Escribe solo su comuna)",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0015511892450879006
+  },
+  {
+   "id": "M7",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.004136504653567736
+  },
+  {
+   "id": "M8",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "rm",
+    "edad": "45-59",
+    "genero": "mujer",
+    "nivel_tecnologico": "bajo",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0036194415718717684
+  },
+  {
+   "id": "M9",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "bajo",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0031023784901758012
+  },
+  {
+   "id": "M10",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "rm",
+    "edad": "45-59",
+    "genero": "hombre",
+    "nivel_tecnologico": "bajo",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0031023784901758012
+  },
+  {
+   "id": "M11",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "45-59",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0025853154084798345
+  },
+  {
+   "id": "M12",
+   "origen": "ficha del perfil P3 (Pregunta por una dirección)",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.002220812182741117
+  },
+  {
+   "id": "M13",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.003013959390862944
+  },
+  {
+   "id": "M14",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0028553299492385786
+  },
+  {
+   "id": "M15",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "regiones_urbana",
+    "edad": "45-59",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.002696700507614213
+  },
+  {
+   "id": "M16",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "rm",
+    "edad": "45-59",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.002220812182741117
+  },
+  {
+   "id": "M17",
+   "origen": "ficha del perfil P4 (Celular)",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.004700923974712271
+  },
+  {
+   "id": "M18",
+   "origen": "común en el perfil P4",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0037283190144269734
+  },
+  {
+   "id": "M19",
+   "origen": "común en el perfil P4",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.003566218187712757
+  },
+  {
+   "id": "M20",
+   "origen": "ficha del perfil P5 (Computador)",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "regiones_urbana",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.00387382401770891
+  },
+  {
+   "id": "M21",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.004427227448810182
+  },
+  {
+   "id": "M22",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.00387382401770891
+  },
+  {
+   "id": "M23",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.00387382401770891
+  },
+  {
+   "id": "M24",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "rm",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1536x864",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse"
+   },
+   "masa_en_perfil": 0.0035971223021582736
+  },
+  {
+   "id": "M25",
+   "origen": "usuario U01 (representativo, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "entrada": "portada",
+    "como_escribe": "lugar_en_pregunta",
+    "tipo_lugar": "comuna",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M26",
+   "origen": "usuario U02 (representativo, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "enlace_mapa",
+    "como_escribe": "lugar_en_pregunta",
+    "tipo_lugar": "comuna",
+    "portada": "agente"
+   }
+  },
+  {
+   "id": "M27",
+   "origen": "usuario U03 (representativo, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "60+",
+    "nivel_socioeconomico": "ABC1",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1536x864",
+    "entrada": "enlace_mapa",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "comuna",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M28",
+   "origen": "usuario U04 (representativo, perfil P3)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "45-59",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "enlace_consulta",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "direccion",
+    "portada": "agente"
+   }
+  },
+  {
+   "id": "M29",
+   "origen": "usuario U05 (representativo, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "E",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "obtener_reporte",
+    "necesidad": "trabajo",
+    "dispositivo": "movil",
+    "pantalla": "390x844",
+    "entrada": "portada",
+    "como_escribe": "completo",
+    "tipo_lugar": "comuna",
+    "portada": "agente"
+   }
+  },
+  {
+   "id": "M30",
+   "origen": "usuario U06 (representativo, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "45-59",
+    "nivel_socioeconomico": "ABC1",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "entrada": "enlace_mapa",
+    "como_escribe": "lugar_en_pregunta",
+    "tipo_lugar": "comuna",
+    "portada": "agente"
+   }
+  },
+  {
+   "id": "M31",
+   "origen": "usuario U07 (representativo, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1536x864",
+    "entrada": "portada",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "comuna",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M32",
+   "origen": "usuario U08 (representativo, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "enlace_consulta",
+    "como_escribe": "completo",
+    "tipo_lugar": "comuna",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M33",
+   "origen": "usuario U09 (representativo, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "60+",
+    "nivel_socioeconomico": "ABC1",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "rm",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "trabajo",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "entrada": "portada",
+    "como_escribe": "completo",
+    "tipo_lugar": "relativo",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M34",
+   "origen": "usuario U10 (representativo, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "30-44",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "rm",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "390x844",
+    "entrada": "enlace_mapa",
+    "como_escribe": "completo",
+    "tipo_lugar": "relativo",
+    "portada": "agente"
+   }
+  },
+  {
+   "id": "M35",
+   "origen": "usuario U11 (representativo, perfil P5)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "obtener_reporte",
+    "necesidad": "trabajo",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "entrada": "portada",
+    "como_escribe": "completo",
+    "tipo_lugar": "comuna",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M36",
+   "origen": "usuario U12 (representativo, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "trabajo",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "portada",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "relativo",
+    "portada": "caja"
+   }
+  },
+  {
+   "id": "M37",
+   "origen": "usuario U15 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "60+",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "rural",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "entrada": "portada",
+    "como_escribe": "lugar_en_pregunta",
+    "tipo_lugar": "direccion",
+    "portada": "caja"
+   },
+   "peso": 0.0024410994714665485
+  },
+  {
+   "id": "M38",
+   "origen": "usuario U23 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "60+",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "rm",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "enlace_mapa",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "relativo",
+    "portada": "agente"
+   },
+   "peso": 0.0031967386352471272
+  },
+  {
+   "id": "M39",
+   "origen": "usuario U14 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "390x844",
+    "entrada": "enlace_consulta",
+    "como_escribe": "solo_lugar",
+    "tipo_lugar": "relativo",
+    "portada": "agente"
+   },
+   "peso": 0.004158628499613086
+  },
+  {
+   "id": "M40",
+   "origen": "usuario U16 (cobertura, perfil P2)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "45-59",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "enlace_consulta",
+    "como_escribe": "solo_lugar",
+    "tipo_lugar": "relativo",
+    "portada": "agente"
+   },
+   "peso": 0.004561109744615422
+  },
+  {
+   "id": "M41",
+   "origen": "usuario U22 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "30-44",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "entrada": "enlace_mapa",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "direccion",
+    "portada": "caja"
+   },
+   "peso": 0.012555731363954681
+  },
+  {
+   "id": "M42",
+   "origen": "usuario U24 (cobertura, perfil P4)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "45-59",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "entrada": "enlace_mapa",
+    "como_escribe": "completo",
+    "tipo_lugar": "comuna",
+    "portada": "caja"
+   },
+   "peso": 0.01745326367173506
+  },
+  {
+   "id": "M43",
+   "origen": "usuario U13 (cobertura, perfil P2)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "E",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "entrada": "enlace_mapa",
+    "como_escribe": "solo_lugar",
+    "tipo_lugar": "direccion",
+    "portada": "caja"
+   },
+   "peso": 0.027533449344744134
+  },
+  {
+   "id": "M44",
+   "origen": "usuario U21 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "rural",
+    "objetivo": "ver_reporte_en_mapa",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "entrada": "enlace_consulta",
+    "como_escribe": "sin_lugar",
+    "tipo_lugar": "relativo",
+    "portada": "caja"
+   },
+   "peso": 0.06306256351106924
+  },
+  {
+   "id": "M45",
+   "origen": "usuario U19 (cobertura, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "45-59",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "regiones_urbana",
+    "objetivo": "obtener_reporte",
+    "necesidad": "plazo",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "entrada": "enlace_consulta",
+    "como_escribe": "lugar_en_pregunta",
+    "tipo_lugar": "relativo",
+    "portada": "caja"
+   },
+   "peso": 0.07279190606535885
+  },
+  {
+   "id": "M46",
+   "origen": "usuario U25 (cobertura, perfil P2)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "rm",
+    "objetivo": "obtener_reporte",
+    "necesidad": "informarse",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "entrada": "enlace_mapa",
+    "como_escribe": "solo_lugar",
+    "tipo_lugar": "relativo",
+    "portada": "caja"
+   },
+   "peso": 0.2608337468349375
+  }
+ ]
+}

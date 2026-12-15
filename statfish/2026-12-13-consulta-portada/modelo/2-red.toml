@@ -1,0 +1,835 @@
+# Los supuestos y la red de personas. El orden fija los sorteos: agrega al final de cada lista.
+
+# --- Entorno y llegada ---
+[[parametros]]
+id = "p_sin_js"
+texto = "Llega sin JavaScript, o el JavaScript no le carga"
+p50 = 0.0066
+p10 = 0.000559
+p90 = 0.01562
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "p_sin_webgl"
+texto = "Su navegador no puede abrir el globo 3D (sin WebGL o sin GPU)"
+p50 = 0.029
+p10 = 0.005458
+p90 = 0.060719
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "red_lenta_movil"
+texto = "En el celular, la pantalla de carga dura más de 8 s (el globo tarda en traer su primera vista)"
+p50 = 0.306
+p10 = 0.104937
+p90 = 0.536194
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "red_lenta_fija"
+texto = "En un computador, la pantalla de carga dura más de 8 s"
+p50 = 0.116
+p10 = 0.024451
+p90 = 0.235482
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "abandona_carga"
+texto = "Con la pantalla de carga más de 8 s (hasta 15 s) y sin ver la caja, se va antes de que aparezca"
+p50 = 0.266
+p10 = 0.098032
+p90 = 0.459443
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "falla_salud"
+texto = "/api/salud no responde cuando carga la portada (corte pasajero, API reiniciando)"
+p50 = 0.0092
+p10 = 0.000163
+p90 = 0.024782
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "recarga_sin_api"
+texto = "Con el botón «Investigar» apagado y el aviso «Corre pnpm dev», recarga la página"
+p50 = 0.396
+p10 = 0.180749
+p90 = 0.625425
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "portada_agente"
+texto = "Al cargar la portada pública quedan conversaciones de AnIA en el día (tope 40 al día) y ve la portada con AnIA"
+p50 = 0.36
+p10 = 0.017467
+p90 = 0.82624
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "enlace_incompleto"
+texto = "Si llega por un enlace con ?lugar=…&pregunta=…, el enlace trae solo uno de los dos"
+p50 = 0.07
+p10 = 0.002605
+p90 = 0.180013
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "vuelve_inicio"
+texto = "Sin globo, en la portada en modo mapa sin caja ni «Volver al chat», encuentra cómo volver (borra el #, entra a la raíz)"
+p50 = 0.33
+p10 = 0.10816
+p90 = 0.582602
+fuente = "prior:elicitacion"
+
+# --- La caja de consulta ---
+[[parametros]]
+id = "agrega_pregunta"
+texto = "Con solo el lugar escrito y el botón apagado sin explicación, se da cuenta y escribe una pregunta"
+p50 = 0.6
+p10 = 0.370276
+p90 = 0.816076
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_enter"
+texto = "Envía la pregunta con Enter en vez de buscar el botón"
+p50 = 0.51
+p10 = 0.301207
+p90 = 0.717699
+fuente = "prior:elicitacion"
+
+# --- La portada con AnIA ---
+[[parametros]]
+id = "quiere_voz"
+texto = "En la portada con AnIA, intenta hablarle en vez de escribir"
+p50 = 0.144
+p10 = 0.021427
+p90 = 0.311067
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "falla_microfono"
+texto = "Si intenta hablar, el micrófono no abre (sin permiso, navegador de una app, ocupado)"
+p50 = 0.29
+p10 = 0.120628
+p90 = 0.480369
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "escribe_tras_mic"
+texto = "Si el micrófono no abre, sigue escribiéndole a AnIA"
+p50 = 0.62
+p10 = 0.392133
+p90 = 0.831636
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "falla_sesion_agente"
+texto = "La conversación con AnIA no se abre al escribirle (se agotó el cupo del día, ElevenLabs no responde)"
+p50 = 0.062
+p10 = 0.008373
+p90 = 0.137249
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_directo"
+texto = "Tras el error de AnIA, toca «Buscar sin el agente, con lo que escribiste»"
+p50 = 0.61
+p10 = 0.388978
+p90 = 0.817253
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "agente_investiga"
+texto = "Con la conversación abierta, AnIA llama a la investigación (no se queda solo conversando)"
+p50 = 0.718
+p10 = 0.51055
+p90 = 0.898576
+fuente = "prior:elicitacion"
+
+# --- El envío ---
+[[parametros]]
+id = "tope_ip"
+texto = "La consulta cae en el tope de 20 por IP cada 10 minutos (429), por IP compartida o por reintentos"
+p50 = 0.0106
+p10 = 5.1e-05
+p90 = 0.030288
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "espera_tope"
+texto = "Tras «Hiciste muchas consultas seguidas. Espera unos minutos…», espera y vuelve a intentar"
+p50 = 0.4
+p10 = 0.199518
+p90 = 0.611754
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "falla_servidor"
+texto = "Al enviar, la API responde 502 o no responde"
+p50 = 0.02
+p10 = 0.001477
+p90 = 0.048074
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "reintenta"
+texto = "Con un aviso de error que invita a intentar de nuevo, vuelve a enviar (sin un plazo encima)"
+p50 = 0.64
+p10 = 0.447164
+p90 = 0.819741
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "reintenta_urgente"
+texto = "Lo mismo, con un plazo de participación ciudadana encima"
+p50 = 0.796
+p10 = 0.628923
+p90 = 0.935231
+fuente = "prior:elicitacion"
+
+# --- Ubicar el lugar ---
+[[parametros]]
+id = "fuera_alcance"
+texto = "La pregunta se clasifica fuera de alcance (precios, plusvalía, veredictos legales, política)"
+p50 = 0.096
+p10 = 0.021797
+p90 = 0.192198
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "reformula_alcance"
+texto = "Tras «Eso no lo podemos responder…», reformula la pregunta"
+p50 = 0.356
+p10 = 0.159501
+p90 = 0.569561
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "deduce_lugar"
+texto = "Cuando el lugar va dentro del texto de la pregunta (no en su campo), la clasificación lo saca de ahí"
+p50 = 0.892
+p10 = 0.785614
+p90 = 0.974666
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "resuelve_aclaracion"
+texto = "Ante «¿Dónde? Escribe una dirección, un sector o una comuna», vuelve a enviar con el lugar"
+p50 = 0.728
+p10 = 0.550487
+p90 = 0.885283
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "no_encuentra_dir"
+texto = "OpenStreetMap (Nominatim) no encuentra en Chile la dirección escrita"
+p50 = 0.218
+p10 = 0.06966
+p90 = 0.395086
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "no_encuentra_comuna"
+texto = "OpenStreetMap (Nominatim) no encuentra la comuna escrita (mal escrita, abreviada)"
+p50 = 0.062
+p10 = 0.009391
+p90 = 0.134688
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "reformula"
+texto = "Tras «No encontramos «X» en Chile…» o «puede estar en cualquier parte de Chile», reescribe el lugar y envía"
+p50 = 0.55
+p10 = 0.347491
+p90 = 0.747475
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "nominatim_cae"
+texto = "Nominatim no responde (caído, lento o bloqueado)"
+p50 = 0.02
+p10 = 0.000706
+p90 = 0.051513
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "comuna_ambigua"
+texto = "El lugar escrito es ambiguo y sale la aclaración con opciones («¿cuál San Pedro?»)"
+p50 = 0.082
+p10 = 0.014277
+p90 = 0.17348
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "elige_opcion"
+texto = "Ante la aclaración con opciones, elige una"
+p50 = 0.856
+p10 = 0.729268
+p90 = 0.958441
+fuente = "prior:elicitacion"
+
+# --- La investigación y el reporte ---
+[[parametros]]
+id = "corte_stream"
+texto = "La investigación se corta o el motor da error antes de la ficha"
+p50 = 0.048
+p10 = 0.00827
+p90 = 0.102045
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "espera_larga"
+texto = "La investigación tarda más de 40 s (una fuente lenta y sin tope global)"
+p50 = 0.39
+p10 = 0.138108
+p90 = 0.665361
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "abandona_espera"
+texto = "Con más de 40 s esperando el reporte, se va"
+p50 = 0.226
+p10 = 0.081649
+p90 = 0.394873
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "fuente_falla"
+texto = "Alguna fuente de datos o de la lente falla y la ficha sale incompleta"
+p50 = 0.15
+p10 = 0.03762
+p90 = 0.291781
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "sin_explicacion"
+texto = "El reporte sale sin «En simple» (tope diario de IA de 300 llamadas, la IA falla o sus citas no se verifican)"
+p50 = 0.134
+p10 = 0.008378
+p90 = 0.32645
+fuente = "prior:elicitacion"
+
+# --- Nivel tecnológico ---
+[[parametros]]
+id = "mult_tec_bajo"
+texto = "Factor sobre encontrar y resolver, con nivel tecnológico bajo"
+p50 = 0.636
+p10 = 0.422993
+p90 = 0.833104
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "mult_tec_medio"
+texto = "Factor sobre encontrar y resolver, con nivel tecnológico medio"
+p50 = 0.896
+p10 = 0.788811
+p90 = 0.977974
+fuente = "prior:elicitacion"
+
+# --- F16 ---
+[[parametros]]
+id = "visual_retencion"
+texto = "La atención que queda después de cada pantalla de scroll (r)"
+p50 = 0.66
+p10 = 0.494378
+p90 = 0.814712
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_izquierda"
+texto = "El sesgo de la mirada hacia la izquierda (β)"
+p50 = 0.4
+p10 = 0.199518
+p90 = 0.611754
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_area"
+texto = "Cuánto pesa el área del elemento (γ)"
+p50 = 0.48
+p10 = 0.256693
+p90 = 0.70594
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_persistencia"
+texto = "La probabilidad de seguir buscando después de mirar otra cosa (ρ)"
+p50 = 0.64
+p10 = 0.425425
+p90 = 0.837866
+fuente = "prior:elicitacion"
+
+# --- Interruptores de las hipótesis ---
+[[parametros]]
+id = "arreglo_carga"
+texto = "La caja de consulta se puede usar antes de que el globo termine de cargar"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_aviso_salud"
+texto = "Si /api/salud falla, la portada reintenta sola y no deja el botón apagado"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_solo_lugar"
+texto = "La caja acepta una consulta con solo el lugar (pregunta por defecto: «¿Qué viene cerca?»)"
+interruptor = true
+
+[[parametros]]
+id = "ve_flecha_junto"
+texto = "Ya escribió su pregunta y no usa Enter: ve y toca la flecha de «Investigar» dentro de la misma caja"
+p50 = 0.746
+p10 = 0.548781
+p90 = 0.914439
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "nombre_no_calza"
+texto = "OpenStreetMap devuelve la comuna con un nombre que no calza con la precarga y el punto queda a más de 25 km del centro de toda comuna precargada"
+p50 = 0.005
+p10 = 0.001
+p90 = 0.02
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "salud_tarde"
+texto = "Con la portada de AnIA, /api/salud llega después de que la persona empezó a escribir en la caja"
+p50 = 0.03
+p10 = 0.005
+p90 = 0.1
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "reescribe_tras_cambio"
+texto = "Si lo escrito desaparece al cambiar a AnIA, vuelve a escribirlo"
+p50 = 0.6
+p10 = 0.4
+p90 = 0.8
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "falla_trozo_globo"
+texto = "El trozo de código del globo (Cesium, unos 3 MB) no termina de bajar"
+p50 = 0.01
+p10 = 0.002
+p90 = 0.04
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "recarga_pantalla_blanca"
+texto = "Con la página en blanco, recarga y lo intenta de nuevo"
+p50 = 0.4
+p10 = 0.2
+p90 = 0.6
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "p_sin_almacenamiento"
+texto = "El navegador bloquea localStorage (datos del sitio bloqueados, algunos navegadores de apps)"
+p50 = 0.01
+p10 = 0.003
+p90 = 0.03
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "abandona_zoom"
+texto = "En iPhone, tras el zoom al tocar el campo del lugar, se enreda y se va"
+p50 = 0.03
+p10 = 0.01
+p90 = 0.08
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+[[parametros]]
+id = "pierde_contexto_movil"
+texto = "En el celular se pierde el contexto WebGL y el globo se detiene con el error de Cesium"
+p50 = 0.03
+p10 = 0.01
+p90 = 0.08
+fuente = "prior:elicitacion"
+nota = "Prior del agente principal (K = 1), sin las cinco elicitaciones: se agregó sin gastar créditos en subagentes."
+
+# --- Distribuciones ---
+[[distribuciones]]
+id = "entrada"
+texto = "Por dónde llega"
+valores = { portada = 0.648, enlace_consulta = 0.182, enlace_mapa = 0.17 }
+kappa = 6.856
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "nse"
+texto = "Grupo socioeconómico (GSE de AIM) de quien consulta"
+valores = { ABC1 = 0.184, C2 = 0.24, C3 = 0.268, D = 0.242, E = 0.066 }
+kappa = 12.904
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "zona_alta"
+texto = "Dónde vive, con GSE ABC1 o C2"
+valores = { rm = 0.544, regiones_urbana = 0.4, rural = 0.056 }
+kappa = 12.58
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "zona_base"
+texto = "Dónde vive, con GSE C3, D o E"
+valores = { rm = 0.362, regiones_urbana = 0.476, rural = 0.162 }
+kappa = 11.866
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "edad"
+valores = { "18-29" = 0.184, "30-44" = 0.338, "45-59" = 0.284, "60+" = 0.194 }
+kappa = 11.082
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "genero"
+valores = { mujer = 0.502, hombre = 0.486, otro = 0.012 }
+kappa = 13.649
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_mayores"
+valores = { bajo = 0.4, medio = 0.426, alto = 0.174 }
+kappa = 9.95
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_nse_bajo"
+valores = { bajo = 0.3, medio = 0.508, alto = 0.192 }
+kappa = 9.497
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_base"
+valores = { bajo = 0.092, medio = 0.454, alto = 0.454 }
+kappa = 9.958
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "disp_nse_bajo"
+texto = "Dispositivo, con GSE D o E"
+valores = { movil = 0.766, escritorio = 0.224, tablet = 0.01 }
+kappa = 16.105
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "disp_base"
+valores = { escritorio = 0.5005, movil = 0.4912, tablet = 0.0083 }
+fuente = "ancla:statcounter-CL-plataforma-2026-10"
+nota = "Tablet ajustada a 0,83 % para que la suma dé 1."
+
+[[distribuciones]]
+id = "pantalla_movil"
+valores = { "360x800" = 0.392, "390x844" = 0.244, "412x915" = 0.364 }
+kappa = 10.478
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "pantalla_escritorio"
+valores = { "1366x768" = 0.34, "1536x864" = 0.302, "1920x1080" = 0.358 }
+kappa = 12.56
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_escritorio"
+texto = "Qué viene a lograr, en un computador con nivel tecnológico medio o alto"
+valores = { obtener_reporte = 0.59, ver_reporte_en_mapa = 0.41 }
+kappa = 6.248
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_base"
+texto = "Qué viene a lograr, en el celular o con nivel tecnológico bajo"
+valores = { obtener_reporte = 0.756, ver_reporte_en_mapa = 0.244 }
+kappa = 6.179
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "necesidad"
+texto = "Para qué lo quiere"
+valores = { informarse = 0.716, plazo = 0.104, trabajo = 0.18 }
+kappa = 7.979
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "escribe_base"
+texto = "Cómo llena la caja de la portada, con nivel tecnológico medio o alto"
+valores = { completo = 0.52, lugar_en_pregunta = 0.286, sin_lugar = 0.104, solo_lugar = 0.09 }
+kappa = 7.611
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "escribe_tec_bajo"
+texto = "Cómo llena la caja de la portada, con nivel tecnológico bajo"
+valores = { completo = 0.326, lugar_en_pregunta = 0.338, sin_lugar = 0.162, solo_lugar = 0.174 }
+kappa = 5.854
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tipo_lugar"
+texto = "Qué lugar escribe"
+valores = { comuna = 0.48, direccion = 0.392, relativo = 0.128 }
+kappa = 7.671
+fuente = "prior:elicitacion"
+
+# --- Variables (orden de evaluación) ---
+[[variables]]
+id = "entrada"
+texto = "Por dónde llega"
+valores = ["portada", "enlace_consulta", "enlace_mapa"]
+soporte = [
+  { cita = "dashboard/src/App.tsx:119-123", extracto = "const q = new URLSearchParams(window.location.search);" },
+  { cita = "dashboard/src/globo/enlace.ts:18-19", extracto = "export function leerEnlace(fragmento: string = window.location.hash): { vista?: Vista; punto?: PuntoEnlace } {" },
+]
+  [[variables.casos]]
+  dist = "entrada"
+
+[[variables]]
+id = "nse"
+texto = "Grupo socioeconómico"
+valores = ["ABC1", "C2", "C3", "D", "E"]
+relato = true
+  [[variables.casos]]
+  dist = "nse"
+
+[[variables]]
+id = "zona"
+texto = "Dónde vive"
+valores = ["rm", "regiones_urbana", "rural"]
+relato = true
+  [[variables.casos]]
+  si = "nse in ('ABC1', 'C2')"
+  dist = "zona_alta"
+  [[variables.casos]]
+  dist = "zona_base"
+
+[[variables]]
+id = "edad"
+valores = ["18-29", "30-44", "45-59", "60+"]
+relato = true
+  [[variables.casos]]
+  dist = "edad"
+
+[[variables]]
+id = "genero"
+valores = ["mujer", "hombre", "otro"]
+relato = true
+  [[variables.casos]]
+  dist = "genero"
+
+[[variables]]
+id = "nivel_tec"
+texto = "Qué tan cómodo se mueve en un sitio web"
+valores = ["bajo", "medio", "alto"]
+  [[variables.casos]]
+  si = "edad == '60+'"
+  dist = "tec_mayores"
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "tec_nse_bajo"
+  [[variables.casos]]
+  dist = "tec_base"
+
+[[variables]]
+id = "dispositivo"
+valores = ["escritorio", "movil", "tablet"]
+soporte = [{ cita = "dashboard/src/estilos.css:630", extracto = "@media (max-width: 760px) {" }]
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "disp_nse_bajo"
+  [[variables.casos]]
+  dist = "disp_base"
+
+[[variables]]
+id = "pantalla"
+valores = ["360x800", "390x844", "412x915", "768x1024", "1366x768", "1536x864", "1920x1080"]
+soporte = [{ cita = "dashboard/src/estilos.css:630", extracto = "@media (max-width: 760px) {" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  dist = "pantalla_movil"
+  [[variables.casos]]
+  si = "dispositivo == 'tablet'"
+  valor = "'768x1024'"
+  [[variables.casos]]
+  dist = "pantalla_escritorio"
+
+[[variables]]
+id = "objetivo"
+texto = "Lo que viene a lograr"
+valores = ["obtener_reporte", "ver_reporte_en_mapa"]
+soporte = [{ cita = "dashboard/src/App.tsx:440", extracto = "<span>{verMapa ? \"Volver al chat\" : \"Ver el mapa\"}</span>" }]
+  [[variables.casos]]
+  si = "dispositivo == 'escritorio' and nivel_tec != 'bajo'"
+  dist = "objetivo_escritorio"
+  # Con nivel tecnológico bajo, el globo 3D pesa la mitad: la distribución elicitada junta celular y nivel bajo, y daba
+  # 24 % de interés en el mapa con nivel bajo, sobre la cota K1 (ver descubrimientos/coherencia.toml).
+  [[variables.casos]]
+  si = "nivel_tec == 'bajo'"
+  dist = "objetivo_base"
+  inclinacion = { ver_reporte_en_mapa = 0.5 }
+  [[variables.casos]]
+  dist = "objetivo_base"
+
+[[variables]]
+id = "necesidad"
+texto = "Para qué lo quiere"
+valores = ["informarse", "plazo", "trabajo"]
+soporte = [{ cita = "dashboard/src/componentes/Actuar.tsx:248", extracto = "responden en {c.plazo.dias} días hábiles" }]
+  [[variables.casos]]
+  si = "objetivo == 'ver_reporte_en_mapa'"
+  dist = { informarse = "0.55", plazo = "0.1", trabajo = "0.35" }
+  [[variables.casos]]
+  dist = "necesidad"
+
+[[variables]]
+id = "como_escribe"
+texto = "Cómo llena la caja: pregunta y lugar, el lugar dentro de la pregunta, sin lugar o solo el lugar"
+valores = ["completo", "lugar_en_pregunta", "sin_lugar", "solo_lugar"]
+soporte = [
+  { cita = "dashboard/src/componentes/Inicio.tsx:116", extracto = "const listo = !!pregunta.trim() && !sinApi;" },
+  { cita = "dashboard/src/componentes/Inicio.tsx:144", extracto = "placeholder=\"Comuna o dirección (opcional)\" />" },
+]
+  # Quien viene a ver su lugar en el globo casi siempre escribe un lugar (consenso de la revisión: M36, M38, M41, M44).
+  [[variables.casos]]
+  si = "objetivo == 'ver_reporte_en_mapa' and nivel_tec == 'bajo'"
+  dist = "escribe_tec_bajo"
+  inclinacion = { sin_lugar = 0.3 }
+  [[variables.casos]]
+  si = "objetivo == 'ver_reporte_en_mapa'"
+  dist = "escribe_base"
+  inclinacion = { sin_lugar = 0.3 }
+  [[variables.casos]]
+  si = "nivel_tec == 'bajo'"
+  dist = "escribe_tec_bajo"
+  [[variables.casos]]
+  dist = "escribe_base"
+
+[[variables]]
+id = "tipo_lugar"
+texto = "Qué lugar escribe: una comuna, una dirección o una referencia («cerca del aeropuerto»)"
+valores = ["comuna", "direccion", "relativo"]
+soporte = [
+  { cita = "dashboard/src/componentes/Inicio.tsx:144", extracto = "placeholder=\"Comuna o dirección (opcional)\" />" },
+  { cita = "hif/zona/recolectar.py:336-338", extracto = "if not ref.es_nombre_propio(referencia):" },
+]
+  [[variables.casos]]
+  dist = "tipo_lugar"
+
+[[variables]]
+id = "sin_js"
+valores = [true, false]
+soporte = [{ cita = "dashboard/index.html:91-92", extracto = "<div id=\"raiz\"></div>" }]
+  [[variables.casos]]
+  prob = "p.p_sin_js"
+
+[[variables]]
+id = "sin_webgl"
+valores = [true, false]
+soporte = [{ cita = "dashboard/src/globo/Globo.tsx:219", extracto = "onFallo((err as Error).message || \"WebGL no disponible\");" }]
+  [[variables.casos]]
+  prob = "p.p_sin_webgl"
+
+[[variables]]
+id = "red_lenta"
+texto = "La pantalla de carga le dura más de 8 s"
+valores = [true, false]
+soporte = [{ cita = "dashboard/src/carga.ts:26", extracto = "window.setTimeout(quitarCarga, MAXIMO_MS);" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  prob = "p.red_lenta_movil"
+  [[variables.casos]]
+  prob = "p.red_lenta_fija"
+
+[[variables]]
+id = "portada"
+texto = "Qué portada ve: con AnIA (si quedan conversaciones del día) o la caja de consulta"
+valores = ["agente", "caja"]
+soporte = [{ cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" }]
+  [[variables.casos]]
+  dist = { agente = "p.portada_agente", caja = "1 - p.portada_agente" }
+
+[[distribuciones]]
+id = "sistema_movil"
+texto = "Sistema del celular"
+valores = { android = 0.7928, ios = 0.2072 }
+fuente = "ancla:statcounter-CL-sistema-movil-2026-10"
+
+# --- Variables nuevas (al final, para no mover los uniformes de las anteriores) ---
+[[variables]]
+id = "sistema"
+valores = ["android", "ios", "otro"]
+soporte = [{ cita = "dashboard/src/estilos.css:191", extracto = ".caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  dist = "sistema_movil"
+  [[variables.casos]]
+  valor = "'otro'"
+
+[[variables]]
+id = "sin_almacenamiento"
+valores = [true, false]
+soporte = [{ cita = "dashboard/src/componentes/Actuar.tsx:35", extracto = "const [recordar, setRecordar] = useState(() => !!localStorage.getItem(\"hif.actuar.datos\"));" }]
+  [[variables.casos]]
+  prob = "p.p_sin_almacenamiento"
+
+[[variables]]
+id = "falla_trozo"
+valores = [true, false]
+soporte = [{ cita = "dashboard/src/App.tsx:46", extracto = "const Globo = lazy(() => import(\"./globo/Globo\"));" }]
+  [[variables.casos]]
+  prob = "p.falla_trozo_globo"
+
+[[variables]]
+id = "pierde_contexto"
+valores = [true, false]
+soporte = [{ cita = "dashboard/src/globo/Globo.tsx:209", extracto = "v = new Viewer(div.current, {" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  prob = "p.pierde_contexto_movil"
+  [[variables.casos]]
+  prob = "0.0"
+
+[[variables]]
+id = "salud_tarde"
+valores = [true, false]
+soporte = [{ cita = "dashboard/src/App.tsx:229", extracto = "const conAgente = !!salud?.voz;" }]
+  [[variables.casos]]
+  prob = "p.salud_tarde"
+
+[[variables]]
+id = "nombre_no_calza"
+valores = [true, false]
+soporte = [{ cita = "hif/zona/lentes.py:86-87", extracto = "    if comuna and slug(comuna) in todas:\n        return todas[slug(comuna)]" }]
+  [[variables.casos]]
+  prob = "p.nombre_no_calza"
+
+[personas]
+genero = "genero"
+edad = "edad"
+nivel_socioeconomico = "nse"
+nivel_tecnologico = "nivel_tec"
+ubicacion = "zona"
+objetivo = "objetivo"
+necesidad = "necesidad"
+dispositivo = "dispositivo"
+pantalla = "pantalla"
+extras = ["entrada", "como_escribe", "tipo_lugar", "portada"]
+
+[personas.depende]
+objetivo = ["dispositivo", "nivel_tecnologico"]
+necesidad = ["objetivo"]
+nivel_tecnologico = ["edad", "nivel_socioeconomico"]
+dispositivo = ["nivel_socioeconomico"]
+pantalla = ["dispositivo"]
+ubicacion = ["nivel_socioeconomico"]
+como_escribe = ["nivel_tecnologico", "objetivo"]

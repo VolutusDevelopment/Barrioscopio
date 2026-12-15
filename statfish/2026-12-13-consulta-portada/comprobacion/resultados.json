@@ -1,0 +1,181 @@
+{
+ "formato": 1,
+ "guion": "f425ba2ca0f57d58444c5c7e0096e2c4f3552d7d86f67ae98efff3fc870c61e7",
+ "veces": 3,
+ "reglas": {
+  "R1": {
+   "estado": "comprobada",
+   "condicion": "sin_js",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede ver en html:not(.cargando) #pregunta: no está en la página. Ve «Cargando el mapa de Chile…»",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R2": {
+   "estado": "no_comprobable",
+   "motivo": "depende de cuánto tardan las teselas del globo, que vienen de otro sitio: el comprobador bloquea esos pedidos"
+  },
+  "R3": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede hacer clic en button.enviar[aria-label='Investigar']: está desactivado. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R4": {
+   "estado": "comprobada",
+   "condicion": "entrada",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede hacer clic en button.enviar[aria-label='Investigar']: está desactivado. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R5": {
+   "estado": "no_comprobable",
+   "motivo": "la conversación con AnIA corre por WebSocket con ElevenLabs, que el comprobador no simula"
+  },
+  "R6": {
+   "estado": "no_comprobable",
+   "motivo": "la portada con AnIA necesita la llave de ElevenLabs; en local la voz está apagada"
+  },
+  "R7": {
+   "estado": "no_comprobable",
+   "motivo": "el permiso del micrófono no se puede negar desde el guion"
+  },
+  "R8": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R9": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R10": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R11": {
+   "estado": "no_comprobable",
+   "motivo": "lo decide el backend con Nominatim, un servicio externo que el comprobador bloquea"
+  },
+  "R12": {
+   "estado": "no_comprobable",
+   "motivo": "lo decide el backend con Nominatim, un servicio externo que el comprobador bloquea"
+  },
+  "R13": {
+   "estado": "no_comprobable",
+   "motivo": "lo decide el backend con Nominatim, un servicio externo que el comprobador bloquea"
+  },
+  "R14": {
+   "estado": "no_comprobable",
+   "motivo": "lo decide la clasificación del backend, con IA en el sitio público"
+  },
+  "R15": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R16": {
+   "estado": "no_comprobable",
+   "motivo": "es la duración de las fuentes reales; el comprobador simula la respuesta"
+  },
+  "R17": {
+   "estado": "no_comprobable",
+   "motivo": "el reporte sale igual: cambia cuántos datos trae, y eso no se distingue con un selector"
+  },
+  "R18": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R19": {
+   "estado": "no_comprobable",
+   "motivo": "el comprobador no puede apagar WebGL en Chromium"
+  },
+  "R20": {
+   "estado": "no_comprobable",
+   "motivo": "el comprobador no puede apagar WebGL en Chromium"
+  },
+  "R21": {
+   "estado": "comprobada",
+   "condicion": "camino",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R22": {
+   "estado": "no_comprobable",
+   "motivo": "lo decide el backend con Nominatim, un servicio externo que el comprobador bloquea"
+  },
+  "R23": {
+   "estado": "no_comprobable",
+   "motivo": "la portada con AnIA necesita la llave de ElevenLabs; en local la voz está apagada"
+  },
+  "R24": {
+   "estado": "comprobada",
+   "condicion": "bloqueado",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede ver en html:not(.cargando) #pregunta: no está en la página. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R25": {
+   "estado": "comprobada",
+   "condicion": "api_ausente",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "externos_bloqueados": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "R26": {
+   "estado": "no_comprobable",
+   "motivo": "el zoom al enfocar un campo de menos de 16 px es de Safari en iPhone; el comprobador usa Chromium"
+  },
+  "R27": {
+   "estado": "no_comprobable",
+   "motivo": "la pérdida del contexto WebGL no se puede provocar desde el guion"
+  }
+ }
+}

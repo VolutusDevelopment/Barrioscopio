@@ -1,0 +1,17 @@
+# El esquema de datos y sus migraciones.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[datos]]
+entidad = "data/comunas/"
+texto = "indice.json, icvu.json, precios.json, contornos.json y limites/*.geojson (por región): solo lo precargado; la comuna se busca por nombre dentro de indice.json"
+evidencia = [{ cita = "api-rust/src/comunas.rs:6-7", extracto = "//! Leen solo lo precargado y versionado en data/comunas/ (indice.json, icvu.json, precios.json, contornos.json y\n//! limites/), una vez" }]
+
+[[datos]]
+entidad = "Estado"
+texto = "Estado de una investigación: fase inicio|corriendo|listo|error, etapa, clasificación, lugar, ficha, respuesta, aclaración, fuera, error"
+evidencia = [{ cita = "dashboard/src/estado.ts:6-23", extracto = "export interface Estado {\n  fase: \"inicio\" | \"corriendo\" | \"listo\" | \"error\";\n  etapa: number;\n  clasificacion?: Clasificacion;\n  lugar?: Lugar;\n  fuentes: Record<string, Fuente>;\n  ficha?: Ficha;\n  respuesta?: Respuesta;\n  lente?: LenteInfo;\n  proyectos?: Proyectos;\n  afectacion?: Afectacion;\n  tablero?: Tablero;\n  promesa?: Promesa[];\n  acciones?: AccionLente[];\n  aclaracion?: Aclaracion;\n  fuera?: string;\n  error?: string;\n  fin?: { segundos: number; uso: Uso };" }]
+
+[[datos]]
+entidad = "Investigacion"
+texto = "Una investigación por lugar y pregunta, con n, consulta, estado y bandera enEspera"
+evidencia = [{ cita = "dashboard/src/investigaciones.ts:10-18", extracto = "export interface Investigacion {\n  id: string;\n  /** Número en la conversación (#1, #2…): así la nombra AnIA si hay dos del mismo lugar. */\n  n: number;\n  consulta: Consulta;\n  s: Estado;\n  /** Espera su turno: ya hay MAX_EN_CURSO corriendo. */\n  enEspera: boolean;\n}" }]
