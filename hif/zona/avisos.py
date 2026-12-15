@@ -454,3 +454,117 @@ def detectar(pregunta: str) -> dict[str, str] | None:
     operacion = "arriendo" if re.search(r"arriend|arrendar", p, re.I) else "venta"
     tipo = "departamento" if re.search(r"\bdepa|departamento|depto", p, re.I) else "casa"
     return {"operacion": operacion, "tipo": tipo}
+
+
+# ---------- autónomo: solo coordenadas ----------
+
+TIEMPO_PUNTO_S = 60.0    # tope de toda la consulta por coordenadas (las combinaciones corren en paralelo)
+_CHILE = (-56.0, -17.4, -109.5, -66.0)  # sur, norte, oeste, este (con Isla de Pascua)
+
+
+class PuntoInvalido(ValueError):
+    """Las coordenadas no son números o no caen en ninguna comuna de Chile."""
+
+
+def _barrio(lat: float, lon: float, problemas: list[str]) -> str:
+    """El barrio del punto (OpenStreetMap). Sin barrio, la búsqueda sigue por comuna: nunca bota la consulta."""
+    try:
+        from hif.services import nominatim
+        return _texto(nominatim.barrio_de(lat, lon))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("No se pudo saber el barrio de %s,%s (%s).", lat, lon, exc)
+        problemas.append("no se pudo saber el barrio: se buscó en toda la comuna")
+        return ""
+
+
+def por_punto(lat: Any, lon: Any, operacion: str = "", tipo: str = "", *, barrio: bool = True,
+              hoy: date | None = None) -> dict[str, Any]:
+    """Todo lo que se sabe del precio de la vivienda alrededor de un punto, **a partir solo de sus coordenadas**.
+
+    1. Ubica la comuna con los límites oficiales precargados (sin red) y el barrio con OpenStreetMap.
+    2. Busca y lee los avisos de cada combinación pedida (venta/arriendo × casa/departamento; vacío = todas), en
+       paralelo, cada una con sus reintentos y respaldos (`estimar`).
+    3. Suma la tendencia oficial del Banco Central (IPV) y la referencia de la comuna (Índice Aguila, SII).
+
+    Lanza PuntoInvalido solo si el punto no es de Chile; todo lo demás vuelve como `problemas` y `advertencias`."""
+    from concurrent.futures import ThreadPoolExecutor, wait
+
+    from hif.zona import cuadra
+    t0 = time.monotonic()
+    try:
+        la, lo = float(lat), float(lon)
+    except (TypeError, ValueError):
+        raise PuntoInvalido(f"Las coordenadas no son números: {lat!r}, {lon!r}.") from None
+    if not (_CHILE[0] <= la <= _CHILE[1] and _CHILE[2] <= lo <= _CHILE[3]):
+        raise PuntoInvalido(f"El punto {la}, {lo} no está en Chile (¿lat y lon al revés?).")
+    c = _seguro(cuadra.comuna_de, la, lo)
+    if not c or not c.get("comuna"):
+        raise PuntoInvalido(f"El punto {la}, {lo} no cae en ninguna comuna (¿está en el mar?).")
+    comuna, hoy = c["comuna"], hoy or date.today()
+    problemas: list[str] = []
+    sector = _barrio(la, lo, problemas) if barrio else ""
+    combinaciones = [(o, t) for o in ((operacion,) if operacion in OPERACIONES else OPERACIONES)
+                     for t in ((tipo,) if tipo in TIPOS else TIPOS)]
+    resultados: dict[str, dict[str, Any]] = {}
+    pool = ThreadPoolExecutor(max_workers=len(combinaciones))
+    try:
+        futuros = {pool.submit(estimar, comuna, sector, o, t, hoy=hoy): (o, t) for o, t in combinaciones}
+        hechos, pendientes = wait(futuros, timeout=max(0.1, TIEMPO_PUNTO_S - (time.monotonic() - t0)))
+        for f in hechos:
+            o, t = futuros[f]
+            resultados[f"{o}_{t}"] = f.result()   # estimar nunca lanza
+        for f in pendientes:
+            o, t = futuros[f]
+            problemas.append(f"{o} de {t}: no terminó a tiempo")
+            resultados[f"{o}_{t}"] = _vacio(comuna, sector, o, t, hoy, ["no terminó a tiempo"])
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    orden = [f"{o}_{t}" for o, t in combinaciones]
+    resultados = {k: resultados[k] for k in orden}
+    textos = [r["texto"].split(" Según el Índice de Precios de Vivienda")[0] for r in resultados.values()]
+    tendencia = _seguro(ipv.tendencia, comuna, tipo if tipo in TIPOS else "")
+    return {
+        "punto": {"lat": la, "lon": lo}, "comuna": comuna, "cut": c.get("cut", ""), "region": c.get("region", ""),
+        "barrio": sector, "fecha": hoy.isoformat(), "certeza": "aproximado",
+        "resumen": " ".join(dict.fromkeys(textos)) + (f" {tendencia['texto']}" if tendencia else ""),
+        "resultados": resultados,
+        "ipv": tendencia,
+        "referencia_comuna": _seguro(precios.texto_comuna, comuna),
+        "avisos_total": sum(r["resumen"]["avisos"] for r in resultados.values()),
+        "problemas": list(dict.fromkeys(problemas + [p for r in resultados.values() for p in r.get("problemas", [])])),
+        "advertencias": list(NO_CUBRE) + ["El barrio sale de OpenStreetMap: los avisos son de la zona que nombran, "
+                                          "no de un radio exacto alrededor del punto."],
+        "fuentes": [{"fuente": "Límites comunales oficiales (precargados)", "certeza": "oficial"},
+                    {"fuente": "© OpenStreetMap (barrio)", "certeza": "aproximado"},
+                    {"fuente": "Avisos de portales inmobiliarios (Firecrawl)", "certeza": "aproximado"}]
+                   + ([{"fuente": tendencia["fuente"], "url": tendencia["url"], "certeza": "oficial"}]
+                      if tendencia else []),
+        "segundos": round(time.monotonic() - t0, 1),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Uso autónomo desde la terminal: `python -m hif.zona.avisos -33.4569 -70.5977 [--operacion venta] [--tipo casa]`.
+    Imprime el JSON completo. Código de salida 2 si el punto no es de Chile."""
+    import argparse
+    import json
+    import sys
+    ap = argparse.ArgumentParser(description="Precio de la vivienda alrededor de un punto (solo coordenadas).")
+    ap.add_argument("lat", type=float)
+    ap.add_argument("lon", type=float)
+    ap.add_argument("--operacion", choices=OPERACIONES, default="")
+    ap.add_argument("--tipo", choices=TIPOS, default="")
+    ap.add_argument("--sin-barrio", action="store_true", help="no consultar OpenStreetMap: buscar por comuna")
+    a = ap.parse_args(argv)
+    try:
+        r = por_punto(a.lat, a.lon, a.operacion, a.tipo, barrio=not a.sin_barrio)
+    except PuntoInvalido as exc:
+        print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(json.dumps(r, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

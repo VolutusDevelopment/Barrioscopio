@@ -199,7 +199,7 @@ def test_ley_y_lugares_tienen_cada_uno_su_servidor():
     assert de_ley == servidor_mcp.LEY and len(de_ley) == 8
     assert not de_ley & de_lugares and not de_lugares & set(servidor_mcp.LUGARES_ANTIGUAS)
     assert {"comuna", "consultar", "cerca", "tu_cuadra", "proyecto", "fiscalizacion", "encargo"} <= de_lugares
-    assert todas == set(servidor_mcp.COSTOS) and len(de_lugares) == 20
+    assert todas == set(servidor_mcp.COSTOS) and len(de_lugares) == 21
     encargo = next(t for t in lista if t["name"] == "encargo")
     assert encargo["annotations"]["readOnlyHint"] is True and encargo["annotations"]["idempotentHint"] is False
     assert encargo["_meta"]["costo"] == "ia" and "outputSchema" in encargo

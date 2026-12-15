@@ -190,3 +190,80 @@ def test_entradas_vacias(monkeypatch):
     r = avisos.estimar("", operacion="permuta", tipo="castillo")
     assert r["operacion"] == "venta" and r["tipo"] == "casa" and r["avisos"] == []
     assert avisos.de_lugar(object(), None)["certeza"] == "aproximado"
+
+
+# ---------- autónomo: solo coordenadas ----------
+
+NUNOA = (-33.4569, -70.5977)
+
+
+def _sin_red(monkeypatch, barrio="Plaza Ñuñoa"):
+    from hif.services import nominatim
+    monkeypatch.setattr(nominatim, "barrio_de", lambda *_: barrio)
+    monkeypatch.setattr(avisos, "disponible", lambda: False)
+    avisos._cache.clear()
+    avisos._buenos.clear()
+
+
+def test_por_punto_ubica_comuna_y_barrio_y_corre_todas_las_combinaciones(monkeypatch):
+    _sin_red(monkeypatch)
+    r = avisos.por_punto(*NUNOA)
+    assert r["comuna"] == "Ñuñoa" and r["barrio"] == "Plaza Ñuñoa"
+    assert list(r["resultados"]) == ["venta_casa", "venta_departamento", "arriendo_casa", "arriendo_departamento"]
+    assert r["ipv"]["serie"] == "RM Oriente" and "Banco Central" in r["resumen"]
+    assert all(x["sector"] == "Plaza Ñuñoa" for x in r["resultados"].values())
+
+
+def test_por_punto_con_operacion_y_tipo(monkeypatch):
+    _sin_red(monkeypatch)
+    r = avisos.por_punto(str(NUNOA[0]), str(NUNOA[1]), "arriendo", "departamento")   # acepta texto
+    assert list(r["resultados"]) == ["arriendo_departamento"] and r["ipv"]["serie"] == "RM Oriente Dptos"
+
+
+def test_por_punto_sin_barrio_sigue_por_comuna(monkeypatch):
+    _sin_red(monkeypatch)
+    from hif.services import nominatim
+    monkeypatch.setattr(nominatim, "barrio_de", lambda *_: (_ for _ in ()).throw(RuntimeError("OSM caído")))
+    r = avisos.por_punto(*NUNOA, operacion="venta", tipo="casa")
+    assert r["barrio"] == "" and any("barrio" in p for p in r["problemas"])
+    assert r["resultados"]["venta_casa"]["zona"] == "Ñuñoa"
+
+
+def test_por_punto_corta_lo_que_no_termina_a_tiempo(monkeypatch):
+    import time as reloj
+    _sin_red(monkeypatch)
+    monkeypatch.setattr(avisos, "TIEMPO_PUNTO_S", 0.2)
+    real = avisos.estimar
+    monkeypatch.setattr(avisos, "estimar", lambda c, s, o, t, **k: (reloj.sleep(2) if o == "arriendo" else None)
+                        or real(c, s, o, t, **k))
+    r = avisos.por_punto(*NUNOA, tipo="casa")
+    assert r["resultados"]["venta_casa"]["referencia"] and "no terminó a tiempo" in r["resultados"]["arriendo_casa"]["problemas"]
+
+
+@pytest.mark.parametrize("lat, lon", [(10, 10), ("x", 1), (None, None), (-30.0, -80.0)])
+def test_por_punto_fuera_de_chile(lat, lon):
+    with pytest.raises(avisos.PuntoInvalido):
+        avisos.por_punto(lat, lon)
+
+
+def test_terminal(monkeypatch, capsys):
+    import json
+    _sin_red(monkeypatch)
+    assert avisos.main([str(NUNOA[0]), str(NUNOA[1]), "--tipo", "casa"]) == 0
+    assert json.loads(capsys.readouterr().out)["comuna"] == "Ñuñoa"
+    assert avisos.main(["10", "10"]) == 2
+
+
+def test_mcp_y_api(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from hif import servidor_mcp
+    from hif.zona import api
+    _sin_red(monkeypatch)
+    assert servidor_mcp.precio_en_punto(*NUNOA, "venta", "casa")["comuna"] == "Ñuñoa"
+    assert servidor_mcp.precio_en_punto(10, 10)["error"]["code"] == "outside_chile"
+    with TestClient(api.app) as c:
+        r = c.get("/v1/precio-vivienda", params={"lat": NUNOA[0], "lon": NUNOA[1], "tipo": "casa"})
+        assert r.status_code == 200 and list(r.json()["resultados"]) == ["venta_casa", "arriendo_casa"]
+        assert c.get("/v1/precio-vivienda", params={"lat": -30, "lon": -80}).status_code == 404
+        assert c.get("/v1/precio-vivienda", params={"lat": NUNOA[0], "lon": NUNOA[1], "tipo": "x"}).status_code == 422

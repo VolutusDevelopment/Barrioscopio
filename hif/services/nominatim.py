@@ -74,3 +74,17 @@ def geocodificar(direccion: str, limite: int = 5) -> list[Lugar]:
         }))
     lugares = [_lugar(r) for r in datos if "lat" in r and "lon" in r]
     return [l for l in lugares if en_chile(l.lat, l.lon)][:limite]
+
+
+def barrio_de(lat: float, lon: float) -> str:
+    """El barrio, la villa o la población de un punto según OpenStreetMap (zoom de barrio), o "" si no tiene.
+    En Gran Santiago, `suburb` es la comuna: ahí solo sirven neighbourhood, quarter o residential."""
+    if not en_chile(lat, lon):
+        return ""
+    _esperar_turno()
+    with _http() as h:
+        datos = json_or_raise(SERVICIO, h.get("/reverse", params={
+            "lat": lat, "lon": lon, "format": "jsonv2", "zoom": 16, "addressdetails": 1, "accept-language": "es"}))
+    a = (datos or {}).get("address") or {}
+    claves = ("neighbourhood", "quarter", "residential") + (() if a.get("city") == "Santiago" else ("suburb",))
+    return next((str(a[k]) for k in claves if a.get(k)), "")
