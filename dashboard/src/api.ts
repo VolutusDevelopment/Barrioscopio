@@ -47,6 +47,19 @@ export async function clima(): Promise<ClimaMapa> {
   return r.json();
 }
 
+/** Un error de la API con su estado HTTP: la pantalla decide si reintentar (502, 503, 504) o no (429, 400). */
+export class ErrorApi extends Error {
+  constructor(mensaje: string, readonly estado: number) {
+    super(mensaje);
+  }
+}
+
+/** ¿Un corte pasajero, que vale la pena reintentar? La red caída (fetch no llegó) o la API detrás que no respondió. */
+export function pasajero(e: unknown): boolean {
+  if (e instanceof ErrorApi) return e.estado === 502 || e.estado === 503 || e.estado === 504;
+  return e instanceof TypeError; // «Failed to fetch»: sin conexión o el servidor cortó antes de responder
+}
+
 /** El 429 del tope por IP del sitio público (#178): cuántos minutos faltan, aunque el servidor no lo ponga en el texto. */
 function demasiadas(detalle: { error?: unknown; espera_s?: unknown }, reintentar: string | null): string {
   if (typeof detalle.error === "string" && detalle.error.includes("Puedes volver a consultar en")) return detalle.error;
@@ -70,8 +83,8 @@ export async function investigar(
   });
   if (!r.ok || !r.body) {
     const detalle = await r.json().catch(() => ({}));
-    if (r.status === 429) throw new Error(demasiadas(detalle, r.headers.get("Retry-After")));
-    throw new Error(detalle.error ?? `La API respondió ${r.status}`);
+    if (r.status === 429) throw new ErrorApi(demasiadas(detalle, r.headers.get("Retry-After")), 429);
+    throw new ErrorApi(detalle.error ?? `La API respondió ${r.status}`, r.status);
   }
   // el id con que quedó en la bitácora de consultas: lo usa «¿Te sirvió?»
   const id = r.headers.get("X-Solicitud-Id");

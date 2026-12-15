@@ -99,6 +99,8 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .nota { margin: 0; font-size: 13px; color: var(--texto-2); }
 .aviso { margin: 0; padding: 10px 14px; border-radius: var(--r-interno); background: var(--aviso-suave); color: var(--aviso); font-size: 14px; }
 .aviso-error { background: var(--serio-suave); color: var(--serio); }
+.aviso-con-accion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.aviso-con-accion p { margin: 0; flex: 1 1 200px; }
 
 /* botones y chips: presión a 0.96 */
 .chip, .boton-secundario, .boton-nueva, .enviar, .sugerencia, .panel-asa, .boton-icono, .segmento {

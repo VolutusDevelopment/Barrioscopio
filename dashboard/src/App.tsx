@@ -581,7 +581,17 @@ export function App() {
                   )}
                   <Recorrido s={s} aclaracion={s.aclaracion &&
                     <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />
-                  {s.error && <p className="aviso aviso-error">{s.error}</p>}
+                  {s.error && (
+                    <div className="aviso aviso-error aviso-con-accion" role="alert">
+                      <p>{s.error}</p>
+                      {/* la misma consulta otra vez, en la misma pestaña (#179) */}
+                      {s.fase === "error" && s.reintentable && actual && (
+                        <button type="button" className="boton-secundario" onClick={() => inv.relanzar(actual.id, {})}>
+                          Reintentar
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {s.fuera && <section className="tarjeta"><p className="antetitulo">Fuera de alcance</p><p>{s.fuera}</p></section>}
                   {s.limite && <section className="tarjeta"><p className="antetitulo">Parte de tu pregunta queda fuera</p><p>{s.limite}</p></section>}
                   {listoReporte && actual && (
