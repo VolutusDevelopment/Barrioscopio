@@ -249,6 +249,7 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .pestana-listo { background: var(--bueno-suave); color: var(--bueno); }
 .pestana-aviso { background: var(--aviso-suave); color: var(--aviso); }
 .pestana-corriendo { background: var(--acento-suave); color: var(--acento); animation: latido 1.6s ease-in-out infinite; }
+.barra-estado { flex: none; white-space: nowrap; }
 .pestana-quitar { width: 28px; height: 100%; border: 0; background: none; color: inherit; opacity: .55; font-size: 16px; line-height: 1; cursor: pointer; border-radius: 999px; }
 .pestana-quitar:hover { opacity: 1; }
 .pestana-conjunto, .pestana-mas { padding: 0 14px; gap: 6px; }

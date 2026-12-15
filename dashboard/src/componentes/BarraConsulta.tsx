@@ -17,15 +17,19 @@ interface Props {
   onNueva: () => void;
 }
 
-/** Cómo va un lugar, en pocas letras: ✓ listo, 2/4 corriendo, en espera, ⚠ con error o esperando aclarar. */
-function estadoCorto(x: Investigacion): { texto: string; clase: string; titulo: string } {
+/** Cómo va un lugar, en pocas letras: ✓ listo, 2/4 corriendo, en espera, ⚠ con error o esperando aclarar.
+ *  `largo` es lo que se lee junto al lugar cuando hay uno solo (y no hay pestaña donde poner el ⚠). */
+function estadoCorto(x: Investigacion): { texto: string; clase: string; titulo: string; largo: string } {
   const s = x.s;
-  if (x.enEspera) return { texto: "en espera", clase: "espera", titulo: "Empieza apenas termine otro lugar" };
-  if (s.fase === "corriendo") return { texto: `${Math.min(s.etapa, 4)}/4`, clase: "corriendo", titulo: "Revisando fuentes oficiales" };
-  if (s.aclaracion?.bloquea) return { texto: "⚠", clase: "aviso", titulo: s.aclaracion.pregunta };
-  if (s.fuera) return { texto: "⚠", clase: "aviso", titulo: "Fuera de alcance" };
-  if (conReporte(s)) return { texto: "✓", clase: "listo", titulo: "Listo" };
-  return { texto: "⚠", clase: "aviso", titulo: s.error ?? "No se pudo terminar" };
+  if (x.enEspera) return { texto: "en espera", clase: "espera", titulo: "Empieza apenas termine otro lugar", largo: "en espera" };
+  if (s.fase === "corriendo") {
+    const t = `${Math.min(s.etapa, 4)}/4`;
+    return { texto: t, clase: "corriendo", titulo: "Revisando fuentes oficiales", largo: t };
+  }
+  if (s.aclaracion?.bloquea) return { texto: "⚠", clase: "aviso", titulo: s.aclaracion.pregunta, largo: "⚠ Falta aclarar" };
+  if (s.fuera) return { texto: "⚠", clase: "aviso", titulo: "Fuera de alcance", largo: "⚠ Fuera de alcance" };
+  if (conReporte(s)) return { texto: "✓", clase: "listo", titulo: "Listo", largo: "✓ Listo" };
+  return { texto: "⚠", clase: "aviso", titulo: s.error ?? "No se pudo terminar", largo: "⚠ No se pudo terminar" };
 }
 
 /** La consulta en curso, compacta arriba del globo; debajo, una pestaña por lugar y la salida a una consulta nueva. */
@@ -37,6 +41,8 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
   // Con un solo lugar no hay fila de pestañas: «Otro lugar» va en la barra. (Antes la fila salía siempre y, con un
   // solo lugar, su único botón quedaba tapado por «Capas».) La fila aparece con dos lugares o al agregar uno.
   const conPestanas = investigaciones.length > 1 || listos >= 2 || agregando;
+  // Sin pestañas, el estado del único lugar va junto a su nombre (si no, «aclarar» o el fallo no se veían en la barra).
+  const solo = investigaciones.length === 1 && foco !== CONJUNTO ? estadoCorto(investigaciones[0]) : null;
   const agregar = (e: React.FormEvent) => {
     e.preventDefault();
     if (!otro.trim()) return;
@@ -54,6 +60,9 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
           ) : (
             <>
               {donde && <span className="barra-lugar"><span aria-hidden>📍</span> {donde}</span>}
+              {solo && solo.clase !== "listo" && (
+                <span className={`pestana-estado pestana-${solo.clase} barra-estado`} title={solo.titulo} role="status">{solo.largo}</span>
+              )}
               {perfil && <span className="barra-perfil">{perfil}</span>}
               {consulta && <span className="barra-pregunta" title={consulta.pregunta}>{consulta.pregunta}</span>}
             </>
