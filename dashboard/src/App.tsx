@@ -39,7 +39,7 @@ import {
 import { condensar, frasesNarracion, textoAgente } from "./reporte";
 import type { PedidoCuadra } from "./globo/Cuadra";
 import { leerEnlace } from "./globo/enlace";
-import type { CapaComunas, Consulta, EscenarioId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
+import type { CapaComunas, Consulta, EscenarioId, LenteId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
 import { encolar } from "./voces";
 
 // CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla.
@@ -316,12 +316,17 @@ export function App() {
     inv.lanzar({ origen: "pantalla", ...c }, { enfocar: true });
   };
 
+  // Un enlace corre con lo que traiga (#182): sin lugar, la investigación lo saca de la pregunta o lo pide; sin pregunta,
+  // va la del lente (si vino uno) o el panorama general del lugar.
   const autoCorrida = useRef(false);
   useEffect(() => {
-    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {
-      autoCorrida.current = true;
-      buscar({ ...inicial, origen: "enlace" });
-    }
+    if (!salud || autoCorrida.current) return;
+    const lugar = inicial.lugar.trim();
+    const pregunta = inicial.pregunta.trim()
+      || (lugar ? salud.lentes[inicial.lente as LenteId]?.pregunta || `¿Qué pasa en ${lugar}?` : "");
+    if (!pregunta) return;
+    autoCorrida.current = true;
+    buscar({ ...inicial, lugar, pregunta: pregunta.slice(0, 500), origen: "enlace" });
   }, [salud]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cada afectación nueva parte en «hoy» y en la hora actual del viento.
