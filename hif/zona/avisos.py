@@ -62,14 +62,30 @@ _NO_ES = re.compile(r"(?:gastos? com[uú]n(?:es)?|\bG\.?C\.?|contribuciones|rese
                     r"comisi[oó]n|cr[eé]dito|renta m[ií]nima)\W{0,6}(?:de\W{0,3})?(?:\$|UF|CLP)?\W{0,3}$", re.I)
 _DORM = re.compile(r"(\d{1,2})\s*(?:dormitorios?|dorms?\.?|habitaciones|piezas)", re.I)
 
+# Resiliencia: nada de aquí debe botar una investigación. Cada búsqueda se reintenta ante un error pasajero, se prueba
+# otra forma de buscar si la primera trae poco, cada página se lee por separado, todo tiene un tiempo máximo y, si aun
+# así no hay avisos, se entrega el último resultado bueno (con su fecha) o la referencia de la comuna.
+REINTENTOS = 3                     # intentos por búsqueda ante un error pasajero
+ESPERA_S = (0.6, 1.8, 4.0)         # espera antes de cada reintento
+TIEMPO_MAX_S = 45.0                # tope de toda la estimación: después se responde con lo que haya
+CACHE_FALLO_S = 600                # un resultado sin avisos por fallas se vuelve a intentar a los 10 min
+VIGENCIA_RESPALDO_S = 7 * 86400    # el último resultado bueno sirve de respaldo hasta 7 días
+MAX_TEXTO = 300_000                # caracteres que se leen de una página (una página enorme no traba el lector)
+PASAJEROS = {None, 408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524}
+
 _cache: dict[tuple[str, ...], tuple[float, dict[str, Any]]] = {}
+_buenos: dict[tuple[str, ...], tuple[float, dict[str, Any]]] = {}   # el último resultado con avisos suficientes
 _candado = threading.Lock()
 
 
 def disponible() -> bool:
     """Se puede buscar cuando se pueden buscar noticias: hay Firecrawl y, en el sitio público, cupo del día."""
-    from hif.zona import noticias
-    return noticias.disponible()
+    try:
+        from hif.zona import noticias
+        return bool(noticias.disponible())
+    except Exception as exc:  # noqa: BLE001  (sin poder saberlo, no se busca)
+        log.warning("No se pudo saber si hay búsqueda de avisos (%s).", exc)
+        return False
 
 
 # ---------- leer un aviso ----------
@@ -105,8 +121,18 @@ def _precios(texto: str, operacion: str) -> list[tuple[int, int, float, str]]:
 
 def leer(texto: str, operacion: str = "venta") -> list[dict[str, Any]]:
     """Los avisos de un texto (una ficha o una página de resultados con muchas tarjetas). Cada precio abre un aviso;
-    la superficie y los dormitorios se buscan entre ese precio y el siguiente. `fragmento` es el texto literal."""
-    texto = texto or ""
+    la superficie y los dormitorios se buscan entre ese precio y el siguiente. `fragmento` es el texto literal.
+    Nunca lanza: un texto que no se puede leer devuelve []."""
+    try:
+        return _leer(texto, operacion)
+    except Exception as exc:  # noqa: BLE001  (una página rara no bota las demás)
+        log.warning("No se pudo leer una página de avisos (%s).", exc)
+        return []
+
+
+def _leer(texto: Any, operacion: str) -> list[dict[str, Any]]:
+    operacion = operacion if operacion in OPERACIONES else "venta"
+    texto = (texto if isinstance(texto, str) else str(texto or ""))[:MAX_TEXTO]
     cifras = _precios(texto, operacion)
     salida = []
     # Cada portal arma sus tarjetas igual: o la superficie va después del precio, o antes. Se decide con la primera
@@ -144,14 +170,83 @@ def consulta(comuna: str, sector: str, operacion: str, tipo: str) -> str:
     return f"{plural} en {operacion} {donde} " + ("UF m2" if operacion == "venta" else "arriendo mensual m2")
 
 
-def _buscar(q: str) -> list[dict[str, Any]]:
+def consultas(comuna: str, sector: str, operacion: str, tipo: str) -> list[str]:
+    """La búsqueda principal y las de respaldo, en orden: si la primera trae pocos avisos se prueban las otras."""
+    principal = consulta(comuna, sector, operacion, tipo)
+    plural = "casas" if tipo == "casa" else "departamentos"
+    salida = [principal, f"{plural} {operacion} {comuna} portalinmobiliario", f"{plural} {operacion} {comuna} mercadolibre",
+              f"{plural} {operacion} {comuna} toctoc yapo"]
+    if sector:  # sin el barrio, la comuna sola trae más
+        salida.insert(1, consulta(comuna, "", operacion, tipo))
+    return list(dict.fromkeys(salida))
+
+
+def _pasajero(exc: Exception) -> bool:
+    """¿Vale la pena reintentar? Caídas de red, tiempos agotados, 429 y 5xx sí; una llave mala o un 400, no."""
+    import httpx
+
+    from hif.http import ServiceError
+    if isinstance(exc, (httpx.TimeoutException, httpx.TransportError, TimeoutError, ConnectionError)):
+        return True
+    if isinstance(exc, ServiceError):
+        return getattr(exc, "status", None) in PASAJEROS
+    return False
+
+
+def _una_busqueda(q: str, con_paginas: bool, hasta: float, problemas: list[str]) -> list[dict[str, Any]] | None:
+    """Una búsqueda con reintentos. None si no se pudo (y por qué queda en `problemas`)."""
+    from hif import config
     from hif.services import firecrawl
     from hif.zona import noticias
-    if not noticias._cobrar(CREDITOS):
-        return []
-    d = firecrawl.search(q, limit=RESULTADOS, country="cl", location="Chile",
-                         scrapeOptions={"formats": ["markdown"], "onlyMainContent": True})
-    return list((d.get("web") if isinstance(d, dict) else d) or [])
+    if config.missing("firecrawl"):
+        problemas.append("sin llave de Firecrawl")
+        return None
+    if not noticias._cobrar(CREDITOS if con_paginas else 2):
+        problemas.append("sin cupo de búsquedas del día")
+        return None
+    opciones: dict[str, Any] = {"country": "cl", "location": "Chile"}
+    if con_paginas:
+        opciones["scrapeOptions"] = {"formats": ["markdown"], "onlyMainContent": True}
+    for intento in range(REINTENTOS):
+        if time.monotonic() >= hasta:
+            problemas.append("se acabó el tiempo")
+            return None
+        try:
+            d = firecrawl.search(q, limit=RESULTADOS, **opciones)
+            filas = d.get("web") if isinstance(d, dict) else d
+            return [f for f in (filas or []) if isinstance(f, dict)]
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Búsqueda de avisos «%s» falló (intento %d): %s", q, intento + 1, exc)
+            if not _pasajero(exc) or intento == REINTENTOS - 1:
+                problemas.append(f"la búsqueda falló ({str(exc)[:80]})")
+                return None
+            time.sleep(min(ESPERA_S[intento], max(0.0, hasta - time.monotonic())))
+    return None
+
+
+def _buscar(q: str | list[str], hasta: float | None = None, problemas: list[str] | None = None,
+            suficientes: Any = None) -> list[dict[str, Any]]:
+    """Las páginas de resultados de una o varias búsquedas. Primero con el texto de cada página; si eso falla, solo
+    los títulos y resúmenes del buscador (más rápido). Se detiene cuando `suficientes(filas)` es verdadero."""
+    hasta = hasta or time.monotonic() + TIEMPO_MAX_S
+    problemas = problemas if problemas is not None else []
+    filas: list[dict[str, Any]] = []
+    vistas: set[str] = set()
+    for una in ([q] if isinstance(q, str) else q):
+        tanda = _una_busqueda(una, True, hasta, problemas)
+        if tanda is None and time.monotonic() < hasta and "sin cupo" not in " ".join(problemas) \
+                and "sin llave" not in " ".join(problemas):
+            tanda = _una_busqueda(una, False, hasta, problemas)  # sin leer las páginas: solo lo que dice el buscador
+        for f in tanda or []:
+            url = str(f.get("url") or "")
+            if url and url in vistas:
+                continue
+            vistas.add(url)
+            filas.append(f)
+        if (suficientes and suficientes(filas)) or time.monotonic() >= hasta or "sin cupo" in " ".join(problemas) \
+                or "sin llave" in " ".join(problemas):
+            break
+    return filas
 
 
 def _cuantil(valores: list[float], q: float) -> float:
@@ -229,52 +324,111 @@ def frase(r: dict[str, Any]) -> str:
 
 def de_lugar(lugar: Any, pedido: dict[str, str]) -> dict[str, Any]:
     """`estimar` para un lugar ya ubicado (hif/zona/tipos.py · Lugar): un barrio o una dirección afinan la búsqueda."""
-    sector = lugar.nombre.split(",")[0].strip() if lugar.alcance != "comuna" and lugar.nombre else ""
-    return estimar(lugar.comuna, sector, pedido["operacion"], pedido["tipo"])
+    nombre, alcance = str(getattr(lugar, "nombre", "") or ""), getattr(lugar, "alcance", "comuna")
+    sector = nombre.split(",")[0].strip() if alcance != "comuna" and nombre else ""
+    pedido = pedido or {}
+    return estimar(str(getattr(lugar, "comuna", "") or ""), sector, pedido.get("operacion", "venta"),
+                   pedido.get("tipo", "casa"))
+
+
+def _texto(x: Any, largo: int = 80) -> str:
+    return " ".join(str(x or "").split())[:largo]
+
+
+def _avisos_de(filas: list[dict[str, Any]], operacion: str, hoy: date) -> tuple[list[dict[str, Any]], list[dict]]:
+    avisos: list[dict[str, Any]] = []
+    vistos: set[tuple[float, float | None]] = set()
+    paginas: list[dict[str, Any]] = []
+    for fila in filas:
+        try:
+            url = str(fila.get("url") or "")
+            texto = "\n".join(str(fila.get(k) or "") for k in ("title", "description", "markdown"))
+            encontrados = 0
+            for a in leer(texto, operacion):
+                if (a["precio"], a["m2"]) in vistos or len(avisos) >= MAX_AVISOS:
+                    continue
+                vistos.add((a["precio"], a["m2"]))
+                avisos.append({**a, "url": url, "portal": portal_de(url), "leido": hoy.isoformat()})
+                encontrados += 1
+            paginas.append({"url": url, "portal": portal_de(url), "titulo": _texto(fila.get("title"), 160),
+                            "avisos": encontrados})
+        except Exception as exc:  # noqa: BLE001  (una fila rara no bota las demás)
+            log.warning("Fila de búsqueda de avisos ilegible (%s).", exc)
+    return avisos, paginas
+
+
+def _seguro(funcion: Any, *args: Any, defecto: Any = None) -> Any:
+    try:
+        return funcion(*args)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("%s falló (%s).", getattr(funcion, "__name__", funcion), exc)
+        return defecto
 
 
 def estimar(comuna: str, sector: str = "", operacion: str = "venta", tipo: str = "casa", *,
             hoy: date | None = None) -> dict[str, Any]:
-    """Busca avisos de la zona y estima su precio. Siempre devuelve el mismo formato, con `certeza: aproximado`."""
+    """Busca avisos de la zona y estima su precio. Siempre devuelve el mismo formato, con `certeza: aproximado`, y
+    **nunca lanza**: si todo falla, va el último resultado bueno (con su fecha) o solo la referencia de la comuna."""
     operacion = operacion if operacion in OPERACIONES else "venta"
     tipo = tipo if tipo in TIPOS else "casa"
-    comuna, sector = " ".join(comuna.split())[:80], " ".join((sector or "").split())[:80]
+    comuna, sector = _texto(comuna), _texto(sector)
+    hoy = hoy or date.today()
     clave = (cercanos.clave(comuna), cercanos.clave(sector), operacion, tipo)
     with _candado:
-        if (c := _cache.get(clave)) and time.monotonic() - c[0] < CACHE_S:
+        if (c := _cache.get(clave)) and time.monotonic() - c[0] < (CACHE_S if c[1]["resumen"]["suficientes"]
+                                                                    else CACHE_FALLO_S):
             return c[1]
-    hoy = hoy or date.today()
-    q = consulta(comuna, sector, operacion, tipo)
-    avisos: list[dict[str, Any]] = []
-    vistos: set[tuple[float, float | None]] = set()
-    paginas: list[dict[str, str]] = []
-    for fila in _buscar(q) if disponible() else []:
-        url = fila.get("url") or ""
-        texto = "\n".join(str(fila.get(k) or "") for k in ("title", "description", "markdown"))
-        encontrados = 0
-        for a in leer(texto, operacion):
-            if (a["precio"], a["m2"]) in vistos or len(avisos) >= MAX_AVISOS:
-                continue
-            vistos.add((a["precio"], a["m2"]))
-            avisos.append({**a, "url": url, "portal": portal_de(url), "leido": hoy.isoformat()})
-            encontrados += 1
-        paginas.append({"url": url, "portal": portal_de(url), "titulo": str(fila.get("title") or "")[:160],
-                        "avisos": encontrados})
-    referencia = _referencia(comuna, operacion, tipo)
+    try:
+        r = _estimar(comuna, sector, operacion, tipo, hoy)
+    except Exception as exc:  # noqa: BLE001  (lo último que se pierde es la respuesta)
+        log.exception("La estimación de precio de %s falló: %s", comuna, exc)
+        r = _vacio(comuna, sector, operacion, tipo, hoy, [f"La búsqueda de avisos falló ({str(exc)[:80]})."])
+    with _candado:
+        if r["resumen"]["suficientes"]:
+            _buenos[clave] = (time.time(), r)
+        elif (b := _buenos.get(clave)) and time.time() - b[0] < VIGENCIA_RESPALDO_S:
+            r = {**b[1], "advertencias": b[1]["advertencias"] + [
+                f"Hoy no pudimos leer avisos nuevos: va el último resultado, leído el {b[1]['fecha']}."]}
+        _cache[clave] = (time.monotonic(), r)
+    return r
+
+
+def _vacio(comuna: str, sector: str, operacion: str, tipo: str, hoy: date, problemas: list[str]) -> dict[str, Any]:
+    return _armar(comuna, sector, operacion, tipo, hoy, [], [], "", problemas)
+
+
+def _armar(comuna: str, sector: str, operacion: str, tipo: str, hoy: date, avisos: list[dict], paginas: list[dict],
+           q: str, problemas: list[str]) -> dict[str, Any]:
+    referencia = _seguro(_referencia, comuna, operacion, tipo)
     zona = f"{sector}, {comuna}" if sector and cercanos.clave(sector) != cercanos.clave(comuna) else comuna
     r = {"zona": zona, "comuna": comuna, "sector": sector, "operacion": operacion, "tipo": tipo, "busqueda": q,
          "fecha": hoy.isoformat(), "certeza": "aproximado", "avisos": avisos, "paginas": paginas,
          "resumen": resumir(avisos, referencia), "referencia": referencia,
-         "portales": sorted({a["portal"] for a in avisos}),
-         "advertencias": list(NO_CUBRE) + ([] if disponible() else
-                                           ["La búsqueda de avisos no está disponible ahora (sin Firecrawl o sin "
-                                            "cupo del día): solo va la referencia de la comuna."])}
-    r["texto"] = frase(r)
-    if ref_txt := precios.texto_comuna(comuna):
+         "portales": sorted({a["portal"] for a in avisos}), "advertencias": list(NO_CUBRE), "problemas": problemas}
+    if problemas and len(avisos) < MIN_AVISOS:
+        r["advertencias"].append("La búsqueda de avisos no funcionó del todo ahora (" + "; ".join(
+            dict.fromkeys(problemas)) + "): " + ("solo va la referencia de la comuna." if referencia else
+                                                  "inténtalo más tarde."))
+    r["texto"] = _seguro(frase, r, defecto="") or f"No pudimos estimar el precio en {zona}."
+    if ref_txt := _seguro(precios.texto_comuna, comuna):
         r["texto_comuna"] = ref_txt
-    with _candado:
-        _cache[clave] = (time.monotonic(), r)
     return r
+
+
+def _estimar(comuna: str, sector: str, operacion: str, tipo: str, hoy: date) -> dict[str, Any]:
+    if not comuna:
+        return _vacio(comuna, sector, operacion, tipo, hoy, ["falta la comuna"])
+    problemas: list[str] = []
+    qs = consultas(comuna, sector, operacion, tipo)
+    filas: list[dict[str, Any]] = []
+    if disponible():
+        def suficientes(fs: list[dict[str, Any]]) -> bool:
+            return len(_avisos_de(fs, operacion, hoy)[0]) >= MIN_AVISOS * 2
+        filas = _buscar(qs, time.monotonic() + TIEMPO_MAX_S, problemas, suficientes)
+    else:
+        problemas.append("sin Firecrawl o sin cupo del día")
+    avisos, paginas = _avisos_de(filas, operacion, hoy)
+    return _armar(comuna, sector, operacion, tipo, hoy, avisos, paginas, qs[0], problemas)
 
 
 # ---------- reconocer la pregunta ----------
@@ -287,7 +441,7 @@ _SOLA = re.compile(r"plusval[ií]a|valoriza|devalu|precio de las? (?:casas|vivie
 
 def detectar(pregunta: str) -> dict[str, str] | None:
     """¿La pregunta pide el precio de la vivienda? Devuelve la operación y el tipo que se deducen, o None."""
-    p = pregunta or ""
+    p = pregunta if isinstance(pregunta, str) else ""
     if re.search(r"tasaci[oó]n|tasar", p, re.I):  # tasar una propiedad en particular no lo hacemos
         return None
     if not (_SOLA.search(p) or (_PIDE_PRECIO.search(p) and _VIVIENDA.search(p))):
