@@ -5,6 +5,7 @@ import json
 import pytest
 
 from hif import calle
+from hif.zona import lentes
 
 PROYECTOS = [
     {"id": "c1", "nombre": "Edificio", "lente": "ciudad", "lat": -33.4535, "lon": -70.6905},
@@ -98,7 +99,14 @@ def test_proyectos_cercanos_usa_el_motor_del_33():
     mar = calle.proyectos_cercanos(*CALBUCO, 3000, lente="mar")
     assert mar and all(p["lente"] == "mar" for p in mar)
     assert calle.proyectos_cercanos(*CALBUCO, 3000, lente="industria") == []
-    assert calle.proyectos_cercanos(-30.0, -71.0) == []  # lejos de toda precarga
+    assert calle.proyectos_cercanos(-30.0, -72.0) == []  # en el mar: fuera de toda comuna y de toda precarga
+
+
+@pytest.mark.skipif(not (lentes.DATOS / "vicuna" / "resumen.json").is_file(), reason="Vicuña no está precargada")
+def test_proyectos_cercanos_de_la_comuna_que_contiene_el_punto():
+    # #204: el punto está a 28 km del centroide de Vicuña, pero dentro de la comuna: van sus relaves, a ~200 m
+    cerca = calle.proyectos_cercanos(-30.0, -71.0)
+    assert cerca and {p["comuna"] for p in cerca} == {"Vicuña"}
 
 
 def test_proyectos_cercanos_solo_ubicacion_precisa():

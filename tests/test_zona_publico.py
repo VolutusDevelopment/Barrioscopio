@@ -54,6 +54,18 @@ def test_un_lugar_sin_precarga_pide_otro_y_no_investiga(modo_publico, solo_preca
     assert not any(e["evento"] in ("lugar", "ficha") for e in eventos)
 
 
+def test_un_lugar_precargado_con_otro_nombre_y_lejos_del_centro_si_se_investiga(modo_publico, monkeypatch):
+    # #204: OpenStreetMap nombra la comuna distinto que la precarga y el punto queda a ~70 km de su centroide.
+    # Antes el sitio decía que no tenía esa comuna; ahora la encuentra por el límite comunal que contiene el punto.
+    monkeypatch.setattr(recolectar, "geocodificar",
+                        lambda *_: Lugar("Lago Riesco", -45.40, -72.70, "Puerto Aysén", alcance="sector"))
+    monkeypatch.setattr(recolectar, "RECOLECTORES", ())
+    eventos = list(investigar.investigar("¿Qué proyectos vienen?", "Lago Riesco", "vivo_aqui"))
+    assert not any(e.get("pregunta") == publico.FUERA_DE_PRECARGAS for e in eventos)
+    lente = next(e for e in eventos if e["evento"] == "lente")
+    assert lente["precarga"] == "aysen"
+
+
 def test_un_lugar_precargado_si_se_investiga(modo_publico, monkeypatch):
     monkeypatch.setattr(recolectar, "geocodificar",
                         lambda *_: Lugar("Calbuco", -41.77, -73.13, "Calbuco", alcance="comuna"))

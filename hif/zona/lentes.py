@@ -43,6 +43,13 @@ _REGLAS = (
 )
 RADIO_PRECARGA_M = 25000
 
+# Otras escrituras de una comuna ▶ el slug de su carpeta en data/lentes/ (#204). Las cuatro primeras son las de los
+# límites oficiales (data/comunas/limites/); las demás, variantes que devuelve OpenStreetMap o que se escriben.
+ALIAS = {"aisen": "aysen", "coihaique": "coyhaique", "paiguano": "paihuano", "treguaco": "trehuaco",
+         "llay-llay": "llaillay", "marchigue": "marchihue", "til-til": "tiltil", "chol-chol": "cholchol",
+         "la-calera": "calera", "alto-bio-bio": "alto-biobio", "rapa-nui": "isla-de-pascua",
+         "san-vicente-de-tagua-tagua": "san-vicente"}
+
 
 def _sin_tildes(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", texto.lower()) if not unicodedata.combining(c))
@@ -79,14 +86,30 @@ def precarga_data_centers() -> dict[str, Any] | None:
     return con[max(con, key=cuantos)] if con else None
 
 
+def _de_nombre(comuna: str) -> dict[str, Any] | None:
+    """La precarga que se llama así, con o sin la escritura de data/lentes/ («Aisén» ▶ aysen, «O’Higgins» ▶ ohiggins)."""
+    s = slug(comuna.replace("’", "'")) if comuna else ""
+    return precargas().get(ALIAS.get(s, s)) if s else None
+
+
+def _del_punto(lat: float, lon: float) -> dict[str, Any] | None:
+    """La precarga de la comuna cuyo límite oficial contiene el punto (data/comunas/limites/, sin red)."""
+    from hif.zona import lugar  # aquí y no arriba: lugar importa recursos, que importa este módulo
+    c = lugar.comuna_en(lat, lon)
+    return _de_nombre(c["nombre"]) if c else None
+
+
 def precarga_para(comuna: str = "", lat: float | None = None, lon: float | None = None) -> dict[str, Any] | None:
-    """La precarga de la comuna, o la más cercana a menos de 25 km del punto."""
+    """La precarga de la comuna por su nombre; si el nombre no calza (OpenStreetMap escribe algunas distinto), la de
+    la comuna que contiene el punto; si el punto no cae en ninguna precargada, la más cercana a menos de 25 km (#204)."""
     from hif.zona.recolectar import distancia_m
-    todas = precargas()
-    if comuna and slug(comuna) in todas:
-        return todas[slug(comuna)]
+    if p := _de_nombre(comuna):
+        return p
     if lat is None or lon is None:
         return None
+    if p := _del_punto(lat, lon):
+        return p
+    todas = precargas()
     cerca = [(distancia_m(lat, lon, *p["centroide"]), p) for p in todas.values() if p.get("centroide")]
     cerca = [x for x in cerca if x[0] <= RADIO_PRECARGA_M]
     return min(cerca, key=lambda x: x[0])[1] if cerca else None
