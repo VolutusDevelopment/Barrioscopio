@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Consulta, Salud } from "../tipos";
+import type { Consulta, LenteId, Salud } from "../tipos";
 import { Donar } from "./Donar";
 import { Marca } from "./Marca";
 
@@ -11,9 +11,12 @@ interface Props {
   reconectando: string;
   /** Lo que trae la URL (?lugar=…&perfil=…&lente=…), por si la persona vuelve al inicio. */
   inicial: Consulta;
+  /** AnIA no abrió y la persona siguió sin ella: su mensaje ya está en la caja y falta el lugar (#184). */
+  sinAgente?: boolean;
   onBuscar: (c: Consulta) => void;
-  /** Abrir en el mapa un caso que no es una pregunta al motor («Tu cuadra» en un punto, comparar comunas). */
-  onMapa: (c: CasoMapa) => void;
+  /** Abrir en el mapa un caso que no es una pregunta al motor («Tu cuadra» en un punto, comparar comunas).
+   *  Sin él (el globo 3D no abrió), esos casos no se ofrecen: llevarían a un mapa que no está. */
+  onMapa?: (c: CasoMapa) => void;
 }
 
 /** «¿Quién pregunta?»: la persona se identifica con un toque. */
@@ -84,14 +87,14 @@ const CASOS: Caso[] = [
 
 /** Para empezar: un caso real y tres funciones, cada una con un lugar y una pregunta concretos que se abren de un toque. */
 export function Sugerencias({ salud, onConsulta, onMapa }:
-                            { salud?: Salud; onConsulta: (x: Consulta) => void; onMapa: (c: CasoMapa) => void }) {
+                            { salud?: Salud; onConsulta: (x: Consulta) => void; onMapa?: (c: CasoMapa) => void }) {
   if (!salud) return null;
   return (
     <ul className="sugerencias" aria-label="Casos para empezar">
-      {CASOS.map((c) => (
+      {CASOS.filter((c) => c.consulta || onMapa).map((c) => (
         <li key={c.etiqueta}>
           <button type="button" className={c.destacada ? "sugerencia sugerencia-caso" : "sugerencia"}
-                  onClick={() => (c.consulta ? onConsulta(c.consulta) : c.mapa && onMapa(c.mapa))}>
+                  onClick={() => (c.consulta ? onConsulta(c.consulta) : c.mapa && onMapa?.(c.mapa))}>
             <span className="sugerencia-icono" aria-hidden>
               <svg viewBox="0 0 24 24" width="20" height="20">{ICONOS[c.icono]}</svg>
             </span>
@@ -108,16 +111,21 @@ export function Sugerencias({ salud, onConsulta, onMapa }:
 }
 
 /** Primera pantalla sin agente: qué te preocupa (el problema) y quién pregunta (la persona). */
-export function Inicio({ salud, reconectando, inicial, onBuscar, onMapa }: Props) {
+export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMapa }: Props) {
   const [pregunta, setPregunta] = useState(inicial.pregunta);
   const [lugar, setLugar] = useState(inicial.lugar);
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
   const [lente, setLente] = useState(inicial.lente ?? "");
 
-  const listo = !!pregunta.trim();
+  // Solo el lugar también sirve (#175): va la pregunta del lente, si vino uno, o el panorama general del lugar,
+  // igual que un enlace con solo ?lugar=. Sin /api/salud se puede consultar igual (#177).
+  const soloLugar = !pregunta.trim() && !!lugar.trim();
+  const consulta = pregunta.trim()
+    || (soloLugar ? salud?.lentes[lente as LenteId]?.pregunta || `¿Qué pasa en ${lugar.trim()}?` : "");
+  const listo = !!consulta;
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (listo) onBuscar({ pregunta: pregunta.trim(), lugar: lugar.trim(), perfil, lente });
+    if (listo) onBuscar({ pregunta: consulta.slice(0, 500), lugar: lugar.trim(), perfil, lente });
   };
 
   return (
@@ -125,10 +133,15 @@ export function Inicio({ salud, reconectando, inicial, onBuscar, onMapa }: Props
       <Marca />
       <h1 id="titulo-inicio" className="inicio-titulo">¿Qué pasa en tu zona?</h1>
       <p className="inicio-bajada">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>
+      {sinAgente && (
+        <p className="aviso inicio-aviso" role="status">
+          AnIA no está disponible ahora. Dejamos lo que escribiste: agrega la comuna o la dirección y buscamos.
+        </p>
+      )}
 
       <form className="caja" onSubmit={enviar}>
         <label className="sr" htmlFor="pregunta">Tu pregunta</label>
-        <textarea id="pregunta" className="caja-texto" rows={2} maxLength={500} value={pregunta} autoFocus
+        <textarea id="pregunta" className="caja-texto" rows={2} maxLength={500} value={pregunta} autoFocus={!sinAgente}
                   placeholder="Ej.: ¿Qué van a construir cerca de mi casa?"
                   onChange={(e) => setPregunta(e.target.value)}
                   onKeyDown={(e) => {
@@ -141,7 +154,8 @@ export function Inicio({ salud, reconectando, inicial, onBuscar, onMapa }: Props
               <circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.8" />
             </svg>
             <span className="sr">Lugar (opcional)</span>
-            <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200}
+            {/* sin AnIA, la pregunta ya viene escrita: lo que falta es el lugar */}
+            <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200} autoFocus={sinAgente}
                    placeholder="Comuna o dirección (opcional)" />
           </label>
           <button className="enviar" type="submit" disabled={!listo} aria-label="Investigar">
@@ -151,6 +165,7 @@ export function Inicio({ salud, reconectando, inicial, onBuscar, onMapa }: Props
           </button>
         </div>
       </form>
+      {soloLugar && <p className="caja-ayuda" aria-live="polite">Sin pregunta, buscamos qué pasa en {lugar.trim()}.</p>}
 
       {reconectando && <p className="aviso inicio-aviso" role="status">{reconectando}</p>}
 
