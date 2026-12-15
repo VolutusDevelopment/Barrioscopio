@@ -114,6 +114,9 @@ async fn salud_propia(axum::extract::State(e): axum::extract::State<Estado>) -> 
     Json(json!({"ok": true, "version": e.version, "python": e.origen}))
 }
 
+/// Máximo sin recibir un byte de Python (ver `main`).
+const LECTURA_PYTHON_S: u64 = 300;
+
 /// `barrioscopio --sano [ruta]`: ¿responde la API en este contenedor? Para Docker y scripts/publicar.sh (la imagen no
 /// trae curl). Sale con 0 si la ruta responde 200. Sin ruta, /rust/salud (solo Rust); con `/api/salud`, la pregunta
 /// pasa a Python, así que comprueba también que Rust llega a Python.
@@ -163,8 +166,13 @@ async fn main() {
     let datos = PathBuf::from(variable("DATOS_DIR").unwrap_or_else(|| "data".into()));
     let version = variable("GIT_SHA").map(|v| format!("rust-{}", &v[..v.len().min(12)])).unwrap_or_else(|| "rust".into());
 
+    // El cliente que habla con Python (proxy.rs) y con su bitácora. `read_timeout` es el máximo sin recibir un byte, no
+    // un tope a la consulta: el NDJSON de /api/investigar sigue llegando mientras Python avance. Si Python se cuelga,
+    // el cuerpo se corta y la pantalla lo trata como un corte (#171). 300 s cubren lo más largo que Python calla: la
+    // explicación con IA y su reintento (2 × 120 s, hif/zona/llm.py); la etapa 2 ya tiene su tope de 30 s.
     let cliente = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(5))
+        .read_timeout(Duration::from_secs(LECTURA_PYTHON_S))
         .pool_idle_timeout(Duration::from_secs(60))
         .redirect(reqwest::redirect::Policy::none())
         .no_proxy()
