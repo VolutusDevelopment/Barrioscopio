@@ -19,6 +19,7 @@ Sin la variable, todo sigue como en la demo local.
 
 from __future__ import annotations
 
+import math
 import os
 import threading
 import time
@@ -34,6 +35,10 @@ SIN_GUARDAR = "En el sitio público no se guardan mensajes ni reportes de vecino
 DEMASIADAS = "Hiciste muchas consultas seguidas. Espera unos minutos y vuelve a intentarlo."
 
 VENTANA_S = 600  # 10 minutos
+# Las consultas que terminan sin reporte (una aclaración, un error) devuelven su cupo (#178), pero cada IP puede
+# intentar a lo más INTENTOS veces su tope en la ventana: así reintentar no se vuelve una forma de cargar los servicios
+# públicos que se consultan en vivo.
+INTENTOS = 3
 
 
 def activo() -> bool:
@@ -127,6 +132,56 @@ def permitir(clave: str, ahora: float | None = None, veces: int = 1) -> bool:
             for k in [k for k, c in _consultas.items() if not c or ahora - c[-1] > VENTANA_S]:
                 del _consultas[k]
         return True
+
+
+def devolver(clave: str, instante: float) -> None:
+    """Devuelve el cupo que tomó `permitir(clave, instante)`: la consulta terminó sin reporte (#178)."""
+    with _candado:
+        cola = _consultas.get(clave)
+        if cola and instante in cola:
+            cola.remove(instante)
+
+
+def espera_s(clave: str, ahora: float | None = None, veces: int = 1) -> int:
+    """Segundos que faltan para que esta clave vuelva a tener cupo (0 si ya tiene)."""
+    ahora = time.monotonic() if ahora is None else ahora
+    tope = tope_por_ip() * max(1, veces)
+    with _candado:
+        vigentes = [t for t in _consultas.get(clave, ()) if ahora - t <= VENTANA_S]
+    if len(vigentes) < tope:
+        return 0
+    return max(1, math.ceil(VENTANA_S - (ahora - vigentes[len(vigentes) - tope])))
+
+
+def minutos(segundos: int) -> str:
+    """«1 minuto», «7 minutos»."""
+    m = max(1, math.ceil(segundos / 60))
+    return f"{m} minuto{'s' if m != 1 else ''}"
+
+
+class Cupo:
+    """El cupo que tomó una consulta de /api/investigar. Si termina sin reporte, se devuelve con `devolver()`."""
+
+    def __init__(self, clave: str, instante: float) -> None:
+        self.clave, self.instante = clave, instante
+
+    def devolver(self) -> None:
+        devolver(self.clave, self.instante)
+
+
+def tomar(request: Request, ahora: float | None = None) -> tuple[Cupo | None, int]:
+    """Para /api/investigar (#178): `(cupo, 0)` si hay cupo, `(None, segundos que faltan)` si no. Fuera del sitio
+    público, o con llave de la API, `(None, 0)`: no se cuenta nada. Cada intento cuenta en la cuenta de intentos (que no
+    se devuelve); el cupo de consultas se devuelve si la consulta termina sin reporte."""
+    if request.scope.get("hif.llave") or not activo():
+        return None, 0
+    ahora = time.monotonic() if ahora is None else ahora
+    quien = ip(request)
+    if not permitir(f"intentos:{quien}", ahora, veces=INTENTOS):
+        return None, espera_s(f"intentos:{quien}", ahora, veces=INTENTOS)
+    if not permitir(quien, ahora):
+        return None, espera_s(quien, ahora)
+    return Cupo(quien, ahora), 0
 
 
 def limitado(request: Request, grupo: str = "", veces: int = 1) -> bool:
