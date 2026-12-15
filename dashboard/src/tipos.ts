@@ -202,7 +202,8 @@ export type Evento =
   | { evento: "fuera_de_alcance"; mensaje: string }
   /** Parte de la pregunta queda fuera de alcance, pero el lugar se investiga igual (#172). */
   | { evento: "limite"; mensaje: string }
-  | { evento: "error"; mensaje: string }
+  /** `cortada`: la escribe el proxy de Rust cuando Python cortó el flujo a mitad (api-rust/src/proxy.rs). */
+  | { evento: "error"; mensaje: string; cortada?: boolean }
   | { evento: "fin"; segundos: number; uso: Uso }
   /** No viene del motor: es el id de la consulta en la bitácora (cabecera X-Solicitud-Id), para «¿Te sirvió?». */
   | { evento: "consulta"; id: string };

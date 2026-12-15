@@ -112,9 +112,14 @@ export function useInvestigaciones(alTerminar: (x: Investigacion, final: Estado)
     //   rehacer toda la consulta.
     const intentar = (n: number): Promise<void> => {
       let llegaron = false;
-      const alEvento = (e: Evento) => { llegaron = true; aplicar({ tipo: "evento", e }); };
+      let cortada = false; // el proxy de Rust avisó que Python cortó el flujo: es un corte, no un error del motor
+      const alEvento = (e: Evento) => {
+        llegaron = true;
+        if (e.evento === "error" && e.cortada) cortada = true;
+        else aplicar({ tipo: "evento", e });
+      };
       return investigar(inv.consulta, alEvento, control.signal)
-        .then(() => { if (final.fase === "corriendo") throw new Cortada(); }, (err) => {
+        .then(() => { if (cortada || final.fase === "corriendo") throw new Cortada(); }, (err) => {
           // la lectura se cayó después de que llegaron eventos: es un corte, no un error de la API
           throw llegaron && (err as Error).name !== "AbortError" && !(err instanceof ErrorApi) ? new Cortada() : err;
         })
