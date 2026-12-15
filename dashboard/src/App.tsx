@@ -38,12 +38,19 @@ import {
 } from "./investigaciones";
 import { condensar, frasesNarracion, textoAgente } from "./reporte";
 import type { PedidoCuadra } from "./globo/Cuadra";
+import type { FalloGlobo } from "./globo/Globo";
 import { leerEnlace } from "./globo/enlace";
 import type { CapaComunas, Consulta, EscenarioId, LenteId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
 import { encolar } from "./voces";
 
 // CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla.
 const Globo = lazy(() => import("./globo/Globo"));
+// el aviso cuando el globo pasa al mapa plano, en simple: el detalle técnico va a la consola
+const AVISO_SIN_GLOBO: Record<FalloGlobo, string> = {
+  "sin-webgl": "Este equipo no pudo abrir el globo 3D. Queda el mapa plano.",
+  detenido: "El globo 3D se detuvo porque el equipo necesitó su memoria (pasa en celulares). Seguimos con el mapa "
+    + "plano; si recargas la página, vuelve el globo.",
+};
 /** `VITE_SOLO_RESPUESTA=1`: versión solo con la respuesta y el contraste (lo prometido vs. el historial), sin «Toma acción». */
 const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === "1";
 
@@ -87,7 +94,7 @@ export function App() {
   const [saludTardia, setSaludTardia] = useState(false);
   const [config, setConfig] = useState<MapaConfig>();
   const [modo, setModo] = useState<MapaConfig["proveedor"]>();
-  const [sinGlobo, setSinGlobo] = useState("");
+  const [sinGlobo, setSinGlobo] = useState<FalloGlobo>();
   // sin globo 3D no hay nada que esperar: la pantalla de carga se va (con globo, la quita él cuando está listo)
   useEffect(() => { if (sinGlobo) quitarCarga(); }, [sinGlobo]);
   const [panel, setPanel] = useState(true);
@@ -471,7 +478,7 @@ export function App() {
         )}
         {sinGlobo && (
           <div className="globo-respaldo">
-            <p className="aviso">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>
+            <p className="aviso" role="status">{AVISO_SIN_GLOBO[sinGlobo]}</p>
             <Mapa lugar={s.lugar} ficha={s.ficha} proyectos={s.proyectos} marca={marca} />
           </div>
         )}
