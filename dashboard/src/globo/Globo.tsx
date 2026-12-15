@@ -45,6 +45,8 @@ const CHILE = Cartesian3.fromDegrees(-71.5, -33, 5_200_000);
 const NINGUNA: Record<string, boolean> = {};
 
 export type Modo = MapaConfig["proveedor"];
+/** Por qué el globo pasó al mapa plano: no pudo abrir (sin WebGL), se detuvo después de abrir (#209) o su código no bajó (#206). */
+export type FalloGlobo = "sin-webgl" | "detenido" | "no-cargo";
 export type Seleccion =
   | { tipo: "fuente"; f: FuenteAire }
   | { tipo: "estacion"; e: EstacionAire }
@@ -62,7 +64,7 @@ interface Props {
   precargas: { slug: string; comuna: string; lente: string; centroide?: [number, number] }[];
   onPrecarga: (slug: string) => void;
   onModo: (m: Modo) => void;
-  onFallo: (motivo: string) => void;
+  onFallo: (fallo: FalloGlobo) => void;
   /** En la portada: la cámara vuelve a Chile y se mece despacio hasta que la persona toca el globo. */
   inactivo?: boolean;
   /** En la portada, con el chat oculto: el globo se explora (sin vaivén y con los controles de navegación). */
@@ -210,15 +212,29 @@ export default function Globo(props: Props) {
           animation: false, timeline: false, baseLayerPicker: false, geocoder: false, homeButton: false,
           sceneModePicker: false, navigationHelpButton: false, infoBox: false, selectionIndicator: false,
           fullscreenButton: false,
+          showRenderLoopErrors: false, // un error al dibujar lleva al mapa plano (más abajo), sin el panel de Cesium
           globe: m === "google3d" ? false : undefined,
           baseLayer: m === "google3d" ? false : m === "ion" ? ImageryLayer.fromWorldImagery({})
             : new ImageryLayer(new OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/", maximumLevel: 19 })),
           terrain: m === "ion" ? Terrain.fromWorldTerrain(TERRENO) : undefined,
         });
       } catch (err) {
-        onFallo((err as Error).message || "WebGL no disponible");
+        console.warn("El globo no pudo abrir:", err);
+        onFallo("sin-webgl");
         return;
       }
+      // #163, #209: si el celular le quita el contexto WebGL al globo (poca memoria, otra app), Cesium falla al dibujar
+      // («Expected width to be greater than 0») y se detiene para siempre, con su panel de error en inglés. No recupera
+      // el contexto, así que la app pasa al mapa plano con un aviso en simple. Al destruir el visor, Cesium suelta el
+      // contexto a propósito: eso no cuenta (`cancelado` ya está en verdadero).
+      const detener = (detalle: unknown) => {
+        if (cancelado) return;
+        cancelado = true; // una sola vez: la pérdida del contexto y la falla de dibujo suelen llegar juntas
+        console.warn("El globo se detuvo:", detalle);
+        onFallo("detenido");
+      };
+      v.scene.canvas.addEventListener("webglcontextlost", () => detener("se perdió el contexto WebGL"));
+      v.scene.renderError.addEventListener((_s: unknown, err: unknown) => detener(err));
       if (google) v.scene.primitives.add(google);
       if (m === "ion") {
         v.scene.globe.depthTestAgainstTerrain = true;
@@ -263,7 +279,8 @@ export default function Globo(props: Props) {
     })();
     return () => {
       cancelado = true;
-      if (v && !v.isDestroyed()) v.destroy();
+      // tras perder el contexto, destruir el visor puede fallar: no debe tumbar la app que ya pasó al mapa plano
+      try { if (v && !v.isDestroyed()) v.destroy(); } catch { /* el visor ya estaba muerto */ }
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

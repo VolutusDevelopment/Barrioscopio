@@ -72,15 +72,25 @@ interface Props {
   agente: Agente;
   /** En el panel del mapa el hilo es más bajo y la caja más compacta. */
   compacta?: boolean;
-  /** Si el agente no responde: investigar directo con lo que la persona escribió (el motor saca el lugar del texto). */
+  /** Lo que la persona envía desde la caja. Sin esto, va tal cual a AnIA. */
+  onEnviar?: (texto: string) => void;
+  /** Si el agente no responde: seguir sin él, en la portada con la caja y el lugar, con lo que la persona escribió. */
   onDirecto?: (texto: string) => void;
   /** Tocar «Revisando Temuco…» o «✓ Temuco listo» lleva el globo y el panel a ese lugar. */
   onLugar?: (id: string) => void;
+  /** Lo que la persona ya había escrito en la portada sin AnIA: queda en la caja, listo para enviar. */
+  inicial?: string;
 }
 
 /** La conversación con el agente de ElevenLabs: por texto, o por voz si la persona toca el micrófono. */
-export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
-  const [texto, setTexto] = useState("");
+export function Conversacion({ agente, compacta, onEnviar, onDirecto, onLugar, inicial }: Props) {
+  const [texto, setTexto] = useState(inicial ?? "");
+  const caja = useRef<HTMLTextAreaElement>(null);
+  // con lo traspasado, el cursor queda al final, donde la persona iba escribiendo
+  useLayoutEffect(() => {
+    const el = caja.current;
+    if (inicial && el) el.setSelectionRange(el.value.length, el.value.length);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // En el panel, la conversación parte plegada: se ve lo último que se dijo y el resto se abre a pedido.
   const [plegado, setPlegado] = useState(true);
   const hilo = useRef<HTMLOListElement>(null);
@@ -110,7 +120,8 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!texto.trim()) return;
-    agente.enviar(texto);
+    if (onEnviar) onEnviar(texto);
+    else agente.enviar(texto);
     setTexto("");
   };
 
@@ -149,7 +160,7 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
 
       {estado === "error" && onDirecto && ultimaPersona && (
         <button type="button" className="boton-secundario directo" onClick={() => onDirecto(ultimaPersona)}>
-          Buscar sin el agente, con lo que escribiste
+          Seguir sin el agente, con lo que escribiste
         </button>
       )}
 
@@ -163,7 +174,7 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar }: Props) {
 
       <form className="caja" onSubmit={enviar}>
         <label className="sr" htmlFor={compacta ? "mensaje-panel" : "mensaje"}>Tu mensaje</label>
-        <textarea id={compacta ? "mensaje-panel" : "mensaje"} className="caja-texto" rows={compacta ? 1 : 2} maxLength={1000}
+        <textarea id={compacta ? "mensaje-panel" : "mensaje"} ref={caja} className="caja-texto" rows={compacta ? 1 : 2} maxLength={1000}
                   value={texto} autoFocus={!compacta}
                   placeholder={items.length ? "Escribe tu respuesta…" : compacta ? "Escríbele a AnIA…" : "Cuéntale a AnIA qué está pasando con tu casa o tu barrio…"}
                   onChange={(e) => { setTexto(e.target.value); agente.escribiendo(); }}

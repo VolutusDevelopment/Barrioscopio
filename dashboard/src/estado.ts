@@ -19,7 +19,11 @@ export interface Estado {
   acciones?: AccionLente[];
   aclaracion?: Aclaracion;
   fuera?: string;
+  /** Lo que la pregunta pide y no respondemos; el reporte del lugar sale igual (#172). */
+  limite?: string;
   error?: string;
+  /** ¿Tiene sentido «Reintentar»? No ante el tope por IP (429) ni una consulta mal armada (400). */
+  reintentable?: boolean;
   fin?: { segundos: number; uso: Uso };
   /** El id de esta consulta en la bitácora (hif/consultas.py). */
   consulta?: string;
@@ -27,12 +31,13 @@ export interface Estado {
 
 export const INICIAL: Estado = { fase: "inicio", etapa: 0, fuentes: {} };
 
-export type Accion = { tipo: "empezar" } | { tipo: "reiniciar" } | { tipo: "evento"; e: Evento } | { tipo: "fallo"; mensaje: string };
+export type Accion = { tipo: "empezar" } | { tipo: "reiniciar" } | { tipo: "evento"; e: Evento }
+  | { tipo: "fallo"; mensaje: string; reintentable?: boolean };
 
 export function reducir(s: Estado, a: Accion): Estado {
   if (a.tipo === "empezar") return { ...INICIAL, fase: "corriendo", etapa: 1 };
   if (a.tipo === "reiniciar") return INICIAL;
-  if (a.tipo === "fallo") return { ...s, fase: "error", error: a.mensaje };
+  if (a.tipo === "fallo") return { ...s, fase: "error", error: a.mensaje, reintentable: a.reintentable ?? true };
   const e = a.e;
   switch (e.evento) {
     case "etapa":
@@ -83,8 +88,10 @@ export function reducir(s: Estado, a: Accion): Estado {
     }
     case "fuera_de_alcance":
       return { ...s, fuera: e.mensaje };
+    case "limite":
+      return { ...s, limite: e.mensaje };
     case "error":
-      return { ...s, fase: "error", error: e.mensaje };
+      return { ...s, fase: "error", error: e.mensaje, reintentable: true };
     case "consulta":
       return { ...s, consulta: e.id };
     case "fin":
