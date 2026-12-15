@@ -4,8 +4,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MapaConfig } from "../tipos";
-import { centro, duracion } from "./camara";
-import { AsaHoja } from "../componentes/AsaHoja";
+import { centro, duracion } from "./camara";import { AsaHoja } from "../componentes/AsaHoja";
 
 /**
  * «Antes y después»: el mapa partido por una línea que se arrastra. A la izquierda, el mosaico de un año; a la
@@ -38,9 +37,11 @@ interface Props {
   ranura: HTMLElement | null;
   abierto: boolean;
   onAbrir: (abierto: boolean) => void;
+  /** Avisa cuando empieza y termina la comparación, para esconder los edificios 3D de OpenStreetMap mientras dura. */
+  onComparando: (comparando: boolean) => void;
 }
 
-export function Division({ viewer, modo, ranura, abierto, onAbrir }: Props) {
+export function Division({ viewer, modo, ranura, abierto, onAbrir, onComparando }: Props) {
   const [activa, setActiva] = useState(false);
   const [antes, setAntes] = useState(2018);
   const [despues, setDespues] = useState(2024);
@@ -56,13 +57,15 @@ export function Division({ viewer, modo, ranura, abierto, onAbrir }: Props) {
       capa.splitDirection = lado;
       capas.push(capa);
     }
+    onComparando(true);
     viewer.scene.requestRender();
     return () => {
+      onComparando(false);
       if (viewer.isDestroyed()) return;
       capas.forEach((c) => viewer.imageryLayers.remove(c, true));
       viewer.scene.requestRender();
     };
-  }, [viewer, activa, antes, despues, puede]);
+  }, [viewer, activa, antes, despues, puede]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!activa || viewer.isDestroyed()) return;
@@ -101,7 +104,9 @@ export function Division({ viewer, modo, ranura, abierto, onAbrir }: Props) {
             <p className="nota">En el modo Google 3D no se puede comparar: el mapa es una foto 3D y no admite otras imágenes encima.</p>
           ) : (
             <>
-              <p className="cuadra-titulo">¿Cómo cambió este lugar?</p>
+              <p className="cuadra-titulo">Fotos de satélite de dos años</p>
+              <p className="nota">Compara fotos de satélite de dos años. Sirve para ver si aparecieron barrios, bodegas o
+                loteos. No cambia las cifras del mapa: población, proyectos, salud y colegios siguen siendo los de hoy.</p>
               <p className="nota">El mapa se parte en dos. Arrastra la línea blanca: a la izquierda ves un año y a la derecha, otro.</p>
               <div className="division-anios">
                 <label>Izquierda

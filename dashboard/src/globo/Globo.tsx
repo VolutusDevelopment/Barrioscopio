@@ -188,6 +188,13 @@ export default function Globo(props: Props) {
   useEffect(() => { if (props.pedidoCuadra) setPedidoCuadra(props.pedidoCuadra); }, [props.pedidoCuadra?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // Los edificios de Cesium (modo ion) se esconden mientras «Tu cuadra» dibuja los suyos, pintados por pisos.
   const edificiosCesium = useRef<Cesium3DTileset | null>(null);
+  // …y también mientras «Antes y después» compara: se dibujarían encima de las dos fotos (en 2018 saldrían bodegas que no existían).
+  const ocultan = useRef({ propios: false, comparando: false });
+  const mostrarEdificios = (cambio: Partial<{ propios: boolean; comparando: boolean }>) => {
+    Object.assign(ocultan.current, cambio);
+    if (edificiosCesium.current) edificiosCesium.current.show = !ocultan.current.propios && !ocultan.current.comparando;
+    viewer?.scene.requestRender();
+  };
   // El enlace recuerda la cámara y el punto de «Tu cuadra» (#v=…&p=…): se lee una vez, al abrir.
   const [enlace] = useState(leerEnlace);
   const respetarVista = useRef(!!enlace.vista);
@@ -245,6 +252,7 @@ export default function Globo(props: Props) {
         createOsmBuildingsAsync().then((t) => {
           if (v!.isDestroyed()) return;
           vestirEdificios(t);
+          t.show = !ocultan.current.propios && !ocultan.current.comparando;
           edificiosCesium.current = v!.scene.primitives.add(t);
         }).catch(() => {});
       }
@@ -903,10 +911,11 @@ export default function Globo(props: Props) {
           <Cuadra viewer={viewer} modo={modo} ranura={(!inactivo || explorando) && ranura ? ranura : null} lugar={lugar}
                   abierto={panel === "cuadra"} onAbrir={(a) => onPanel?.(a ? "cuadra" : null)}
                   onCapturar={(c) => { capturando.current = c; if (c) setSeleccion(null); }}
-                  onEdificios={(propios) => { if (edificiosCesium.current) edificiosCesium.current.show = !propios; }}
+                  onEdificios={(propios) => mostrarEdificios({ propios })}
                   inicial={enlace.punto} sinVuelo={!!enlace.vista} pedido={pedidoCuadra} />
           <Division viewer={viewer} modo={modo} ranura={(!inactivo || explorando) && ranura ? ranura : null}
-                    abierto={panel === "antes"} onAbrir={(a) => onPanel?.(a ? "antes" : null)} />
+                    abierto={panel === "antes"} onAbrir={(a) => onPanel?.(a ? "antes" : null)}
+                    onComparando={(comparando) => mostrarEdificios({ comparando })} />
         </>
       )}
       {seleccion && <Ficha s={seleccion} escenario={escenario} comunas={comunas} comunaPorCut={comunaPorCut}
