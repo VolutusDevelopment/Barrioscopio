@@ -26,6 +26,13 @@ export function PrecioZona({ p }: { p: PrecioVivienda }) {
           </ul>
         </details>
       )}
+      {p.ipv && (
+        <p className="nota">
+          Tendencia oficial: <a href={p.ipv.url} target="_blank" rel="noopener noreferrer">{p.ipv.fuente}</a>, serie {p.ipv.serie},
+          al {p.ipv.periodo.replace("-T", " T")}
+          {p.ipv.var_10_anios_pct != null ? ` · ${p.ipv.var_10_anios_pct > 0 ? "+" : ""}${n(p.ipv.var_10_anios_pct, 1)} % en diez años` : ""}.
+        </p>
+      )}
       {p.referencia && (
         <p className="nota">
           Referencia: <a href={p.referencia.url} target="_blank" rel="noopener noreferrer">{p.referencia.fuente}</a>, datos al {p.referencia.datos_al}.

@@ -197,6 +197,10 @@ export interface PrecioVivienda {
   resumen: { avisos: number; con_superficie: number; suficientes: boolean; mediana?: number; p25?: number; p75?: number;
              mediana_m2?: number; p25_m2?: number; p75_m2?: number; variacion_pct?: number };
   referencia: { mediana_m2: number; datos_al: string; fuente: string; url: string } | null;
+  /** La tendencia oficial: el Índice de Precios de Vivienda del Banco Central para la zona (hif/zona/ipv.py). */
+  ipv?: { serie: string; zona: string | null; alcance: "zona" | "nacional"; periodo: string; valor: number;
+          var_1_anio_pct: number | null; var_5_anios_pct: number | null; var_10_anios_pct: number | null;
+          historia: { periodo: string; valor: number }[]; certeza: "oficial"; fuente: string; url: string; texto: string } | null;
   /** El resumen en una o dos frases, con las cifras del resultado. */
   texto: string;
 }

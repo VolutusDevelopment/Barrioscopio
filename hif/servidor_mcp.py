@@ -661,7 +661,8 @@ def precio_vivienda(comuna: str, sector: str = "", operacion: str = "venta", tip
     in the commune (and sector/neighbourhood, if given). operacion: venta (prices in UF) or arriendo (pesos per
     month); tipo: casa or departamento. Returns each listing with its literal `fragmento` and URL, the median, p25–p75
     and price per m² (from 5 listings up), and `variacion_pct` against the commune's Aguila price index (with its
-    date): a hint of whether the area is gaining or losing value. ASKING prices, not sales nor an appraisal:
+    date). `ipv` is the official trend: the Central Bank's housing price index (actual sales) for the commune's zone,
+    with the change over 1, 5 and 10 years (`certeza: oficial`, quarterly). Listings are ASKING prices, not sales nor an appraisal:
     `certeza` is always «aproximado». Costs Firecrawl credits (about 10 per search, cached 6 h). Facebook is not read.
     """
     from hif.zona import avisos

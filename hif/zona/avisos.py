@@ -10,6 +10,8 @@ dormitorios, y guarda el fragmento literal del que salieron con su enlace: ningu
 
 Con eso estima:
 - la mediana del precio pedido y del precio por m², con su rango (p25–p75) y cuántos avisos la sostienen;
+- la **tendencia oficial**: cuánto subió o bajó en 1, 5 y 10 años el precio pagado en la zona, según el Índice de
+  Precios de Vivienda del Banco Central (compraventas del SII, hif/zona/ipv.py), que sí es «oficial»;
 - la **variación** frente a la mediana del Índice de precios Aguila de la comuna (data/comunas/precios.json, con su
   fecha): una pista de si la zona se está valorizando o devaluando. Son muestras distintas (avisos de hoy frente a un
   índice publicado), así que la certeza es siempre «aproximado», y con menos de MIN_AVISOS avisos no se estima.
@@ -29,7 +31,7 @@ from datetime import date
 from typing import Any
 from urllib.parse import urlparse
 
-from hif.zona import cercanos, precios
+from hif.zona import cercanos, ipv, precios
 
 log = logging.getLogger(__name__)
 
@@ -409,7 +411,10 @@ def _armar(comuna: str, sector: str, operacion: str, tipo: str, hoy: date, aviso
         r["advertencias"].append("La búsqueda de avisos no funcionó del todo ahora (" + "; ".join(
             dict.fromkeys(problemas)) + "): " + ("solo va la referencia de la comuna." if referencia else
                                                   "inténtalo más tarde."))
+    r["ipv"] = _seguro(ipv.tendencia, comuna, tipo)  # si suben o bajan: compraventas, Banco Central (oficial)
     r["texto"] = _seguro(frase, r, defecto="") or f"No pudimos estimar el precio en {zona}."
+    if r["ipv"] and r["ipv"].get("texto"):
+        r["texto"] += " " + r["ipv"]["texto"]
     if ref_txt := _seguro(precios.texto_comuna, comuna):
         r["texto_comuna"] = ref_txt
     return r
