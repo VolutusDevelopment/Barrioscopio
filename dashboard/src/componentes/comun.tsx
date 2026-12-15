@@ -1,5 +1,21 @@
-import { useState } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
 import type { Certeza, EstadoProyecto } from "../tipos";
+
+/** El navegador ya ajusta la caja al texto con `field-sizing: content` (Chrome y Safari recientes). */
+const crecePorCss = typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content");
+
+/**
+ * Respaldo de `field-sizing: content` donde no existe (Firefox, Safari antiguo): la caja crece con lo escrito hasta
+ * su `max-height` del CSS, en vez de quedar baja y desplazar una pregunta larga por dentro (#210).
+ */
+export function useCrecerConTexto(ref: RefObject<HTMLTextAreaElement | null>, valor: string) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (crecePorCss || !el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [ref, valor]);
+}
 
 const oscuro = typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
 
