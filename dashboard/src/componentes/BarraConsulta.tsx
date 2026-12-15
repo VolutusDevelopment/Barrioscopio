@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { CONJUNTO, conReporte, etiquetaLugar, type Foco, type Investigacion } from "../investigaciones";
+import { useEffect, useState } from "react";
+import { CONJUNTO, conReporte, etiquetaLugar, puestoEnFila, type Foco, type Investigacion } from "../investigaciones";
 import type { Consulta } from "../tipos";
 
 interface Props {
@@ -12,16 +12,21 @@ interface Props {
   foco: Foco;
   onFoco: (f: string) => void;
   onQuitar: (id: string) => void;
-  /** «+ Otro lugar»: la misma pregunta en otro lugar, en paralelo. */
-  onAgregar: (lugar: string) => void;
+  /** «+ Otro lugar»: la misma pregunta en otro lugar, en paralelo. Devuelve false si ese lugar ya estaba (se enfoca su pestaña). */
+  onAgregar: (lugar: string) => boolean;
   onNueva: () => void;
 }
 
 /** Cómo va un lugar, en pocas letras: ✓ listo, 2/4 corriendo, en espera, ⚠ con error o esperando aclarar.
  *  `largo` es lo que se lee junto al lugar cuando hay uno solo (y no hay pestaña donde poner el ⚠). */
-function estadoCorto(x: Investigacion): { texto: string; clase: string; titulo: string; largo: string } {
+function estadoCorto(x: Investigacion, todas: Investigacion[]): { texto: string; clase: string; titulo: string; largo: string } {
   const s = x.s;
-  if (x.enEspera) return { texto: "en espera", clase: "espera", titulo: "Empieza apenas termine otro lugar", largo: "en espera" };
+  if (x.enEspera) {
+    const puesto = puestoEnFila(x, todas);
+    const texto = `en fila · ${puesto}`;
+    return { texto, clase: "espera", largo: texto,
+             titulo: puesto === 1 ? "Es la próxima: empieza apenas termine otro lugar" : `Puesto ${puesto} en la fila: antes van ${puesto - 1}` };
+  }
   if (s.fase === "corriendo") {
     const t = `${Math.min(s.etapa, 4)}/4`;
     return { texto: t, clase: "corriendo", titulo: "Revisando fuentes oficiales", largo: t };
@@ -36,17 +41,25 @@ function estadoCorto(x: Investigacion): { texto: string; clase: string; titulo: 
 export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, onFoco, onQuitar, onAgregar, onNueva }: Props) {
   const [agregando, setAgregando] = useState(false);
   const [otro, setOtro] = useState("");
+  // «+ Otro lugar» con un lugar que ya estaba: se avisa un rato en vez de cerrar el formulario sin más (#216)
+  const [repetido, setRepetido] = useState<string | null>(null);
+  useEffect(() => {
+    if (!repetido) return;
+    const t = window.setTimeout(() => setRepetido(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [repetido]);
   const donde = lugar || consulta?.lugar;
   const listos = investigaciones.filter((x) => conReporte(x.s)).length;
   // Con un solo lugar no hay fila de pestañas: «Otro lugar» va en la barra. (Antes la fila salía siempre y, con un
   // solo lugar, su único botón quedaba tapado por «Capas».) La fila aparece con dos lugares o al agregar uno.
   const conPestanas = investigaciones.length > 1 || listos >= 2 || agregando;
   // Sin pestañas, el estado del único lugar va junto a su nombre (si no, «aclarar» o el fallo no se veían en la barra).
-  const solo = investigaciones.length === 1 && foco !== CONJUNTO ? estadoCorto(investigaciones[0]) : null;
+  const solo = investigaciones.length === 1 && foco !== CONJUNTO ? estadoCorto(investigaciones[0], investigaciones) : null;
   const agregar = (e: React.FormEvent) => {
     e.preventDefault();
     if (!otro.trim()) return;
-    onAgregar(otro.trim());
+    const lugarNuevo = otro.trim();
+    setRepetido(onAgregar(lugarNuevo) ? null : lugarNuevo);
     setOtro("");
     setAgregando(false);
   };
@@ -87,7 +100,7 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
 
       {conPestanas && <nav className="pestanas" aria-label="Lugares que se están investigando">
         {investigaciones.length > 1 && investigaciones.map((x) => {
-          const e = estadoCorto(x);
+          const e = estadoCorto(x, investigaciones);
           const activa = foco === x.id;
           return (
             <span key={x.id} className={activa ? "pestana activa" : "pestana"}>
@@ -121,6 +134,11 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
           </button>
         )}
       </nav>}
+      {repetido && (
+        <p className="aviso aviso-repetido" role="status">
+          {repetido} ya estaba con esta pregunta: te llevamos a su pestaña.
+        </p>
+      )}
     </div>
   );
 }

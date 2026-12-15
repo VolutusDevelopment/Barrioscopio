@@ -70,6 +70,11 @@ export function hallazgosDe(x: Investigacion | undefined, hallazgos: Hallazgo[],
   return hallazgos.filter((h) => !normal(h.lugar ?? "") || mismoLugar(h.lugar, x) || !todas.some((y) => mismoLugar(h.lugar, y)));
 }
 
+/** Su lugar en la fila (1 = la próxima en partir), o 0 si no espera turno. */
+export function puestoEnFila(x: Investigacion, todas: Investigacion[]): number {
+  return x.enEspera ? todas.filter((y) => y.enEspera).findIndex((y) => y.id === x.id) + 1 : 0;
+}
+
 interface Lanzado { inv: Investigacion; nueva: boolean }
 
 export function useInvestigaciones(alTerminar: (x: Investigacion, final: Estado) => void) {
