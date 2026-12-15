@@ -126,6 +126,8 @@ export function App() {
   // Lo que precarga la portada: la URL la primera vez; vacío después de «Nueva consulta».
   const [semilla, setSemilla] = useState<Consulta>(inicial);
   const [perfil, setPerfil] = useState(inicial.perfil || "vivo_aqui");
+  // AnIA no abrió (cupo del día, ElevenLabs caído) y la persona siguió sin ella: la portada vuelve a la caja con el lugar (#184)
+  const [sinAgente, setSinAgente] = useState(false);
   const [detalle, setDetalle] = useState(false);
   // el reporte conjunto: qué lugares entran (todos los listos, o los que pidió la persona) y su resumen comparativo
   const [idsConjunto, setIdsConjunto] = useState<string[]>();
@@ -228,7 +230,7 @@ export function App() {
     return filas;
   };
 
-  const conAgente = !!salud?.voz;
+  const conAgente = !!salud?.voz && !sinAgente;
   const agente = useAgente({
     onInvestigar: (c) => {
       const r = inv.lanzar({ ...c, origen: "agente" });
@@ -341,6 +343,8 @@ export function App() {
     setResumen(undefined);
     setIdsConjunto(undefined);
     setSemilla({ lugar: "", pregunta: "", perfil: consulta?.perfil ?? "", lente: "" });
+    // una consulta nueva le da otra oportunidad a AnIA
+    setSinAgente(false);
     setVerMapa(false);
     agente.reiniciar();
     if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
@@ -456,8 +460,13 @@ export function App() {
                   <p className="inicio-bajada">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>
                 </>
               )}
+              {/* sin AnIA, buscar con el lugar vacío dependía de que el motor lo sacara del texto: mejor pedirlo en la caja */}
               <Conversacion agente={agente}
-                            onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: "", perfil, lente: "" })} />
+                            onDirecto={(t) => {
+                              setSemilla({ pregunta: t.slice(0, 500), lugar: "", perfil, lente: "" });
+                              setSinAgente(true);
+                              agente.reiniciar();
+                            }} />
               {!agente.items.length && (
                 <>
                   <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
@@ -468,7 +477,7 @@ export function App() {
               )}
             </section>
           ) : (
-            <Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa} />
+            <Inicio salud={salud} sinApi={sinApi} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa} />
           )}
         </main>
       ) : (

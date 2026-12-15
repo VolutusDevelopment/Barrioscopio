@@ -10,6 +10,8 @@ interface Props {
   sinApi: boolean;
   /** Lo que trae la URL (?lugar=…&perfil=…&lente=…), por si la persona vuelve al inicio. */
   inicial: Consulta;
+  /** AnIA no abrió y la persona siguió sin ella: su mensaje ya está en la caja y falta el lugar (#184). */
+  sinAgente?: boolean;
   onBuscar: (c: Consulta) => void;
   /** Abrir en el mapa un caso que no es una pregunta al motor («Tu cuadra» en un punto, comparar comunas).
    *  Sin él (el globo 3D no abrió), esos casos no se ofrecen: llevarían a un mapa que no está. */
@@ -108,7 +110,7 @@ export function Sugerencias({ salud, onConsulta, onMapa }:
 }
 
 /** Primera pantalla sin agente: qué te preocupa (el problema) y quién pregunta (la persona). */
-export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
+export function Inicio({ salud, sinApi, inicial, sinAgente, onBuscar, onMapa }: Props) {
   const [pregunta, setPregunta] = useState(inicial.pregunta);
   const [lugar, setLugar] = useState(inicial.lugar);
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
@@ -125,10 +127,15 @@ export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
       <Marca />
       <h1 id="titulo-inicio" className="inicio-titulo">¿Qué pasa en tu zona?</h1>
       <p className="inicio-bajada">Cuéntanos qué te preocupa. Revisamos las fuentes oficiales y te lo explicamos en simple.</p>
+      {sinAgente && (
+        <p className="aviso inicio-aviso" role="status">
+          AnIA no está disponible ahora. Dejamos lo que escribiste: agrega la comuna o la dirección y buscamos.
+        </p>
+      )}
 
       <form className="caja" onSubmit={enviar}>
         <label className="sr" htmlFor="pregunta">Tu pregunta</label>
-        <textarea id="pregunta" className="caja-texto" rows={2} maxLength={500} value={pregunta} autoFocus
+        <textarea id="pregunta" className="caja-texto" rows={2} maxLength={500} value={pregunta} autoFocus={!sinAgente}
                   placeholder="Ej.: ¿Qué van a construir cerca de mi casa?"
                   onChange={(e) => setPregunta(e.target.value)}
                   onKeyDown={(e) => {
@@ -141,7 +148,8 @@ export function Inicio({ salud, sinApi, inicial, onBuscar, onMapa }: Props) {
               <circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.8" />
             </svg>
             <span className="sr">Lugar (opcional)</span>
-            <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200}
+            {/* sin AnIA, la pregunta ya viene escrita: lo que falta es el lugar */}
+            <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200} autoFocus={sinAgente}
                    placeholder="Comuna o dirección (opcional)" />
           </label>
           <button className="enviar" type="submit" disabled={!listo} aria-label="Investigar">
