@@ -316,6 +316,27 @@ def test_una_fuente_caida_no_bota_la_investigacion(sin_red, monkeypatch):
     assert salida["respuesta"]["disponible"] is False  # sin IA: ficha sí, explicación no
 
 
+def test_una_fuente_lenta_no_deja_la_pantalla_esperando(sin_red, monkeypatch):
+    """#171: con el tope de la etapa 2 cumplido, el reporte sale con lo que llegó y la fuente lenta queda marcada."""
+    import time as reloj
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    monkeypatch.setenv("ZONA_TOPE_FUENTES_S", "0.5")
+
+    def relaves_lento(lugar):
+        reloj.sleep(3)
+        return []
+    monkeypatch.setattr(recolectar, "RECOLECTORES", tuple(
+        recolectar.Recolector(r.id, r.nombre, relaves_lento if r.id == "relaves" else r.funcion)
+        for r in recolectar.RECOLECTORES))
+    t0 = reloj.monotonic()
+    salida = investigar.investigar_todo("¿Qué van a construir?", "Buin")
+    assert reloj.monotonic() - t0 < 2.5  # no esperó los 3 s de la fuente lenta
+    assert salida["fuentes"]["relaves"]["estado"] == "error"
+    assert "No respondió a tiempo" in salida["fuentes"]["relaves"]["detalle"]
+    assert any(e["id"] == "relaves" for e in salida["ficha"]["errores"]) and salida["ficha"]["datos"]
+    assert salida["fin"]
+
+
 def test_sin_llave_la_persona_ve_un_texto_simple_y_el_equipo_el_log(sin_red, monkeypatch, caplog):
     """R7: «Falta MISTRAL_API_KEY en .env» es para el equipo; la persona ve que la ficha trae los datos."""
     monkeypatch.setattr(llm, "disponible", lambda: False)
