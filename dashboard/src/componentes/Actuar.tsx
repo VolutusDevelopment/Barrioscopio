@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   carta, cuerpoPlan, dejarMensaje, descargar, enlaceReporte, faltanPersonales, fechaLarga, guardarDatos, guardarTramites,
-  habilesHasta, hoyIso, ics, imprimirCarta, leerDatos, leerTramites, mailto, nuevoTramite, pedirPermisoAviso, pedirPlan,
+  habilesHasta, hayDatosGuardados, hoyIso, ics, imprimirCarta, leerDatos, leerTramites, mailto, nuevoTramite, pedirPermisoAviso, pedirPlan,
   pendientes, puedeAvisar, sectorDe, whatsapp,
   type DatosPersonales, type Paso, type PlanAccion, type TipoPaso, type Tramite,
 } from "../actuar";
@@ -32,7 +32,7 @@ export function Actuar({ s, hallazgos, pregunta, pedido }: Props) {
   const [error, setError] = useState("");
   const [todos, setTodos] = useState(false);
   const [datos, setDatos] = useState<DatosPersonales>(leerDatos);
-  const [recordar, setRecordar] = useState(() => !!localStorage.getItem("hif.actuar.datos"));
+  const [recordar, setRecordar] = useState(hayDatosGuardados);
 
   const cuerpo = useMemo(() => cuerpoPlan(s, hallazgos), [s, hallazgos]);
   const clave = JSON.stringify(cuerpo);
