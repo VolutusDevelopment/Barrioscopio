@@ -143,8 +143,21 @@ def test_referencia_que_no_aparece_busca_en_la_base(quilicura):
 
 def test_sin_comuna_una_referencia_comun_no_se_adivina(monkeypatch):
     monkeypatch.setattr(recolectar, "_osm", lambda *_: pytest.fail("no debía buscar"))
-    with pytest.raises(recolectar.SinLugar, match="Dinos la comuna"):
+    with pytest.raises(recolectar.SinLugar, match="Dinos la comuna") as exc:
         recolectar.geocodificar("cerca del aeropuerto")
+    assert exc.value.aclarar and exc.value.completar == "cerca del aeropuerto"
+
+
+def test_sin_comuna_la_investigacion_pide_la_comuna_en_vez_de_fallar(monkeypatch):
+    """#173: «cerca del aeropuerto» no termina en error: es una aclaración que conserva la referencia."""
+    from hif.zona import investigar, llm
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    monkeypatch.setattr(recolectar, "_osm", lambda *_: pytest.fail("no debía buscar"))
+    eventos = list(investigar.investigar("¿Hay ruido de aviones?", "cerca del aeropuerto", "vivo_aqui"))
+    assert [e["evento"] for e in eventos][-2:] == ["aclaracion", "fin"] and "error" not in [e["evento"] for e in eventos]
+    a = next(e for e in eventos if e["evento"] == "aclaracion")
+    assert a["campo"] == "lugar" and a["bloquea"] and a["completar"] == "cerca del aeropuerto"
+    assert "Dinos la comuna" in a["pregunta"]
 
 
 @pytest.fixture

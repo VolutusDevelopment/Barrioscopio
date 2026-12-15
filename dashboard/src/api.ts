@@ -60,6 +60,14 @@ export function pasajero(e: unknown): boolean {
   return e instanceof TypeError; // «Failed to fetch»: sin conexión o el servidor cortó antes de responder
 }
 
+/** El 429 del tope por IP del sitio público (#178): cuántos minutos faltan, aunque el servidor no lo ponga en el texto. */
+function demasiadas(detalle: { error?: unknown; espera_s?: unknown }, reintentar: string | null): string {
+  if (typeof detalle.error === "string" && detalle.error.includes("Puedes volver a consultar en")) return detalle.error;
+  const s = Number(detalle.espera_s ?? reintentar);
+  const m = Number.isFinite(s) && s > 0 ? Math.max(1, Math.ceil(s / 60)) : 0;
+  return `Hiciste muchas consultas seguidas. Puedes volver a consultar en ${m ? `${m} minuto${m === 1 ? "" : "s"}` : "unos minutos"}.`;
+}
+
 /** Llama a la API y entrega cada evento apenas llega (NDJSON: un JSON por línea). */
 export async function investigar(
   consulta: Consulta,
@@ -75,6 +83,7 @@ export async function investigar(
   });
   if (!r.ok || !r.body) {
     const detalle = await r.json().catch(() => ({}));
+    if (r.status === 429) throw new ErrorApi(demasiadas(detalle, r.headers.get("Retry-After")), 429);
     throw new ErrorApi(detalle.error ?? `La API respondió ${r.status}`, r.status);
   }
   // el id con que quedó en la bitácora de consultas: lo usa «¿Te sirvió?»
