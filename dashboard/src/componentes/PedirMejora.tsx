@@ -29,9 +29,9 @@ export function PedirMejora({ pregunta, lugar, consulta, titulo = "¿No responde
     <div className="pedir-mejora" role="group" aria-label={titulo}>
       <span>{titulo}</span>
       <button type="button" className="boton-secundario" disabled={paso === "enviando"} onClick={() => void pedir()}>
-        {paso === "enviando" ? "Anotando…" : "Pedir que aprendamos a responderlo"}
+        {paso === "enviando" ? "Anotando…" : paso === "error" ? "Reintentar" : "Pedir que aprendamos a responderlo"}
       </button>
-      {paso === "error" && <small className="nota">No pudimos anotarla ahora. Intenta de nuevo en un momento.</small>}
+      {paso === "error" && <small className="nota nota-error" role="alert">No pudimos anotarla ahora. Toca «Reintentar».</small>}
     </div>
   );
 }

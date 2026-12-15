@@ -8,9 +8,14 @@ import type { Frase } from "./tipos";
  * La voz de AnIA va por el SDK de ElevenLabs: agente.ts decide quién gana (la voz que empezó última).
  */
 export interface Pedido { clave: string; frases: Frase[] }
-export interface EstadoVoces { sonando: string | null; cargando: string | null }
+export interface EstadoVoces {
+  sonando: string | null;
+  cargando: string | null;
+  /** La narración automática que no pudo sonar: su «Escuchar» lo avisa en vez de callarlo. */
+  fallo: string | null;
+}
 
-let estado: EstadoVoces = { sonando: null, cargando: null };
+let estado: EstadoVoces = { sonando: null, cargando: null, fallo: null };
 let cola: Pedido[] = [];
 let audio: HTMLAudioElement | null = null; // lo que suena ahora (el canal, mientras lee)
 let url = "";
@@ -55,8 +60,8 @@ if (typeof window !== "undefined") {
 let turno = 0; // cambia al detener: una carga en curso ya no suena
 const oyentes = new Set<() => void>();
 
-function fijar(e: EstadoVoces) {
-  estado = e;
+function fijar(e: Omit<EstadoVoces, "fallo"> & { fallo?: string | null }) {
+  estado = { ...e, fallo: e.fallo === undefined ? estado.fallo : e.fallo };
   for (const f of oyentes) f();
 }
 
@@ -75,7 +80,7 @@ function siguiente() {
 async function reproducir(p: Pedido, automatico: boolean): Promise<void> {
   const mio = ++turno;
   soltar();
-  fijar({ sonando: null, cargando: p.clave });
+  fijar({ sonando: null, cargando: p.clave, fallo: estado.fallo === p.clave ? null : estado.fallo });
   try {
     const blob = await leer(p.frases);
     if (mio !== turno) return; // se detuvo mientras cargaba
@@ -95,7 +100,7 @@ async function reproducir(p: Pedido, automatico: boolean): Promise<void> {
   } catch (e) {
     if (mio !== turno) return;
     soltar();
-    fijar({ sonando: null, cargando: null });
+    fijar({ sonando: null, cargando: null, fallo: automatico ? p.clave : estado.fallo });
     if (!automatico) {
       // el botón muestra el error; si fue el navegador el que no dejó sonar, se dice cómo seguir
       const nombre = (e as DOMException)?.name;
