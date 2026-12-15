@@ -19,6 +19,8 @@ export interface Estado {
   acciones?: AccionLente[];
   aclaracion?: Aclaracion;
   fuera?: string;
+  /** Lo que la pregunta pide y no respondemos; el reporte del lugar sale igual (#172). */
+  limite?: string;
   error?: string;
   fin?: { segundos: number; uso: Uso };
   /** El id de esta consulta en la bitácora (hif/consultas.py). */
@@ -83,6 +85,8 @@ export function reducir(s: Estado, a: Accion): Estado {
     }
     case "fuera_de_alcance":
       return { ...s, fuera: e.mensaje };
+    case "limite":
+      return { ...s, limite: e.mensaje };
     case "error":
       return { ...s, fase: "error", error: e.mensaje };
     case "consulta":
