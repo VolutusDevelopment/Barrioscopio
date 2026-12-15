@@ -700,6 +700,26 @@ async def donde(lat: LatChile, lon: LonChile) -> dict[str, Any]:
             from None
 
 
+@router.get("/precio-vivienda", tags=[TAG_LUGAR], response_model=dict[str, Any],
+            summary="Precio de la vivienda alrededor de un punto (solo coordenadas)",
+            openapi_extra=_extra("firecrawl", "precio_en_punto"))
+async def precio_vivienda(request: Request, lat: LatChile, lon: LonChile,
+                          operacion: Annotated[Literal["", "venta", "arriendo"], Query(
+                              description="venta (UF) o arriendo ($ al mes); vacío = las dos")] = "",
+                          tipo: Annotated[Literal["", "casa", "departamento"], Query(
+                              description="casa o departamento; vacío = los dos")] = "") -> dict[str, Any]:
+    """Autónomo: con solo `lat` y `lon` ubica la comuna (límites oficiales) y el barrio (OpenStreetMap), busca y lee
+    los avisos de los portales inmobiliarios de cada combinación pedida, en paralelo, y suma la tendencia oficial del
+    Banco Central (IPV, compraventas) y la referencia de la comuna. Son precios pedidos, no tasaciones
+    (`certeza: aproximado`). Una fuente caída no hace fallar la consulta: queda en `problemas`. Hasta ~60 s."""
+    _frenar(request)
+    from hif.zona import avisos
+    try:
+        return await run_in_threadpool(avisos.por_punto, lat, lon, operacion, tipo)
+    except avisos.PuntoInvalido as exc:
+        raise NoEncontrado(str(exc)) from None
+
+
 @router.get("/lugar/{recurso}", tags=[TAG_LUGAR], response_model=RespuestaLugar,
             summary="Un recurso alrededor de un punto o dentro de un rectángulo", openapi_extra=_extra(mcp="cerca"),
             responses={**ZONA_INVALIDA,

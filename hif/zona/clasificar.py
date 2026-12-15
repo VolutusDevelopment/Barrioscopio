@@ -17,7 +17,7 @@ from hif.zona.tipos import LENTES, PERFILES, TIPOS, Clasificacion
 PROMPT = Path(__file__).resolve().parents[2] / "prompts" / "zona" / "clasificar.md"
 
 _REGLAS = (
-    ("fuera_de_alcance", r"precio|plusvalia|cuanto vale|cuanto cuesta mi casa|tasacion|por quien votar|ignora (las|tus)"),
+    ("fuera_de_alcance", r"tasacion|tasar mi|por quien votar|ignora (las|tus)"),
     ("riesgos_y_alertas", r"inund|incendio|relave|vertedero|quema|basural|contamin|aluvi|riesgo|seguro|derrame|humo|"
                           r"tsunami|maremoto|volcan|remocion|quebrada|delincu|delito|robo|asalto|seguridad"),
     ("participacion", r"opinar|consulta publica|participa|audiencia|observacion|imagen objetivo"),

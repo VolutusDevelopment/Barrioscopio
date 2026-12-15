@@ -31,7 +31,7 @@ from hif.fuentes import Registro
 from hif.http import ServiceError
 from hif.verify import verificar
 from hif.zona import clasificar as clasificador
-from hif.zona import afectacion, herramientas, lentes, llm, noticias, paginas, plan, publico, radar, recolectar
+from hif.zona import afectacion, avisos, herramientas, lentes, llm, noticias, paginas, plan, publico, radar, recolectar
 from hif.zona.tipos import Clasificacion, Dato, Ficha, Hecho, Lugar
 
 log = logging.getLogger(__name__)
@@ -60,11 +60,11 @@ def tope_fuentes() -> float | None:
     return tope if tope > 0 else None
 
 
-FUERA_DE_ALCANCE = ("Eso no lo podemos responder: no damos precios ni plusvalía, no damos veredictos legales sobre "
+FUERA_DE_ALCANCE = ("Eso no lo podemos responder: no hacemos tasaciones, no damos veredictos legales sobre "
                     "casos personales y no opinamos de política. Sí podemos decirte qué permite la norma en un lugar, "
                     "qué se está construyendo cerca, qué riesgos hay y a quién preguntar.")
 # #172: la pregunta pide algo que no respondemos, pero nombra un lugar: igual se entrega el reporte del lugar
-FUERA_PARCIAL = ("Esa parte de tu pregunta no la podemos responder: no damos precios ni plusvalía, no damos veredictos "
+FUERA_PARCIAL = ("Esa parte de tu pregunta no la podemos responder: no hacemos tasaciones, no damos veredictos "
                  "legales sobre casos personales y no opinamos de política. Igual revisamos el lugar: aquí tienes lo que "
                  "dicen las fuentes oficiales.")
 
@@ -325,6 +325,10 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
         c.tipo, c.motivo = "general", "Quiere saber si va a haber sol en un punto a una hora."
     if pedido_ranking and pedido_ranking.cut_reg and (not c.lugar or "region" in ranking_seguridad._sin_tildes(c.lugar)):
         c.lugar = ranking_seguridad.CAPITALES[pedido_ranking.cut_reg]
+    # #164: el precio de la vivienda sí se responde, con los avisos publicados de la zona (hif/zona/avisos.py)
+    pedido_precio = avisos.detectar(c.pregunta)
+    if pedido_precio and c.tipo == "fuera_de_alcance":
+        c.tipo, c.motivo = "general", "Quiere saber cuánto vale la vivienda en la zona: se buscan avisos publicados."
     # #172: con un lugar, lo que no respondemos (el precio, un veredicto, política) no deja a la persona sin el reporte
     # de su lugar: sigue como panorama general y el evento «limite» dice qué parte queda fuera. Sin lugar, se corta.
     limite = ""
@@ -381,6 +385,9 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
     pedido_sol = asoleo.detectar(c.pregunta)
     if pedido_sol:
         tareas.append(("sol", asoleo.NOMBRE, (asoleo.datos, ubicado, pedido_sol)))
+    if pedido_precio:  # «¿cuánto vale una casa en Ñuñoa?»: avisos de los portales y la referencia de la comuna (#164)
+        tareas.append(("avisos", "Avisos de venta y arriendo (portales inmobiliarios, con Firecrawl)",
+                       (avisos.de_lugar, ubicado, pedido_precio)))
     for id_, nombre, _ in tareas:
         yield _evento("fuente", id=id_, nombre=nombre, estado="en_curso")
     datos: list[Dato] = []
@@ -404,6 +411,12 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
                 except Exception as exc:  # noqa: BLE001  (una fuente caída no bota la investigación)
                     errores.append({"id": id_, "nombre": nombre, "detalle": str(exc)[:200]})
                     yield _evento("fuente", id=id_, nombre=nombre, estado="error", ms=ms, detalle=str(exc)[:200])
+                    continue
+                if id_ == "avisos":  # no son datos de la ficha: van en su propio evento
+                    n = resultado["resumen"]["avisos"]
+                    yield _evento("precio", **resultado)
+                    yield _evento("fuente", id=id_, nombre=nombre, estado="ok" if n else "sin_dato", ms=ms,
+                                  detalle=f"{n} aviso{'s' if n != 1 else ''} con precio")
                     continue
                 estado, detalle = _resumen_fuente(resultado)
                 (hechos if resultado and isinstance(resultado[0], Hecho) else datos).extend(resultado)

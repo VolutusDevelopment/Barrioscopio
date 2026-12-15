@@ -47,8 +47,8 @@ PROMPT = Path(__file__).resolve().parents[2] / "prompts" / "zona" / "agente.md"
 # es trabajo de este módulo, no del modelo).
 PERMITIDAS = ("comuna", "consultar", "proyecto", "comparar_con", "fiscalizacion", "afectacion", "reportes_vecinos",
               "buscar_paginas", "cambios_paginas", "leer_pagina", "chile_law_search", "chile_law_search_articles",
-              "chile_law_read", "reclamar", "plan_de_accion", "inventario")
-CERTEZA_FIJA = {"reportes_vecinos": "sin_confirmar", "afectacion": "aproximado"}
+              "chile_law_read", "reclamar", "plan_de_accion", "inventario", "precio_vivienda", "precio_en_punto")
+CERTEZA_FIJA = {"reportes_vecinos": "sin_confirmar", "afectacion": "aproximado", "precio_vivienda": "aproximado", "precio_en_punto": "aproximado"}
 MAX_PASOS = 10
 MAX_USD = 0.50
 GRACIA = 2                 # turnos extra para responder y corregir, ya sin leer

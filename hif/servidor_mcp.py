@@ -63,6 +63,8 @@ what you have:
   interpretar_cuadra adds what it means and where to complain.
 - A commune name: comuna(comuna) first (what resources it has), then consultar(comuna, recurso) per topic.
 - A project id ("seia:308", "sma:17971"): proyecto(id) → fiscalizacion(id) (promise vs. record) → imagen_satelital.
+- Housing prices: precio_en_punto(lat, lon) does everything from coordinates alone (commune, neighbourhood, listings
+  on real-estate portals, Central Bank price index); precio_vivienda(comuna) when you only have a commune.
 - What to do about it: plan_de_accion (steps, channel, legal deadline) or reclamar (agency and a draft; sends nothing).
 - More: comparar_con (communes side by side), afectacion (air), simular_edificio (a new building at a point),
   reportes_vecinos (NOT verified), inventario (what data exists), buscar_paginas → leer_pagina and cambios_paginas
@@ -654,6 +656,46 @@ def afectacion(comuna: str, lat: float | None = None, lon: float | None = None, 
 
 
 @servidor.tool()
+def precio_vivienda(comuna: str, sector: str = "", operacion: str = "venta", tipo: str = "casa") -> dict[str, Any]:
+    """Estimated housing price in an area, from listings published online. / Precio estimado de la vivienda.
+
+    Searches real-estate portals (Portal Inmobiliario, Mercado Libre, Toctoc, Yapo…) and other web pages for listings
+    in the commune (and sector/neighbourhood, if given). operacion: venta (prices in UF) or arriendo (pesos per
+    month); tipo: casa or departamento. Returns each listing with its literal `fragmento` and URL, the median, p25–p75
+    and price per m² (from 5 listings up), and `variacion_pct` against the commune's Aguila price index (with its
+    date). `ipv` is the official trend: the Central Bank's housing price index (actual sales) for the commune's zone,
+    with the change over 1, 5 and 10 years (`certeza: oficial`, quarterly). Listings are ASKING prices, not sales nor an appraisal:
+    `certeza` is always «aproximado». Costs Firecrawl credits (about 10 per search, cached 6 h). Facebook is not read.
+    """
+    from hif.zona import avisos
+
+    def estimar():
+        return avisos.estimar(comuna, sector, operacion, tipo)
+    return _con_presupuesto(estimar)
+
+
+@servidor.tool()
+def precio_en_punto(lat: float, lon: float, operacion: str = "", tipo: str = "") -> dict[str, Any]:
+    """Everything about housing prices around a point, from its coordinates only. / Precio de la vivienda en un punto.
+
+    Autonomous: give lat/lon and it finds the commune (official boundaries) and the neighbourhood (OpenStreetMap),
+    searches and reads listings on real-estate portals for every combination (venta/arriendo × casa/departamento;
+    empty = all, in parallel), and adds the official trend (Central Bank housing price index, actual sales) and the
+    commune reference. `resultados` has one block per combination, each like `precio_vivienda`; `resumen` is a
+    ready-to-quote summary. ASKING prices, not an appraisal (`certeza: aproximado`); `ipv` is `oficial`. Never fails
+    for a source being down: see `problemas`. Up to ~60 s.
+    """
+    from hif.zona import avisos
+
+    def estimar():
+        try:
+            return avisos.por_punto(lat, lon, operacion, tipo)
+        except avisos.PuntoInvalido as exc:
+            return {"error": {"code": "outside_chile", "message": str(exc), "mensaje": str(exc)}}
+    return _con_presupuesto(estimar)
+
+
+@servidor.tool()
 def inventario(comuna: str = "") -> dict[str, Any]:
     """What data exists: totals for the whole country, sources with record counts and action channels. / Inventario.
 
@@ -894,6 +936,8 @@ COSTOS: dict[str, tuple[str, str]] = {
     "buscar_paginas": ("gratis", "Search collected pages"),
     "cambios_paginas": ("gratis", "What changed in collected pages"),
     "leer_pagina": ("gratis", "Read a collected page"),
+    "precio_vivienda": ("web", "Housing price from listings"),
+    "precio_en_punto": ("web", "Housing price around a point (coordinates only)"),
     "encargo": ("ia", "Research task for our agent (AI)"),
 }
 NOTAS_COSTO = {
@@ -902,6 +946,8 @@ NOTAS_COSTO = {
                "vivo: unos segundos.",
     "creditos": "Cost: Croma credits from a daily cap shared by everyone; usually under 3 s. / Gasta créditos de "
                 "Croma (tope diario).",
+    "web": "Cost: searches the web with Firecrawl (credits, capped per day on the public site), 10 to 30 s; cached 6 h. "
+           "/ Busca en la web: gasta créditos de Firecrawl y tarda.",
     "ia": "Cost: runs our AI model (tokens) and takes 30 s to 2 min; capped per key and per day. / Usa nuestro modelo: "
           "gasta y tarda.",
 }
