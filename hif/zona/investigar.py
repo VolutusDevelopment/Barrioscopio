@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 import time
 from collections.abc import Iterator
@@ -44,9 +45,28 @@ CIELO_RADIO_MIN = 2000  # la imagen satelital del sitio de la lente se muestra s
 RADIO_AIRE = 15000
 MAX_REPORTES = 20  # reportes de vecinos que viajan con la respuesta; el resumen cuenta todos
 MAX_REPORTES_MAPA = 300  # puntos de la capa «Reportes de vecinos» del mapa
+# Tope de la etapa 2 (#171): cada fuente tiene su timeout (25 s; 120 s la búsqueda web con IA), pero sin un tope global
+# una fuente lenta dejaba la pantalla esperando. Al cumplirse, el reporte sale con lo que llegó y las que faltan quedan
+# marcadas «no respondió». ZONA_TOPE_FUENTES_S lo cambia (0 = sin tope).
+TOPE_FUENTES_S = 30.0
+NO_RESPONDIO_A_TIEMPO = "No respondió a tiempo ({:.0f} s): el reporte sigue sin esta fuente."
+
+
+def tope_fuentes() -> float | None:
+    try:
+        tope = float(os.environ.get("ZONA_TOPE_FUENTES_S", TOPE_FUENTES_S))
+    except ValueError:
+        tope = TOPE_FUENTES_S
+    return tope if tope > 0 else None
+
+
 FUERA_DE_ALCANCE = ("Eso no lo podemos responder: no damos precios ni plusvalía, no damos veredictos legales sobre "
                     "casos personales y no opinamos de política. Sí podemos decirte qué permite la norma en un lugar, "
                     "qué se está construyendo cerca, qué riesgos hay y a quién preguntar.")
+# #172: la pregunta pide algo que no respondemos, pero nombra un lugar: igual se entrega el reporte del lugar
+FUERA_PARCIAL = ("Esa parte de tu pregunta no la podemos responder: no damos precios ni plusvalía, no damos veredictos "
+                 "legales sobre casos personales y no opinamos de política. Igual revisamos el lugar: aquí tienes lo que "
+                 "dicen las fuentes oficiales.")
 
 
 def _evento(evento: str, **datos: Any) -> dict[str, Any]:
@@ -305,8 +325,17 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
         c.tipo, c.motivo = "general", "Quiere saber si va a haber sol en un punto a una hora."
     if pedido_ranking and pedido_ranking.cut_reg and (not c.lugar or "region" in ranking_seguridad._sin_tildes(c.lugar)):
         c.lugar = ranking_seguridad.CAPITALES[pedido_ranking.cut_reg]
+    # #172: con un lugar, lo que no respondemos (el precio, un veredicto, política) no deja a la persona sin el reporte
+    # de su lugar: sigue como panorama general y el evento «limite» dice qué parte queda fuera. Sin lugar, se corta.
+    limite = ""
+    if c.tipo == "fuera_de_alcance" and c.lugar:
+        limite = FUERA_PARCIAL
+        c.tipo, c.pregunta = "general", f"¿Qué pasa en {c.lugar}?"
+        c.motivo = "Lo que pide la pregunta queda fuera de alcance: va el panorama general del lugar."
     yield _evento("clasificacion", **asdict(c), tipo_nombre=plan.NOMBRES.get(c.tipo, c.tipo),
                   perfil_nombre=plan.PERFILES.get(c.perfil, c.perfil), con_ia=bool(uso.llamadas))
+    if limite:
+        yield _evento("limite", mensaje=limite)
     if c.tipo == "fuera_de_alcance":
         yield _evento("fuera_de_alcance", mensaje=FUERA_DE_ALCANCE)
         yield _evento("fin", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))
@@ -326,6 +355,11 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
     try:
         ubicado = recolectar.geocodificar(c.lugar)
     except recolectar.SinLugar as exc:
+        if exc.aclarar:  # «cerca del aeropuerto»: se pide la comuna ahí mismo, en vez de terminar en error (#173)
+            yield _evento("aclaracion", campo="lugar", bloquea=True, pregunta=str(exc), opciones=exc.opciones,
+                          completar=exc.completar)
+            yield _evento("fin", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))
+            return
         yield _evento("error", mensaje=str(exc))
         return
     except ServiceError as exc:
@@ -352,21 +386,38 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
     datos: list[Dato] = []
     hechos: list[Hecho] = []
     errores: list[dict[str, str]] = []
-    with ThreadPoolExecutor(max_workers=len(tareas)) as pool:
+    # Sin `with`: al salir, el pool esperaría a las fuentes pendientes y el tope no serviría. Las que siguen corriendo
+    # terminan solas en segundo plano (cada una con su propio timeout) y su resultado se descarta.
+    pool = ThreadPoolExecutor(max_workers=len(tareas))
+    tope = tope_fuentes()
+    try:
         inicio = time.monotonic()
         futuros = {pool.submit(t[2][0], *t[2][1:]): t for t in tareas}
-        for futuro in as_completed(futuros):
-            id_, nombre, _ = futuros[futuro]
+        pendientes = set(futuros)
+        try:
+            for futuro in as_completed(futuros, timeout=tope):
+                pendientes.discard(futuro)
+                id_, nombre, _ = futuros[futuro]
+                ms = int((time.monotonic() - inicio) * 1000)
+                try:
+                    resultado = futuro.result()
+                except Exception as exc:  # noqa: BLE001  (una fuente caída no bota la investigación)
+                    errores.append({"id": id_, "nombre": nombre, "detalle": str(exc)[:200]})
+                    yield _evento("fuente", id=id_, nombre=nombre, estado="error", ms=ms, detalle=str(exc)[:200])
+                    continue
+                estado, detalle = _resumen_fuente(resultado)
+                (hechos if resultado and isinstance(resultado[0], Hecho) else datos).extend(resultado)
+                yield _evento("fuente", id=id_, nombre=nombre, estado=estado, ms=ms, detalle=detalle)
+        except TimeoutError:
             ms = int((time.monotonic() - inicio) * 1000)
-            try:
-                resultado = futuro.result()
-            except Exception as exc:  # noqa: BLE001  (una fuente caída no bota la investigación)
-                errores.append({"id": id_, "nombre": nombre, "detalle": str(exc)[:200]})
-                yield _evento("fuente", id=id_, nombre=nombre, estado="error", ms=ms, detalle=str(exc)[:200])
-                continue
-            estado, detalle = _resumen_fuente(resultado)
-            (hechos if resultado and isinstance(resultado[0], Hecho) else datos).extend(resultado)
-            yield _evento("fuente", id=id_, nombre=nombre, estado=estado, ms=ms, detalle=detalle)
+            detalle = NO_RESPONDIO_A_TIEMPO.format(tope or 0)
+            for futuro in sorted(pendientes, key=lambda f: futuros[f][0]):
+                id_, nombre, _ = futuros[futuro]
+                log.warning("La fuente %s no respondió en %.0f s: el reporte sigue sin ella.", id_, tope or 0)
+                errores.append({"id": id_, "nombre": nombre, "detalle": detalle})
+                yield _evento("fuente", id=id_, nombre=nombre, estado="error", ms=ms, detalle=detalle)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
     vistos: set[str] = set()
     hechos = [h for h in hechos if not (h.referencias and (h.referencias[0].url in vistos or vistos.add(h.referencias[0].url)))]
     hechos = _agrupar(hechos)

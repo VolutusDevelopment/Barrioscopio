@@ -118,6 +118,8 @@ export interface AccionLente {
 
 export interface Aclaracion {
   campo: "lugar" | "perfil"; bloquea: boolean; pregunta: string; opciones: { valor: string; etiqueta: string }[];
+  /** Lo que se conserva de lo que escribió la persona («cerca del aeropuerto») y se junta con su respuesta (#173). */
+  completar?: string;
 }
 
 export interface Marca { id: string; nombre: string; lat: number; lon: number; distancia?: number }
@@ -198,6 +200,8 @@ export type Evento =
   | { evento: "acciones"; lente: LenteId; items: AccionLente[] }
   | ({ evento: "aclaracion" } & Aclaracion)
   | { evento: "fuera_de_alcance"; mensaje: string }
+  /** Parte de la pregunta queda fuera de alcance, pero el lugar se investiga igual (#172). */
+  | { evento: "limite"; mensaje: string }
   /** `cortada`: la escribe el proxy de Rust cuando Python cortó el flujo a mitad (api-rust/src/proxy.rs). */
   | { evento: "error"; mensaje: string; cortada?: boolean }
   | { evento: "fin"; segundos: number; uso: Uso }

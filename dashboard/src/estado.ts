@@ -19,6 +19,8 @@ export interface Estado {
   acciones?: AccionLente[];
   aclaracion?: Aclaracion;
   fuera?: string;
+  /** Lo que la pregunta pide y no respondemos; el reporte del lugar sale igual (#172). */
+  limite?: string;
   error?: string;
   /** ¿Tiene sentido «Reintentar»? No ante el tope por IP (429) ni una consulta mal armada (400). */
   reintentable?: boolean;
@@ -86,6 +88,8 @@ export function reducir(s: Estado, a: Accion): Estado {
     }
     case "fuera_de_alcance":
       return { ...s, fuera: e.mensaje };
+    case "limite":
+      return { ...s, limite: e.mensaje };
     case "error":
       return { ...s, fase: "error", error: e.mensaje, reintentable: true };
     case "consulta":
