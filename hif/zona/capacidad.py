@@ -135,11 +135,14 @@ def consultorio(lat: float, lon: float) -> dict[str, Any] | None:
 
 
 def dato_consultorio(lat: float, lon: float) -> tuple[dict[str, str] | None, dict[str, Any] | None]:
-    """La fila de «Tu cuadra» con las personas inscritas en el consultorio del punto. (None, None) si no se sabe."""
+    """La fila de «Tu cuadra» con las personas inscritas en el consultorio del punto. (None, None) si el punto no cae en
+    ningún territorio publicado. Si el MINSAL no responde, la fila lo dice (sin dato ahora) en vez de desaparecer."""
     try:
         c = consultorio(lat, lon)
     except cuadra.SinServicio:
-        return None, None
+        return cuadra._dato(
+            "consultorio", "Personas inscritas en tu consultorio", "Sin dato ahora", certeza="sin_dato", fuente=MINSAL,
+            detalle="El servicio de territorios del MINSAL no respondió. Prueba de nuevo en un rato."), None
     if not c:
         return None, None
     return cuadra._dato(

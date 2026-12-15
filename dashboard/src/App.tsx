@@ -501,7 +501,9 @@ export function App() {
         )}
         {sinGlobo && (
           <div className="globo-respaldo">
-            <p className="aviso" role="status">{AVISO_SIN_GLOBO[sinGlobo]}</p>
+            <p className="aviso" role="status">{AVISO_SIN_GLOBO[sinGlobo]}
+              {/* «Tu cuadra» (también la de un enlace #p= o la de un caso de la portada) se marca en el globo */}
+              {" "}«Tu cuadra» necesita el globo: en este mapa no se puede marcar un punto.</p>
             <Mapa lugar={s.lugar} ficha={s.ficha} proyectos={s.proyectos} marca={marca} />
           </div>
         )}

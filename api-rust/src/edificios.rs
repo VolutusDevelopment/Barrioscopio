@@ -2,7 +2,8 @@
 //!
 //!   GET /api/cuadra/edificios?lat=…&lon=…&radio=300 → la planta de cada edificio y, si se sabe, sus pisos y su altura
 //!
-//! Overpass sin llave, probando varios servidores públicos; la respuesta queda guardada 30 días.
+//! Overpass sin llave, probando varios servidores públicos con un tope de un minuto en total; la respuesta queda
+//! guardada 30 días.
 
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -25,6 +26,12 @@ pub const RADIO_MAXIMO: i64 = 600;
 const MAXIMO: i64 = 4000;
 const VIGENCIA: Duration = Duration::from_secs(30 * 24 * 3600);
 const VUELTAS: usize = 2;
+/// Lo más que se espera a un servidor.
+const ESPERA: Duration = Duration::from_secs(30);
+/// Lo más que se espera en total: sin tope, cinco servidores × dos vueltas eran varios minutos antes del 502.
+const TOPE: Duration = Duration::from_secs(60);
+/// Con menos tiempo que esto no vale la pena probar otro servidor.
+const MINIMO: Duration = Duration::from_secs(3);
 pub const ALTURA_PISO_M: f64 = 2.7;
 const TRAMOS: [(i64, &str); 5] = [(2, "1 a 2 pisos"), (5, "3 a 5"), (10, "6 a 10"), (20, "11 a 20"), (1_000_000, "más de 20")];
 
@@ -34,16 +41,22 @@ pub struct SinServicio(pub String);
 async fn pedir(lat: f64, lon: f64, radio_m: i64) -> Result<Vec<Value>, SinServicio> {
     let consulta = format!("[out:json][timeout:30];way[\"building\"](around:{radio_m},{lat:.5},{lon:.5});out tags geom {MAXIMO};");
     let mut errores = Vec::new();
+    let hasta = tokio::time::Instant::now() + TOPE;
     for vuelta in 0..VUELTAS {
         if vuelta > 0 {
             tokio::time::sleep(Duration::from_millis(1500)).await;
         }
         for url in SERVIDORES {
+            let queda = hasta.saturating_duration_since(tokio::time::Instant::now());
+            if queda < MINIMO {
+                errores.push(format!("sin respuesta en {} s: no se prueban más servidores", TOPE.as_secs()));
+                return Err(SinServicio(errores.join("; ")));
+            }
             let servidor = url.split('/').nth(2).unwrap_or(url);
             let r = externo::CLIENTE
                 .post(url)
                 .form(&[("data", consulta.as_str())])
-                .timeout(Duration::from_secs(30))
+                .timeout(ESPERA.min(queda))
                 .send()
                 .await
                 .and_then(|r| r.error_for_status());

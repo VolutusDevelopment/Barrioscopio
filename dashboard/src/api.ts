@@ -102,9 +102,17 @@ export async function investigar(
   if (resto.trim()) alEvento(JSON.parse(resto));
 }
 
-async function error(r: Response): Promise<Error> {
+/** El error de la API con su código HTTP en `estado`, para saber si vale la pena reintentar. */
+async function error(r: Response): Promise<Error & { estado: number }> {
   const detalle = await r.json().catch(() => ({}));
-  return new Error(detalle.error ?? `La API respondió ${r.status}`);
+  return Object.assign(new Error(detalle.error ?? `La API respondió ${r.status}`), { estado: r.status });
+}
+
+/** ¿Vale la pena volver a pedirlo? Sí si falló la red, el servidor o un servicio de afuera, o si fue el tope por IP;
+ *  no si el pedido está mal (p. ej. un punto fuera de Chile: 400). */
+export function reintentable(e: unknown): boolean {
+  const estado = (e as { estado?: number } | null)?.estado;
+  return !estado || estado >= 500 || estado === 408 || estado === 429;
 }
 
 /** URL firmada para conversar con el agente de ElevenLabs (la llave queda en el servidor). */
