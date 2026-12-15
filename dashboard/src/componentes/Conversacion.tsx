@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Agente, Item } from "../agente";
+import { useCrecerConTexto } from "./comun";
 
 const suave = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
@@ -86,6 +87,7 @@ interface Props {
 export function Conversacion({ agente, compacta, onEnviar, onDirecto, onLugar, inicial }: Props) {
   const [texto, setTexto] = useState(inicial ?? "");
   const caja = useRef<HTMLTextAreaElement>(null);
+  useCrecerConTexto(caja, texto);
   // con lo traspasado, el cursor queda al final, donde la persona iba escribiendo
   useLayoutEffect(() => {
     const el = caja.current;
