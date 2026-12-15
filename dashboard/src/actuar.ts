@@ -144,9 +144,20 @@ export function leerDatos(): DatosPersonales {
   }
 }
 
+/** Si hay datos recordados; sin almacenamiento (bloqueado o modo privado) responde que no. */
+export function hayDatosGuardados(): boolean {
+  try {
+    return !!localStorage.getItem(CLAVE_DATOS);
+  } catch {
+    return false;
+  }
+}
+
 export function guardarDatos(d: DatosPersonales | null) {
-  if (d) localStorage.setItem(CLAVE_DATOS, JSON.stringify(d));
-  else localStorage.removeItem(CLAVE_DATOS);
+  try {
+    if (d) localStorage.setItem(CLAVE_DATOS, JSON.stringify(d));
+    else localStorage.removeItem(CLAVE_DATOS);
+  } catch { /* sin almacenamiento: no se recuerdan */ }
 }
 
 const o = (valor: string, marcador: string) => valor.trim() || `[${marcador}]`;
@@ -328,7 +339,7 @@ export function leerTramites(): Tramite[] {
 }
 
 export function guardarTramites(t: Tramite[]) {
-  localStorage.setItem(CLAVE_TRAMITES, JSON.stringify(t));
+  try { localStorage.setItem(CLAVE_TRAMITES, JSON.stringify(t)); } catch { /* sin almacenamiento: no se guardan */ }
   window.dispatchEvent(new Event("hif-tramites"));
 }
 
