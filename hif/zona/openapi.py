@@ -409,6 +409,15 @@ PATHS: dict[str, dict[str, Any]] = {
         mcp="comparar_comunas", errores=(),
         parametros=[_q("comuna", _s(), "Una comuna (devuelve su región).", ejemplo="Mejillones"),
                     _q("region", _s(), "Código CUT de región (`02`) o `todas`.")])},
+    "/api/comunas/proyectos": {"get": _op(
+        "Comunas y métricas", "Proyectos de una comuna por año",
+        "Cuántos proyectos de la comuna ingresaron al SEIA cada año (fecha de presentación, no de construcción), de "
+        "la precarga. `disponible` es false si la comuna no está precargada.",
+        _json(_obj({"disponible": {"type": "boolean"}, "motivo": _s(), "cut": _s(), "comuna": _s(),
+                    "total": {"type": "integer"}, "sin_fecha": {"type": "integer"}, "fecha": _s(),
+                    "por_anio": {"type": "object", "description": "Año de ingreso ▶ cuántos."},
+                    "fuente": _ref("Fuente")})),
+        errores=(), parametros=[_q("cut", _s(), "Código CUT de la comuna.", ejemplo="05602")])},
     "/api/clima": {"get": _op(
         "Comunas y métricas", "Pronóstico del tiempo por comuna",
         "Pronóstico diario de 7 días (lluvia, temperatura, ráfagas, nieve, UV y estado del cielo) en el lugar poblado "

@@ -24,6 +24,7 @@ import { colorNorma, principal } from "./colores";
 import { quitarCarga } from "../carga";
 import { Cuadra, type PedidoCuadra } from "./Cuadra";
 import { Division } from "./Division";
+import { ProyectosPorAnio } from "./ProyectosPorAnio";
 import { AsaHoja } from "../componentes/AsaHoja";
 import { capaVista, guardarVista, leerVista, type Vista } from "./vistas";
 import { LIVIANO } from "../hoja";
@@ -1023,6 +1024,7 @@ function Ficha({ s, escenario, comunas, comunaPorCut, onCerrar, onCuadra }: {
             <small className="dato-fuente">{ind.fuente}{ind.fecha ? ` · ${ind.fecha}` : ""} · percentil frente a las comunas con
               dato ({lectura(ind)})</small>
             {ind.advertencia && <small className="dato-advertencia">{ind.advertencia}</small>}
+            <ProyectosPorAnio cut={comuna.cut} />
           </>
         );
       })()}

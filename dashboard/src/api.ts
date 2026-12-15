@@ -1,6 +1,6 @@
 import type {
   AlturasCuadra, ClimaMapa, ComunasMapa, Consulta, Cuadra, EdificiosCuadra, EntradaSimulacion, Evento, Frase, Hallazgo,
-  ExpedienteSeia, InterpretacionCuadra, MapaConfig, NormaCuadra, Salud, Simulacion,
+  ExpedienteSeia, ProyectosComuna, InterpretacionCuadra, MapaConfig, NormaCuadra, Salud, Simulacion,
 } from "./tipos";
 
 // Prefijo de la API: "/api", que Vite pasa a la API local en Python (hif/zona/api.py).
@@ -190,6 +190,13 @@ const punto = (lat: number, lon: number, radio: number) =>
 /** Lo guardado del expediente de un proyecto del SEIA (`id`: «seia:123»). Sin red ni gasto: sale del almacén local. */
 export async function expedienteSeia(id: string, senal?: AbortSignal): Promise<ExpedienteSeia> {
   const r = await fetch(`${API}/proyecto/expediente?id=${encodeURIComponent(id)}`, { signal: senal });
+  if (!r.ok) throw await error(r);
+  return r.json();
+}
+
+/** Los proyectos de una comuna por año de ingreso al SEIA (de su precarga). */
+export async function proyectosComuna(cut: string, senal?: AbortSignal): Promise<ProyectosComuna> {
+  const r = await fetch(`${API}/comunas/proyectos?cut=${encodeURIComponent(cut)}`, { signal: senal });
   if (!r.ok) throw await error(r);
   return r.json();
 }

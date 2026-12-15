@@ -152,3 +152,24 @@ def mapa(region: str = "", comuna: str = "") -> dict[str, Any]:
             # no va: dieciséis contornos gruesos, con los cientos de islas del sur, tapan el mapa en vez de ordenarlo
             "contornos": _contornos().get(elegidas[0], []) if len(elegidas) == 1 else [],
             "geojson": {"type": "FeatureCollection", "features": features}}
+
+
+def proyectos_por_anio(cut: str) -> dict[str, Any]:
+    """Cuántos proyectos de la comuna ingresaron al SEIA cada año, de la precarga (data/lentes/<slug>/seia_proyectos.json).
+    Es la fecha de presentación, no la de construcción. `disponible` es False si la comuna no está precargada."""
+    from hif.zona import recursos  # aquí y no arriba, por si recursos importa este módulo
+    try:
+        c = recursos.resolver(cut.strip())
+    except recursos.ComunaDesconocida:
+        return {"disponible": False, "motivo": "No se conoce esa comuna."}
+    ruta = recursos.LENTES_DIR / str(c.get("slug") or "") / "seia_proyectos.json"
+    if not c.get("precargada") or not ruta.is_file():
+        return {"disponible": False, "motivo": "La comuna no tiene los proyectos del SEIA precargados."}
+    lista = json.loads(ruta.read_text(encoding="utf-8"))
+    anios = [str(p.get("fecha_presentacion") or "")[-4:] for p in lista]
+    por_anio = {a: anios.count(a) for a in sorted(set(anios)) if len(a) == 4 and a.isdigit()}
+    generado = json.loads((ruta.parent / "resumen.json").read_text(encoding="utf-8")).get("generado", "") \
+        if (ruta.parent / "resumen.json").is_file() else ""
+    return {"disponible": True, "cut": c["cut"], "comuna": c["nombre"], "total": len(lista), "por_anio": por_anio,
+            "sin_fecha": len(lista) - sum(por_anio.values()), "fecha": generado,
+            "fuente": {"fuente": "SEIA (precarga)", "url": "https://seia.sea.gob.cl/busqueda/buscarProyecto.php"}}

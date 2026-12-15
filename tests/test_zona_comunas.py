@@ -96,3 +96,14 @@ def test_contorno_de_la_region_solo_cuando_se_compara_una():
 
 def test_hay_contorno_para_las_16_regiones():
     assert {r["cut_reg"] for r in comunas.regiones()} == set(comunas._contornos())
+
+
+def test_proyectos_de_una_comuna_por_anio_de_ingreso_al_seia():
+    from hif.zona import api
+    r = TestClient(api.app).get("/api/comunas/proyectos", params={"cut": "05602"}).json()
+    assert r["disponible"] and r["comuna"] == "Algarrobo"
+    assert r["total"] == sum(r["por_anio"].values()) + r["sin_fecha"] > 0
+    assert all(len(a) == 4 and a.isdigit() and n > 0 for a, n in r["por_anio"].items())
+    assert list(r["por_anio"]) == sorted(r["por_anio"])
+    assert comunas.proyectos_por_anio("99999")["disponible"] is False
+    assert comunas.proyectos_por_anio("")["disponible"] is False

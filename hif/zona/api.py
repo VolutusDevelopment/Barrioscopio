@@ -229,6 +229,11 @@ async def comunas_ruta(request: Request) -> JSONResponse:
     return JSONResponse(await run_in_threadpool(comunas.mapa, q.get("region", ""), q.get("comuna", "")))
 
 
+async def comunas_proyectos_ruta(request: Request) -> JSONResponse:
+    """Proyectos de una comuna por año de ingreso al SEIA (la ficha de la comuna dibuja el gráfico, #167)."""
+    return JSONResponse(await run_in_threadpool(comunas.proyectos_por_anio, request.query_params.get("cut", "")))
+
+
 async def clima_ruta(request: Request) -> JSONResponse:
     return JSONResponse(await run_in_threadpool(clima.mapa))
 
@@ -628,6 +633,7 @@ app = FastAPI(title="Lo que viene · API", version=openapi.VERSION, openapi_url=
     Route("/api/herramientas/reportes", reportes_ruta),
     Route("/api/mapa/config", mapa_config),
     Route("/api/comunas", comunas_ruta),
+    Route("/api/comunas/proyectos", comunas_proyectos_ruta),
     Route("/api/clima", clima_ruta),
     Route("/api/cuadra", cuadra_ruta),
     Route("/api/cuadra/edificios", cuadra_edificios),

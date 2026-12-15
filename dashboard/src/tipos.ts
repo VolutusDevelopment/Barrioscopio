@@ -392,6 +392,12 @@ export interface Simulacion {
 export interface DocumentoSeia { fecha: string; documento: string; de: string; url: string }
 
 /** Lo que el almacén tiene del expediente de un proyecto del SEIA (hif/lentes/seia_expediente.py · `resumen`). */
+/** GET /api/comunas/proyectos: proyectos de una comuna por año de ingreso al SEIA. */
+export interface ProyectosComuna {
+  disponible: boolean; motivo?: string; cut: string; comuna: string; total: number; sin_fecha: number; fecha: string;
+  por_anio: Record<string, number>; fuente: { fuente: string; url: string };
+}
+
 export interface ExpedienteSeia {
   disponible: boolean; id: string; motivo?: string;
   url?: string; fuente?: string; certeza?: Certeza; leido?: string;
