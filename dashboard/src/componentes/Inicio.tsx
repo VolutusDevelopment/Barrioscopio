@@ -13,8 +13,9 @@ interface Props {
   /** AnIA no abrió y la persona siguió sin ella: su mensaje ya está en la caja y falta el lugar (#184). */
   sinAgente?: boolean;
   onBuscar: (c: Consulta) => void;
-  /** Abrir en el mapa un caso que no es una pregunta al motor («Tu cuadra» en un punto, comparar comunas). */
-  onMapa: (c: CasoMapa) => void;
+  /** Abrir en el mapa un caso que no es una pregunta al motor («Tu cuadra» en un punto, comparar comunas).
+   *  Sin él (el globo 3D no abrió), esos casos no se ofrecen: llevarían a un mapa que no está. */
+  onMapa?: (c: CasoMapa) => void;
 }
 
 /** «¿Quién pregunta?»: la persona se identifica con un toque. */
@@ -85,14 +86,14 @@ const CASOS: Caso[] = [
 
 /** Para empezar: un caso real y tres funciones, cada una con un lugar y una pregunta concretos que se abren de un toque. */
 export function Sugerencias({ salud, onConsulta, onMapa }:
-                            { salud?: Salud; onConsulta: (x: Consulta) => void; onMapa: (c: CasoMapa) => void }) {
+                            { salud?: Salud; onConsulta: (x: Consulta) => void; onMapa?: (c: CasoMapa) => void }) {
   if (!salud) return null;
   return (
     <ul className="sugerencias" aria-label="Casos para empezar">
-      {CASOS.map((c) => (
+      {CASOS.filter((c) => c.consulta || onMapa).map((c) => (
         <li key={c.etiqueta}>
           <button type="button" className={c.destacada ? "sugerencia sugerencia-caso" : "sugerencia"}
-                  onClick={() => (c.consulta ? onConsulta(c.consulta) : c.mapa && onMapa(c.mapa))}>
+                  onClick={() => (c.consulta ? onConsulta(c.consulta) : c.mapa && onMapa?.(c.mapa))}>
             <span className="sugerencia-icono" aria-hidden>
               <svg viewBox="0 0 24 24" width="20" height="20">{ICONOS[c.icono]}</svg>
             </span>

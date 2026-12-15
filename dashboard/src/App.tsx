@@ -114,6 +114,8 @@ export function App() {
   // En la portada: «Ver el mapa» oculta el chat para explorar el globo y tocar las ciudades; «Volver al chat» lo trae.
   // Un enlace que trae la cámara o un punto (#v=…&p=…) abre directo en el mapa.
   const [verMapa, setVerMapa] = useState(() => { const e = leerEnlace(); return !!(e.vista || e.punto); });
+  // Sin globo 3D no hay mapa que explorar ni «Volver al chat» (#183): la portada queda en la caja, aunque el enlace pidiera el mapa.
+  const mirandoMapa = verMapa && !sinGlobo;
 
   // ?lugar=Buin&pregunta=…&perfil=vivo_aqui&lente=mar abre la consulta ya escrita y la corre (enlaces para la demo).
   const [inicial] = useState<Consulta>(() => {
@@ -291,7 +293,7 @@ export function App() {
         ...(conEdificio ? { simulacion: { pisos: pisos!, viviendas: viviendas!, frente_m: 30, fondo_m: 30 } } : {}),
       });
       return textoCuadraAgente(r, de ? `del centro de ${de.nombre || de.comuna}` : "del punto que marcó en el mapa", conEdificio,
-                               enInicio && !verMapa);
+                               enInicio && !mirandoMapa);
     },
     resumenLugares,
     // AnIA empieza a contar un lugar: el globo va ahí (salvo que la persona esté mirando el reporte conjunto)
@@ -402,13 +404,13 @@ export function App() {
   const fuentesListas = Object.values(s.fuentes).length;
 
   return (
-    <div ref={raiz} className={`${enInicio ? (verMapa ? "app-globo en-inicio viendo-mapa" : "app-globo en-inicio") : "app-globo"} hoja-${altoHoja}`}>
+    <div ref={raiz} className={`${enInicio ? (mirandoMapa ? "app-globo en-inicio viendo-mapa" : "app-globo en-inicio") : "app-globo"} hoja-${altoHoja}`}>
       <div className="globo">
         {config && !sinGlobo && (
           <Suspense fallback={<div className="globo-cargando">Cargando el globo…</div>}>
             <Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}
                    escenario={escenario} hora={hora} marca={marca} precargas={precargas} onPrecarga={elegirPrecarga}
-                   onModo={setModo} onFallo={setSinGlobo} inactivo={enInicio} explorando={enInicio && verMapa}
+                   onModo={setModo} onFallo={setSinGlobo} inactivo={enInicio} explorando={enInicio && mirandoMapa}
                    lugares={pines} onLugar={enfocarLugar} encuadre={encuadre}
                    apagadas={apagadas} comunas={capaPintada}
                    ranura={ranura} panel={panelGlobo} onPanel={setPanelGlobo} pedidoCuadra={pedidoCuadra} />
@@ -447,7 +449,7 @@ export function App() {
       )}
 
       {enInicio ? (
-        <main className="capa-inicio" inert={verMapa} aria-hidden={verMapa}>
+        <main className="capa-inicio" inert={mirandoMapa} aria-hidden={mirandoMapa}>
           {conAgente ? (
             <section className={agente.items.length ? "inicio inicio-conversando" : "inicio"} aria-labelledby="titulo-inicio">
               {!agente.items.length && (
@@ -469,13 +471,13 @@ export function App() {
                 <>
                   <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
                   <Sugerencias salud={salud} onConsulta={(x) => agente.enviar(`Estoy en ${x.lugar}. ${x.pregunta}`)}
-                               onMapa={abrirCasoMapa} />
+                               onMapa={sinGlobo ? undefined : abrirCasoMapa} />
                   <Donar salud={salud} />
                 </>
               )}
             </section>
           ) : (
-            <Inicio salud={salud} sinApi={sinApi} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={abrirCasoMapa} />
+            <Inicio salud={salud} sinApi={sinApi} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa} />
           )}
         </main>
       ) : (
@@ -583,7 +585,7 @@ export function App() {
         </>
       )}
 
-      {(enInicio ? verMapa : !enConjunto) && config && !sinGlobo && (
+      {(enInicio ? mirandoMapa : !enConjunto) && config && !sinGlobo && (
         <div className={enInicio ? "controles-globo controles-portada" : "controles-globo"}>
           {!enInicio && (
             <ControlCapas capas={s.proyectos?.capas ?? []} afectacion={s.afectacion} apagadas={apagadas} onCambiar={cambiarCapa}
@@ -606,7 +608,7 @@ export function App() {
       )}
       {/* la guía de primera vez sale al explorar el mapa desde la portada; con un reporte abierto ya hay bastante en pantalla */}
       {/* la guía de primera vez no tapa una herramienta que ya se abrió (un caso de la portada) */}
-      {enInicio && verMapa && !panelGlobo && config && !sinGlobo && <Guia />}
+      {enInicio && mirandoMapa && !panelGlobo && config && <Guia />}
 
       {!enInicio && !enConjunto && hayPluma && s.afectacion && (
         <ControlAfectacion a={s.afectacion} escenario={escenario} onEscenario={setEscenario} hora={hora} onHora={setHora}
