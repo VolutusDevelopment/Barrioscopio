@@ -72,7 +72,9 @@ interface Props {
   agente: Agente;
   /** En el panel del mapa el hilo es más bajo y la caja más compacta. */
   compacta?: boolean;
-  /** Si el agente no responde: investigar directo con lo que la persona escribió (el motor saca el lugar del texto). */
+  /** Lo que la persona envía desde la caja. Sin esto, va tal cual a AnIA. */
+  onEnviar?: (texto: string) => void;
+  /** Si el agente no responde: seguir sin él, en la portada con la caja y el lugar, con lo que la persona escribió. */
   onDirecto?: (texto: string) => void;
   /** Tocar «Revisando Temuco…» o «✓ Temuco listo» lleva el globo y el panel a ese lugar. */
   onLugar?: (id: string) => void;
@@ -81,7 +83,7 @@ interface Props {
 }
 
 /** La conversación con el agente de ElevenLabs: por texto, o por voz si la persona toca el micrófono. */
-export function Conversacion({ agente, compacta, onDirecto, onLugar, inicial }: Props) {
+export function Conversacion({ agente, compacta, onEnviar, onDirecto, onLugar, inicial }: Props) {
   const [texto, setTexto] = useState(inicial ?? "");
   const caja = useRef<HTMLTextAreaElement>(null);
   // con lo traspasado, el cursor queda al final, donde la persona iba escribiendo
@@ -118,7 +120,8 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar, inicial }: 
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!texto.trim()) return;
-    agente.enviar(texto);
+    if (onEnviar) onEnviar(texto);
+    else agente.enviar(texto);
     setTexto("");
   };
 
@@ -157,7 +160,7 @@ export function Conversacion({ agente, compacta, onDirecto, onLugar, inicial }: 
 
       {estado === "error" && onDirecto && ultimaPersona && (
         <button type="button" className="boton-secundario directo" onClick={() => onDirecto(ultimaPersona)}>
-          Buscar sin el agente, con lo que escribiste
+          Seguir sin el agente, con lo que escribiste
         </button>
       )}
 

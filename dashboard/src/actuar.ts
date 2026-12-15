@@ -293,10 +293,14 @@ export function imprimirCarta(asunto: string, texto: string) {
   return true;
 }
 
-/** El enlace que reabre este mismo reporte (lugar y pregunta), para compartirlo con los vecinos. */
+/** El enlace que reabre este mismo reporte (lugar y pregunta), para compartirlo con los vecinos. Lo que falta no va
+ *  vacío en la URL: el enlace corre con lo que traiga (App.tsx, #182). */
 export function enlaceReporte(lugar: string, pregunta: string): string {
-  const q = new URLSearchParams({ lugar, pregunta });
-  return `${window.location.origin}${window.location.pathname}?${q.toString()}`;
+  const q = new URLSearchParams();
+  if (lugar.trim()) q.set("lugar", lugar.trim());
+  if (pregunta.trim()) q.set("pregunta", pregunta.trim());
+  const busqueda = q.toString();
+  return `${window.location.origin}${window.location.pathname}${busqueda ? `?${busqueda}` : ""}`;
 }
 
 // ---------- seguimiento: «Mis trámites» ----------
