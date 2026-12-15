@@ -22,6 +22,7 @@ import { Mapa } from "./componentes/Mapa";
 import { PromesaVista, ProyectosVista } from "./componentes/Proyectos";
 import { Desplegable, Recorrido } from "./componentes/Recorrido";
 import { Reporte } from "./componentes/Reporte";
+import { Resguardo } from "./componentes/Resguardo";
 import { ReporteConjunto, type ResumenConjunto } from "./componentes/ReporteConjunto";
 import { Simple } from "./componentes/Simple";
 import { Marca as Logo } from "./componentes/Marca";
@@ -43,13 +44,16 @@ import { leerEnlace } from "./globo/enlace";
 import type { CapaComunas, Consulta, EscenarioId, LenteId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
 import { encolar } from "./voces";
 
-// CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla.
-const Globo = lazy(() => import("./globo/Globo"));
+// CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla. Si su código no baja (red, bloqueador),
+// el Resguardo de abajo lo atrapa y queda el mapa plano (#206).
+const Globo = lazy(() => import("./globo/Globo").catch(() => { throw new Error("no se pudo descargar su código"); }));
 // el aviso cuando el globo pasa al mapa plano, en simple: el detalle técnico va a la consola
 const AVISO_SIN_GLOBO: Record<FalloGlobo, string> = {
   "sin-webgl": "Este equipo no pudo abrir el globo 3D. Queda el mapa plano.",
   detenido: "El globo 3D se detuvo porque el equipo necesitó su memoria (pasa en celulares). Seguimos con el mapa "
     + "plano; si recargas la página, vuelve el globo.",
+  // el Resguardo atrapó el globo: su código no bajó (red, bloqueador) o falló al dibujarse (#206)
+  "no-cargo": "No se pudo cargar el globo 3D. Queda el mapa plano; si recargas la página, se vuelve a intentar.",
 };
 /** `VITE_SOLO_RESPUESTA=1`: versión solo con la respuesta y el contraste (lo prometido vs. el historial), sin «Toma acción». */
 const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === "1";
@@ -484,6 +488,7 @@ export function App() {
     <div ref={raiz} className={`${enInicio ? (mirandoMapa ? "app-globo en-inicio viendo-mapa" : "app-globo en-inicio") : "app-globo"} hoja-${altoHoja}`}>
       <div className="globo">
         {config && !sinGlobo && (
+          <Resguardo respaldo={null} alFallar={() => setSinGlobo("no-cargo")}>
           <Suspense fallback={<div className="globo-cargando">Cargando el globo…</div>}>
             <Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}
                    escenario={escenario} hora={hora} marca={marca} precargas={precargas} onPrecarga={elegirPrecarga}
@@ -492,6 +497,7 @@ export function App() {
                    apagadas={apagadas} comunas={capaPintada}
                    ranura={ranura} panel={panelGlobo} onPanel={setPanelGlobo} pedidoCuadra={pedidoCuadra} />
           </Suspense>
+          </Resguardo>
         )}
         {sinGlobo && (
           <div className="globo-respaldo">

@@ -45,8 +45,8 @@ const CHILE = Cartesian3.fromDegrees(-71.5, -33, 5_200_000);
 const NINGUNA: Record<string, boolean> = {};
 
 export type Modo = MapaConfig["proveedor"];
-/** Por qué el globo pasó al mapa plano: no pudo abrir (sin WebGL) o se detuvo después de abrir (#209). */
-export type FalloGlobo = "sin-webgl" | "detenido";
+/** Por qué el globo pasó al mapa plano: no pudo abrir (sin WebGL), se detuvo después de abrir (#209) o su código no bajó (#206). */
+export type FalloGlobo = "sin-webgl" | "detenido" | "no-cargo";
 export type Seleccion =
   | { tipo: "fuente"; f: FuenteAire }
   | { tipo: "estacion"; e: EstacionAire }
