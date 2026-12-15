@@ -118,8 +118,13 @@ def _linea(evento: dict[str, Any]) -> bytes:
     return (json.dumps(evento, ensure_ascii=False, default=str) + "\n").encode()
 
 
-def _demasiadas() -> JSONResponse:
-    return JSONResponse({"error": publico.DEMASIADAS}, status_code=429, headers={"Retry-After": str(publico.VENTANA_S)})
+def _demasiadas(espera_s: int | None = None) -> JSONResponse:
+    """429. Con `espera_s`, el mensaje dice cuántos minutos faltan (#178)."""
+    if espera_s is None:
+        return JSONResponse({"error": publico.DEMASIADAS}, status_code=429, headers={"Retry-After": str(publico.VENTANA_S)})
+    return JSONResponse({"error": f"Hiciste muchas consultas seguidas. Puedes volver a consultar en "
+                                  f"{publico.minutos(espera_s)}.", "espera_s": espera_s},
+                        status_code=429, headers={"Retry-After": str(espera_s)})
 
 
 def configuracion_mapa() -> dict[str, Any]:
@@ -142,26 +147,38 @@ async def salud(_: Request) -> JSONResponse:
 
 
 async def investigar_ruta(request: Request) -> StreamingResponse | JSONResponse:
-    if publico.limitado(request):
-        return _demasiadas()
+    # El cupo por IP del sitio público se devuelve si la consulta termina sin reporte (una aclaración, un error, un
+    # lugar que no se encontró): reintentar no gasta (#178).
+    cupo, espera = publico.tomar(request)
+    if espera:
+        return _demasiadas(espera)
     try:
         cuerpo = await request.json()
     except ValueError:
+        if cupo:
+            cupo.devolver()
         return JSONResponse({"error": "JSON inválido"}, status_code=400)
     pregunta = str(cuerpo.get("pregunta") or "").strip()[:LARGO_MAXIMO]
     lugar = str(cuerpo.get("lugar") or "").strip()[:200]
     perfil = str(cuerpo.get("perfil") or "").strip()
     lente = str(cuerpo.get("lente") or "").strip()
     if not pregunta:
+        if cupo:
+            cupo.devolver()
         return JSONResponse({"error": "Escribe una pregunta."}, status_code=400)
 
     def eventos():
+        con_reporte = False
         try:
             for e in investigar.investigar(pregunta, lugar, perfil, lente=lente):
+                con_reporte = con_reporte or e.get("evento") == "ficha"
                 yield _linea(e)
         except Exception as exc:  # noqa: BLE001  (el error llega a la pantalla como evento)
             log.exception("investigación falló")
             yield _linea({"evento": "error", "mensaje": f"Algo falló en la investigación: {exc}"})
+        finally:
+            if cupo and not con_reporte:
+                cupo.devolver()
 
     return StreamingResponse(eventos(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})

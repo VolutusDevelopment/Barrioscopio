@@ -113,6 +113,8 @@ export function Reporte({ c, clave, consulta, puedeLeer, detalle, onDetalle, sol
 
       <div className="reporte-respuesta">
         <p className="sr">Respuesta</p>
+        {c.plantilla && <p className="nota reporte-plantilla">Sin explicación con IA por ahora: esto es lo más cercano
+          a tu pregunta, copiado tal cual de la ficha, con su fuente.</p>}
         {c.respuesta
           ? <p className="reporte-frase">{c.respuesta}{c.respuestaCitas[0] && <> <Fuente cita={c.respuestaCitas[0]} /></>}</p>
           : c.prensa
@@ -125,7 +127,7 @@ export function Reporte({ c, clave, consulta, puedeLeer, detalle, onDetalle, sol
           : <p className="nota">No tenemos una respuesta redactada para esta pregunta. {c.noticias.length > 0
               ? "Esto es lo que dice la prensa y, más abajo, los resultados de las fuentes oficiales."
               : "Estos son los resultados de las fuentes oficiales."}</p>}
-        {!c.respuesta && !c.prensa && c.pregunta && <PedirMejora pregunta={c.pregunta} lugar={c.lugar} consulta={consulta} />}
+        {(c.plantilla || (!c.respuesta && !c.prensa)) && c.pregunta && <PedirMejora pregunta={c.pregunta} lugar={c.lugar} consulta={consulta} />}
       </div>
 
       {c.noticias.length > 0 && (

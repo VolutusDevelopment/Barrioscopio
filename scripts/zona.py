@@ -57,7 +57,7 @@ def main() -> None:
             sp = e["siguiente_paso"]
             print(f"  ▶ {sp.get('accion')} → {sp.get('destinatario')}\n    {sp.get('borrador', '')[:400]}")
             print(f"  citas descartadas: {e['citas_descartadas']} · reintento: {e['reintento']}")
-        elif t in ("error", "fuera_de_alcance"):
+        elif t in ("error", "fuera_de_alcance", "limite"):
             print(e["mensaje"])
         elif t == "fin":
             print(f"\n{e['segundos']} s · {e['uso']}")
