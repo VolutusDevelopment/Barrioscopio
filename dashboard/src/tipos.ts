@@ -118,6 +118,8 @@ export interface AccionLente {
 
 export interface Aclaracion {
   campo: "lugar" | "perfil"; bloquea: boolean; pregunta: string; opciones: { valor: string; etiqueta: string }[];
+  /** Lo que se conserva de lo que escribió la persona («cerca del aeropuerto») y se junta con su respuesta (#173). */
+  completar?: string;
 }
 
 export interface Marca { id: string; nombre: string; lat: number; lon: number; distancia?: number }

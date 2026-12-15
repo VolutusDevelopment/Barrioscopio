@@ -42,7 +42,15 @@ MAX_RIESGOS = 4
 
 
 class SinLugar(ValueError):
-    """OpenStreetMap no encontró el lugar en Chile."""
+    """OpenStreetMap no encontró el lugar en Chile.
+
+    Con `aclarar`, la investigación no termina en error: le pide el lugar a la persona en la misma pantalla
+    (#173). `completar` es lo que se conserva de lo que escribió («cerca del aeropuerto») y se junta con su respuesta."""
+
+    def __init__(self, mensaje: str, *, aclarar: bool = False, completar: str = "",
+                 opciones: list[dict[str, str]] | None = None) -> None:
+        super().__init__(mensaje)
+        self.aclarar, self.completar, self.opciones = aclarar, completar, opciones or []
 
 
 # ---------- HTTP (los tests reemplazan `_get`) ----------
@@ -335,7 +343,7 @@ def geocodificar(texto: str) -> Lugar:
     if not base_txt:
         if not ref.es_nombre_propio(referencia):
             raise SinLugar(f"«{texto}» puede estar en cualquier parte de Chile. Dinos la comuna o el sector: por "
-                           f"ejemplo, «Quilicura, {relacion} {referencia}».")
+                           f"ejemplo, «Quilicura, {relacion} {referencia}».", aclarar=True, completar=f"{relacion} {referencia}")
         lugar, crudo = _buscar(referencia)  # «cerca del Estadio Nacional»: la referencia es el lugar
         nombre_ref = crudo.get("name") or referencia  # el estadio, no la avenida de su dirección
         lugar.texto, lugar.nombre, lugar.alcance = texto, f"{relacion.capitalize()} {nombre_ref}", "sector"
