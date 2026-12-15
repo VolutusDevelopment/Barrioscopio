@@ -63,6 +63,10 @@ def tope_fuentes() -> float | None:
 FUERA_DE_ALCANCE = ("Eso no lo podemos responder: no damos precios ni plusvalía, no damos veredictos legales sobre "
                     "casos personales y no opinamos de política. Sí podemos decirte qué permite la norma en un lugar, "
                     "qué se está construyendo cerca, qué riesgos hay y a quién preguntar.")
+# #172: la pregunta pide algo que no respondemos, pero nombra un lugar: igual se entrega el reporte del lugar
+FUERA_PARCIAL = ("Esa parte de tu pregunta no la podemos responder: no damos precios ni plusvalía, no damos veredictos "
+                 "legales sobre casos personales y no opinamos de política. Igual revisamos el lugar: aquí tienes lo que "
+                 "dicen las fuentes oficiales.")
 
 
 def _evento(evento: str, **datos: Any) -> dict[str, Any]:
@@ -321,8 +325,17 @@ def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str =
         c.tipo, c.motivo = "general", "Quiere saber si va a haber sol en un punto a una hora."
     if pedido_ranking and pedido_ranking.cut_reg and (not c.lugar or "region" in ranking_seguridad._sin_tildes(c.lugar)):
         c.lugar = ranking_seguridad.CAPITALES[pedido_ranking.cut_reg]
+    # #172: con un lugar, lo que no respondemos (el precio, un veredicto, política) no deja a la persona sin el reporte
+    # de su lugar: sigue como panorama general y el evento «limite» dice qué parte queda fuera. Sin lugar, se corta.
+    limite = ""
+    if c.tipo == "fuera_de_alcance" and c.lugar:
+        limite = FUERA_PARCIAL
+        c.tipo, c.pregunta = "general", f"¿Qué pasa en {c.lugar}?"
+        c.motivo = "Lo que pide la pregunta queda fuera de alcance: va el panorama general del lugar."
     yield _evento("clasificacion", **asdict(c), tipo_nombre=plan.NOMBRES.get(c.tipo, c.tipo),
                   perfil_nombre=plan.PERFILES.get(c.perfil, c.perfil), con_ia=bool(uso.llamadas))
+    if limite:
+        yield _evento("limite", mensaje=limite)
     if c.tipo == "fuera_de_alcance":
         yield _evento("fuera_de_alcance", mensaje=FUERA_DE_ALCANCE)
         yield _evento("fin", segundos=round(time.monotonic() - t0, 1), uso=asdict(uso))
