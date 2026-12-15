@@ -194,6 +194,8 @@ export default function Globo(props: Props) {
   const mostrarEdificios = (cambio: Partial<{ propios: boolean; comparando: boolean }>) => {
     Object.assign(ocultan.current, cambio);
     if (edificiosCesium.current) edificiosCesium.current.show = !ocultan.current.propios && !ocultan.current.comparando;
+    // la luz nocturna de hoy tampoco: se montaría sobre las dos imágenes que se comparan (#167)
+    for (const [id, capaImagen] of imagenes.current) capaImagen.show = !apagadasRef.current[id] && !ocultan.current.comparando;
     viewer?.scene.requestRender();
   };
   // El enlace recuerda la cámara y el punto de «Tu cuadra» (#v=…&p=…): se lee una vez, al abrir.
@@ -554,7 +556,7 @@ export default function Globo(props: Props) {
           if (!vivo || viewer.isDestroyed()) return;
           const capaImagen = viewer.imageryLayers.addImageryProvider(proveedor);
           capaImagen.alpha = 0.85; // semitransparente: se lee el terreno debajo
-          capaImagen.show = !apagadasRef.current[capa.id];
+          capaImagen.show = !apagadasRef.current[capa.id] && !ocultan.current.comparando;
           propias.set(capa.id, capaImagen);
           imagenes.current.set(capa.id, capaImagen);
           viewer.scene.requestRender();
@@ -737,7 +739,7 @@ export default function Globo(props: Props) {
   useEffect(() => {
     if (!viewer || viewer.isDestroyed()) return;
     for (const [id, lista] of grupos.current) lista.forEach((d) => { d.show = !apagadas[id]; });
-    for (const [id, capaImagen] of imagenes.current) capaImagen.show = !apagadas[id];
+    for (const [id, capaImagen] of imagenes.current) capaImagen.show = !apagadas[id] && !ocultan.current.comparando;
     if (pluma.current) pluma.current.coleccion.show = !apagadas[CAPAS_AIRE.pluma];
     setSeleccion((sel) => {
       if (sel?.tipo === "fuente" && apagadas[CAPAS_AIRE.fuentes]) return null;

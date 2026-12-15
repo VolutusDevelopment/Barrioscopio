@@ -107,3 +107,61 @@ def test_proyectos_de_una_comuna_por_anio_de_ingreso_al_seia():
     assert list(r["por_anio"]) == sorted(r["por_anio"])
     assert comunas.proyectos_por_anio("99999")["disponible"] is False
     assert comunas.proyectos_por_anio("")["disponible"] is False
+
+
+def _luz_falsa(tmp_path, monkeypatch, anios=(2016, 2024)):
+    """Una carpeta de precarga con la luz de dos años, sin red ni la corrida completa."""
+    import json as _json
+    from hif.zona import recursos
+    carpeta = tmp_path / "algarrobo"
+    carpeta.mkdir()
+    import shutil
+    for archivo in ("seia_proyectos.json", "resumen.json"):  # los proyectos de verdad, para la fila del SEIA
+        shutil.copy(recursos.LENTES_DIR / "algarrobo" / archivo, carpeta / archivo)
+    serie = {str(a): {"comuna": 1.5 + i, "region": 1.0, "noches": 12} for i, a in enumerate(anios)}
+    (carpeta / "luz_anios.json").write_text(_json.dumps({"fuente": "NASA", "unidad": "nW/cm²/sr", "certeza": "≈",
+                                                        "anios": serie, "nota": "calibración"}), encoding="utf-8")
+    for a in anios:
+        (carpeta / f"luz_{a}.png").write_bytes(b"\x89PNG")
+        (carpeta / f"luz_{a}.json").write_text(_json.dumps({"rectangulo": {"oeste": -72, "sur": -34, "este": -71,
+                                                                           "norte": -33}, "unidad": "u", "tope": 38.2,
+                                                           "rampa": []}), encoding="utf-8")
+    monkeypatch.setattr(recursos, "LENTES_DIR", tmp_path)
+
+
+def test_luz_por_anio_trae_la_serie_y_la_imagen_del_anio(tmp_path, monkeypatch):
+    from hif.zona import api
+    _luz_falsa(tmp_path, monkeypatch)
+    r = TestClient(api.app).get("/api/comunas/luz", params={"cut": "05602"}).json()
+    assert r["disponible"] and list(r["anios"]) == ["2016", "2024"] and r["certeza"] == "≈" and "imagen" not in r
+    con = comunas.luz_por_anio("05602", 2024)["imagen"]
+    assert con["anio"] == 2024 and con["url"].startswith("data:image/png;base64,") and con["oeste"] == -72
+    falta = comunas.luz_por_anio("05602", 2013)
+    assert falta["imagen"] is None and "2013" in falta["motivo"]
+    assert comunas.luz_por_anio("99999")["disponible"] is False
+
+
+def test_luz_por_anio_desde_un_punto():
+    from hif.zona import api
+    r = TestClient(api.app).get("/api/comunas/luz", params={"lat": -33.3587, "lon": -71.6525}).json()
+    assert r.get("cut", "05602") == "05602"  # Algarrobo; sin la serie precargada responde disponible: false
+
+
+def test_anio_contra_anio_usa_el_censo_mas_cercano_y_acumula_proyectos(tmp_path, monkeypatch):
+    from hif.zona import api
+    proy = comunas.proyectos_por_anio("05602")
+    _luz_falsa(tmp_path, monkeypatch)
+    r = TestClient(api.app).get("/api/comunas/anios", params={"cut": "05602", "antes": 2016, "despues": 2024}).json()
+    filas = {f["id"]: f for f in r["filas"]}
+    assert r["anios"] == [2016, 2024] and "no del año de cada foto" in r["aviso"]
+    assert filas["personas"]["detalle"] == ["Censo 2017", "Censo 2024"]
+    assert filas["personas"]["valores"][0] > 10000 and filas["personas"]["valores"][1] > 10000
+    esperado = [sum(n for a, n in proy["por_anio"].items() if int(a) <= y) for y in (2016, 2024)]
+    assert filas["proyectos"]["valores"] == esperado
+    assert filas["luz"]["valores"] == [1.5, 2.5] and filas["luz"]["certeza"] == "≈"
+    mismo = comunas.anio_contra_anio("05602", 2019, 2020)
+    assert {f["id"]: f for f in mismo["filas"]}["personas"]["detalle"] == ["Censo 2017", "Censo 2017"]
+    assert "mismo censo" in {f["id"]: f for f in mismo["filas"]}["personas"]["nota"]
+    assert comunas.anio_contra_anio("05602", 2013, 2014)["filas"][2]["valores"] == [None, None]  # sin dato, la fila queda
+    assert comunas.anio_contra_anio("99999", 2018, 2024)["disponible"] is False
+    assert TestClient(api.app).get("/api/comunas/anios", params={"cut": "05602"}).status_code == 400
