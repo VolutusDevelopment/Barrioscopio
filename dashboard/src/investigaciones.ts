@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-import { investigar } from "./api";
+import { ErrorApi, investigar, pasajero } from "./api";
 import { INICIAL, reducir, type Accion, type Estado } from "./estado";
-import type { Consulta, Hallazgo } from "./tipos";
+import type { Consulta, Evento, Hallazgo } from "./tipos";
 
 /**
  * Varias investigaciones a la vez, una por lugar (Temuco, Copiapó, Vallenar…). Cada una corre las 4 etapas de siempre
@@ -24,6 +24,22 @@ export const CONJUNTO = "conjunto";
 /** Corriendo a la vez como máximo: el navegador abre hasta 6 conexiones por servidor (3 investigaciones + la
  *  narración + el resumen comparativo caben) y las investigaciones comparten el cupo de Mistral y Firecrawl. */
 export const MAX_EN_CURSO = 3;
+/** Espera antes del reintento automático ante un corte pasajero (un 502 al enviar, #179). */
+export const ESPERA_REINTENTO_MS = 1500;
+
+/** El flujo de eventos terminó o se cayó antes del evento `fin` (#180). */
+export const CORTADA = "La investigación se cortó antes de terminar.";
+class Cortada extends Error {
+  constructor() {
+    super(CORTADA);
+  }
+}
+
+/** Espera `ms`, o menos si se aborta. */
+const esperar = (ms: number, senal: AbortSignal) => new Promise<void>((listo) => {
+  const t = window.setTimeout(listo, ms);
+  senal.addEventListener("abort", () => { window.clearTimeout(t); listo(); }, { once: true });
+});
 
 export const normal = (t: string) =>
   t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -89,14 +105,44 @@ export function useInvestigaciones(alTerminar: (x: Investigacion, final: Estado)
       cambiar((xs) => xs.map((x) => (x.id === id ? { ...x, s, enEspera: false } : x)));
     };
     aplicar({ tipo: "empezar" });
-    void investigar(inv.consulta, (e) => aplicar({ tipo: "evento", e }), control.signal)
+    // Un reintento automático, uno solo, tras una espera corta:
+    // - un corte pasajero antes de que llegue nada (un 502 de la API, la red que se cayó, #179);
+    // - un flujo que se cortó a mitad, sin el evento `fin` (Python se cayó, la conexión se perdió, #180). Se repite
+    //   desde cero, salvo que ya haya llegado la ficha: ahí queda el reporte a medias con «Reintentar», en vez de
+    //   rehacer toda la consulta.
+    const intentar = (n: number): Promise<void> => {
+      let llegaron = false;
+      let cortada = false; // el proxy de Rust avisó que Python cortó el flujo: es un corte, no un error del motor
+      const alEvento = (e: Evento) => {
+        llegaron = true;
+        if (e.evento === "error" && e.cortada) cortada = true;
+        else aplicar({ tipo: "evento", e });
+      };
+      return investigar(inv.consulta, alEvento, control.signal)
+        .then(() => { if (cortada || final.fase === "corriendo") throw new Cortada(); }, (err) => {
+          // la lectura se cayó después de que llegaron eventos: es un corte, no un error de la API
+          throw llegaron && (err as Error).name !== "AbortError" && !(err instanceof ErrorApi) ? new Cortada() : err;
+        })
+        .catch(async (err) => {
+          const otra = n === 0 && !control.signal.aborted
+            && ((!llegaron && pasajero(err)) || (err instanceof Cortada && !final.ficha));
+          if (!otra) throw err;
+          await esperar(ESPERA_REINTENTO_MS, control.signal);
+          if (control.signal.aborted) throw err;
+          if (llegaron) aplicar({ tipo: "empezar" }); // de nuevo desde cero: lo que alcanzó a llegar se repetiría
+          return intentar(n + 1);
+        });
+    };
+    void intentar(0)
       .catch((err) => {
-        if ((err as Error).name !== "AbortError") aplicar({ tipo: "fallo", mensaje: (err as Error).message });
+        if ((err as Error).name === "AbortError") return;
+        const reintentable = !(err instanceof ErrorApi) || ![400, 429].includes(err.estado);
+        aplicar({ tipo: "fallo", mensaje: (err as Error).message, reintentable });
       })
       .finally(() => {
         controles.current.delete(id);
         if (control.signal.aborted) return; // la quitaron o empezó una consulta nueva: no se avisa
-        if (final.fase === "corriendo") aplicar({ tipo: "fallo", mensaje: "La investigación se cortó antes de terminar." });
+        if (final.fase === "corriendo") aplicar({ tipo: "fallo", mensaje: CORTADA });
         const terminada = listaRef.current.find((x) => x.id === id);
         if (terminada) avisar.current(terminada, final);
         siguienteRef.current();

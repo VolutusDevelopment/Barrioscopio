@@ -429,8 +429,8 @@ PATHS: dict[str, dict[str, Any]] = {
         "los proyectos del SEIA y la SMA con coordenadas propias, la salud, Carabineros y las plazas. Suma las "
         "personas inscritas en el consultorio a cuyo territorio pertenece el punto (MINSAL) y las vacantes que "
         "ofrecieron los colegios con aporte del Estado a menos de 1 km (MINEDUC, Sistema de Admisión Escolar). Las "
-        "manzanas y el consultorio se consultan en vivo, sin llave, y quedan en caché. Si el INE no responde, la "
-        "población va como `sin_dato`. La fila `censos` compara las personas y viviendas del radio con las del Censo "
+        "manzanas y el consultorio se consultan en vivo, sin llave, y quedan en caché. Si el INE o el MINSAL no "
+        "responden, su fila va como `sin_dato` con el valor «Sin dato ahora»: se puede volver a pedir. La fila `censos` compara las personas y viviendas del radio con las del Censo "
         "2017 (sus manzanas urbanas, del mismo servicio del INE), y `proyectos_por_anio` cuenta los proyectos del "
         "radio por año en que ingresaron.",
         _json(_obj({"punto": _obj({"lat": _n(), "lon": _n()}), "radio_m": _i(),
@@ -454,7 +454,8 @@ PATHS: dict[str, dict[str, Any]] = {
         "La planta de cada edificio de OpenStreetMap (ODbL) dentro del radio, con sus pisos o su altura cuando están "
         "anotados, para dibujarlos en 3D. La mayoría de los edificios de Chile no trae altura: aquí van sin ella. "
         "Para estimarla desde satélite, `GET /api/cuadra/alturas`; para la altura que permite el plan regulador, "
-        "`GET /api/cuadra/norma`.",
+        "`GET /api/cuadra/norma`. Se prueban varios servidores públicos de Overpass; si ninguno responde en un "
+        "minuto, la respuesta es 502.",
         _json(_obj({"total": _i(), "con_altura": _i(), "mas_alto": {"type": ["object", "null"]},
                     "altura_piso_m": _n("Metros por piso que se suponen cuando solo se sabe el número de pisos."),
                     "geojson": {"type": "object", "description": "FeatureCollection de polígonos."},

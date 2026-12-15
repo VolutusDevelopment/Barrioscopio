@@ -3,6 +3,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { quitarCarga } from "./carga";
+import { FalloApp, Resguardo } from "./componentes/Resguardo";
 import "./estilos.css";
 import { mostrarDiagnostico, seguirAltoVista } from "./vista";
 
@@ -40,8 +41,11 @@ createRoot(document.getElementById("raiz")!).render(ruta === "/metricas" || ruta
 ) : (
   <StrictMode>
     {/* El agente de ElevenLabs (src/agente.ts) usa useConversation, que vive dentro de este proveedor. */}
-    <ConversationProvider>
-      <App />
-    </ConversationProvider>
+    {/* Si algo tira un error al dibujarse, un aviso con «Recargar» en vez de la página en blanco (#206). */}
+    <Resguardo respaldo={<FalloApp />}>
+      <ConversationProvider>
+        <App />
+      </ConversationProvider>
+    </Resguardo>
   </StrictMode>
 ));

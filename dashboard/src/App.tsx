@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useAgente, type Agente } from "./agente";
+import { pareceConsulta, useAgente, type Agente } from "./agente";
 import { comparar, interpretarCuadra, mapaConfig, salud as pedirSalud } from "./api";
 import { AclaracionVista } from "./componentes/Acciones";
 import { Actuar, type PedidoAccion } from "./componentes/Actuar";
@@ -10,7 +10,7 @@ import { BarraConsulta } from "./componentes/BarraConsulta";
 import { ControlAfectacion } from "./componentes/ControlAfectacion";
 import { ControlCapas, LeyendaCapas } from "./componentes/ControlCapas";
 import { ControlClima } from "./componentes/ControlClima";
-import { quitarCarga } from "./carga";
+import { portadaLista, quitarCarga } from "./carga";
 import { ControlComunas, type PedidoComunas } from "./componentes/ControlComunas";
 import { Conversacion } from "./componentes/Conversacion";
 import { FichaVista } from "./componentes/FichaVista";
@@ -22,6 +22,7 @@ import { Mapa } from "./componentes/Mapa";
 import { PromesaVista, ProyectosVista } from "./componentes/Proyectos";
 import { Desplegable, Recorrido } from "./componentes/Recorrido";
 import { Reporte } from "./componentes/Reporte";
+import { Resguardo } from "./componentes/Resguardo";
 import { ReporteConjunto, type ResumenConjunto } from "./componentes/ReporteConjunto";
 import { Simple } from "./componentes/Simple";
 import { Marca as Logo } from "./componentes/Marca";
@@ -38,12 +39,22 @@ import {
 } from "./investigaciones";
 import { condensar, frasesNarracion, textoAgente } from "./reporte";
 import type { PedidoCuadra } from "./globo/Cuadra";
+import type { FalloGlobo } from "./globo/Globo";
 import { leerEnlace } from "./globo/enlace";
-import type { CapaComunas, Consulta, EscenarioId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
+import type { CapaComunas, Consulta, EscenarioId, LenteId, MapaConfig, Marca, Proyectos, Salud } from "./tipos";
 import { encolar } from "./voces";
 
-// CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla.
-const Globo = lazy(() => import("./globo/Globo"));
+// CesiumJS pesa ~3 MB: el globo se carga aparte, después de la primera pantalla. Si su código no baja (red, bloqueador),
+// el Resguardo de abajo lo atrapa y queda el mapa plano (#206).
+const Globo = lazy(() => import("./globo/Globo").catch(() => { throw new Error("no se pudo descargar su código"); }));
+// el aviso cuando el globo pasa al mapa plano, en simple: el detalle técnico va a la consola
+const AVISO_SIN_GLOBO: Record<FalloGlobo, string> = {
+  "sin-webgl": "Este equipo no pudo abrir el globo 3D. Queda el mapa plano.",
+  detenido: "El globo 3D se detuvo porque el equipo necesitó su memoria (pasa en celulares). Seguimos con el mapa "
+    + "plano; si recargas la página, vuelve el globo.",
+  // el Resguardo atrapó el globo: su código no bajó (red, bloqueador) o falló al dibujarse (#206)
+  "no-cargo": "No se pudo cargar el globo 3D. Queda el mapa plano; si recargas la página, se vuelve a intentar.",
+};
 /** `VITE_SOLO_RESPUESTA=1`: versión solo con la respuesta y el contraste (lo prometido vs. el historial), sin «Toma acción». */
 const SOLO_RESPUESTA = import.meta.env.VITE_SOLO_RESPUESTA === "1";
 
@@ -65,6 +76,13 @@ function Pliegue({ titulo, resumen, children }: { titulo: string; resumen?: stri
 }
 
 /** Cómo va cada lugar, en una línea por lugar (para AnIA). */
+/** Lo escrito en la portada sin AnIA, como el primer mensaje para ella (igual que las tarjetas: «Estoy en …. …»). */
+function textoBorrador(c: Consulta): string {
+  const pregunta = c.pregunta.trim();
+  const lugar = c.lugar.trim();
+  return lugar ? (pregunta ? `Estoy en ${lugar}. ${pregunta}` : `Estoy en ${lugar}.`) : pregunta;
+}
+
 function estadoLugar(x: Investigacion): string {
   if (x.enEspera) return "en fila";
   if (x.s.fase === "corriendo") return `revisando, paso ${Math.min(Math.max(x.s.etapa, 1), 4)} de 4`;
@@ -74,12 +92,20 @@ function estadoLugar(x: Investigacion): string {
   return "con error";
 }
 
+/** Esperas entre reintentos de /api/salud (ms): un corte pasajero no deja la portada sin servidor hasta recargar (#177). */
+const REINTENTOS_SALUD = [2000, 5000, 10000, 30000];
+/** Lo que ve la persona mientras /api/salud no responde. */
+const RECONECTANDO = "Estamos reconectando con el servidor y puedes escribir igual. Recarga la página si esto no se arregla en un momento.";
+
 export function App() {
   const [salud, setSalud] = useState<Salud>();
+  // /api/salud no responde por ahora: se reintenta sola y, mientras tanto, se puede consultar igual (#177)
   const [sinApi, setSinApi] = useState(false);
+  // la salud llegó en un reintento: la portada se queda sin AnIA, para no cambiarle la pantalla a quien ya escribe
+  const [saludTardia, setSaludTardia] = useState(false);
   const [config, setConfig] = useState<MapaConfig>();
   const [modo, setModo] = useState<MapaConfig["proveedor"]>();
-  const [sinGlobo, setSinGlobo] = useState("");
+  const [sinGlobo, setSinGlobo] = useState<FalloGlobo>();
   // sin globo 3D no hay nada que esperar: la pantalla de carga se va (con globo, la quita él cuando está listo)
   useEffect(() => { if (sinGlobo) quitarCarga(); }, [sinGlobo]);
   const [panel, setPanel] = useState(true);
@@ -114,6 +140,8 @@ export function App() {
   // En la portada: «Ver el mapa» oculta el chat para explorar el globo y tocar las ciudades; «Volver al chat» lo trae.
   // Un enlace que trae la cámara o un punto (#v=…&p=…) abre directo en el mapa.
   const [verMapa, setVerMapa] = useState(() => { const e = leerEnlace(); return !!(e.vista || e.punto); });
+  // Sin globo 3D no hay mapa que explorar ni «Volver al chat» (#183): la portada queda en la caja, aunque el enlace pidiera el mapa.
+  const mirandoMapa = verMapa && !sinGlobo;
 
   // ?lugar=Buin&pregunta=…&perfil=vivo_aqui&lente=mar abre la consulta ya escrita y la corre (enlaces para la demo).
   const [inicial] = useState<Consulta>(() => {
@@ -124,6 +152,11 @@ export function App() {
   // Lo que precarga la portada: la URL la primera vez; vacío después de «Nueva consulta».
   const [semilla, setSemilla] = useState<Consulta>(inicial);
   const [perfil, setPerfil] = useState(inicial.perfil || "vivo_aqui");
+  // Lo que se escribe en la portada sin AnIA. Si `salud` llega tarde con la voz encendida, la portada pasa a AnIA y esto
+  // queda en su caja (#205). En un ref: guardarlo no vuelve a dibujar la app en cada tecla.
+  const borrador = useRef<Consulta | null>(null);
+  // AnIA no abrió (cupo del día, ElevenLabs caído) y la persona siguió sin ella: la portada vuelve a la caja con el lugar (#184)
+  const [sinAgente, setSinAgente] = useState(false);
   const [detalle, setDetalle] = useState(false);
   // el reporte conjunto: qué lugares entran (todos los listos, o los que pidió la persona) y su resumen comparativo
   const [idsConjunto, setIdsConjunto] = useState<string[]>();
@@ -134,9 +167,30 @@ export function App() {
   // los plazos de «Mis trámites» que la persona pidió que le avisemos (con la app abierta)
   useEffect(() => vigilarAvisos(), []);
 
+  // La portada está lista cuando sabe si va con AnIA o sin ella (respondió /api/salud, o no): desde ahí la pantalla
+  // de carga no tapa la caja aunque el globo siga cargando (#170). Un enlace al mapa (#v=…) sí espera al globo.
+  const [mapaInicial] = useState(verMapa);
+  useEffect(() => { if ((salud || sinApi) && !mapaInicial) portadaLista(); }, [salud, sinApi, mapaInicial]);
+
   useEffect(() => {
-    pedirSalud().then(setSalud).catch(() => setSinApi(true));
+    let vigente = true;
+    let reloj = 0;
+    const pedir = (intento: number) => {
+      pedirSalud().then((x) => {
+        if (!vigente) return;
+        setSalud(x);
+        setSinApi(false);
+        if (intento > 0) setSaludTardia(true);
+      }).catch((e) => {
+        if (!vigente) return;
+        setSinApi(true);
+        if (import.meta.env.DEV) console.warn(`/api/salud no responde (${(e as Error).message}): ¿corre «pnpm dev» en dashboard/?`);
+        reloj = window.setTimeout(() => pedir(intento + 1), REINTENTOS_SALUD[Math.min(intento, REINTENTOS_SALUD.length - 1)]);
+      });
+    };
+    pedir(0);
     mapaConfig().then(setConfig).catch(() => setConfig({ proveedor: "osm", google_key: null, cesium_token: null }));
+    return () => { vigente = false; window.clearTimeout(reloj); };
   }, []);
 
   // lo último de cada cosa, para lo que corre fuera del render (el fin de una investigación, el resumen comparativo)
@@ -152,7 +206,8 @@ export function App() {
     if (ag?.conversando) {
       ag.avisar({
         clave: x.id, titulo: `Terminó la investigación #${x.n}: ${lugar}.`, ok, inv: x.id,
-        texto: textoAgente(c, final) + (ok && !SOLO_RESPUESTA ? "\nPara actuar: hay pasos listos en «Toma acción» (reclamar, denunciar, pedir "
+        texto: textoAgente(c, final) + (final.limite ? `\nParte de la pregunta queda fuera de alcance: ${final.limite}` : "")
+          + (ok && !SOLO_RESPUESTA ? "\nPara actuar: hay pasos listos en «Toma acción» (reclamar, denunciar, pedir "
           + "información o participar, con la carta escrita). Ofrécelos y, si quiere, usa tomar_accion." : ""),
         etiqueta: ok ? `${lugar} listo` : `${lugar}: ${final.aclaracion?.bloquea ? "falta un dato" : final.fuera ? "fuera de alcance" : "no se pudo terminar"}`,
       });
@@ -226,10 +281,17 @@ export function App() {
     return filas;
   };
 
-  const conAgente = !!salud?.voz;
+  const conAgente = !!salud?.voz && !saludTardia && !sinAgente;
+  const traspaso = conAgente && borrador.current ? textoBorrador(borrador.current) : "";
+  useEffect(() => {
+    if (!conAgente || !borrador.current) return;
+    const b = borrador.current;
+    borrador.current = null; // se traspasa una vez: al volver a la portada, la caja parte vacía
+    if (b.perfil && (b.pregunta.trim() || b.lugar.trim())) setPerfil(b.perfil);
+  }, [conAgente]);
   const agente = useAgente({
     onInvestigar: (c) => {
-      const r = inv.lanzar({ ...c, origen: "agente" });
+      const r = inv.lanzar({ origen: "agente", ...c });
       setPanel(true);
       return { ...r, listo: !r.nueva && terminada(r.inv.s) ? digest(r.inv) : undefined };
     },
@@ -289,7 +351,7 @@ export function App() {
         ...(conEdificio ? { simulacion: { pisos: pisos!, viviendas: viviendas!, frente_m: 30, fondo_m: 30 } } : {}),
       });
       return textoCuadraAgente(r, de ? `del centro de ${de.nombre || de.comuna}` : "del punto que marcó en el mapa", conEdificio,
-                               enInicio && !verMapa);
+                               enInicio && !mirandoMapa);
     },
     resumenLugares,
     // AnIA empieza a contar un lugar: el globo va ahí (salvo que la persona esté mirando el reporte conjunto)
@@ -312,12 +374,32 @@ export function App() {
     inv.lanzar({ origen: "pantalla", ...c }, { enfocar: true });
   };
 
+  /**
+   * La caja de la portada con AnIA (#169): si lo que la persona lleva escrito es una consulta, se investiga al tiro y
+   * AnIA acompaña el reporte; antes el reporte llegaba solo si AnIA decidía llamar a su herramienta. Un saludo o una
+   * pregunta sobre AnIA siguen siendo conversación. Se juntan los mensajes anteriores: «Hola» + «Vivo en Buin y…».
+   */
+  const enviarPortada = (texto: string) => {
+    const t = texto.trim();
+    const dicho = [...agente.items.filter((x) => x.tipo === "persona").map((x) => x.texto), t].slice(-3).join(". ");
+    if (!t.startsWith("/") && pareceConsulta(dicho)) {
+      agente.consultar(t, { pregunta: dicho.slice(-500), lugar: "", perfil, lente: "", origen: "pantalla" });
+    } else {
+      agente.enviar(t);
+    }
+  };
+
+  // Un enlace corre con lo que traiga (#182): sin lugar, la investigación lo saca de la pregunta o lo pide; sin pregunta,
+  // va la del lente (si vino uno) o el panorama general del lugar.
   const autoCorrida = useRef(false);
   useEffect(() => {
-    if (salud && inicial.lugar && inicial.pregunta && !autoCorrida.current) {
-      autoCorrida.current = true;
-      buscar({ ...inicial, origen: "enlace" });
-    }
+    if (!salud || autoCorrida.current) return;
+    const lugar = inicial.lugar.trim();
+    const pregunta = inicial.pregunta.trim()
+      || (lugar ? salud.lentes[inicial.lente as LenteId]?.pregunta || `¿Qué pasa en ${lugar}?` : "");
+    if (!pregunta) return;
+    autoCorrida.current = true;
+    buscar({ ...inicial, lugar, pregunta: pregunta.slice(0, 500), origen: "enlace" });
   }, [salud]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cada afectación nueva parte en «hoy» y en la hora actual del viento.
@@ -339,6 +421,8 @@ export function App() {
     setResumen(undefined);
     setIdsConjunto(undefined);
     setSemilla({ lugar: "", pregunta: "", perfil: consulta?.perfil ?? "", lente: "" });
+    // una consulta nueva le da otra oportunidad a AnIA
+    setSinAgente(false);
     setVerMapa(false);
     agente.reiniciar();
     if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
@@ -358,7 +442,10 @@ export function App() {
 
   const aclarar = (valor: string) => {
     if (!s.aclaracion || !actual) return;
-    inv.relanzar(actual.id, { [s.aclaracion.campo]: valor });
+    // «cerca del aeropuerto» + «Pudahuel» ▶ «cerca del aeropuerto, Pudahuel» (salvo que ya lo haya escrito entero)
+    const { completar } = s.aclaracion;
+    const junto = completar && !valor.toLowerCase().includes(completar.toLowerCase()) ? `${completar}, ${valor}` : valor;
+    inv.relanzar(actual.id, { [s.aclaracion.campo]: junto });
   };
   const marcar = useCallback((m: Marca) => setMarca({ ...m, id: `${m.id}:${Date.now()}` }), []);
 
@@ -398,21 +485,25 @@ export function App() {
   const fuentesListas = Object.values(s.fuentes).length;
 
   return (
-    <div ref={raiz} className={`${enInicio ? (verMapa ? "app-globo en-inicio viendo-mapa" : "app-globo en-inicio") : "app-globo"} hoja-${altoHoja}`}>
+    <div ref={raiz} className={`${enInicio ? (mirandoMapa ? "app-globo en-inicio viendo-mapa" : "app-globo en-inicio") : "app-globo"} hoja-${altoHoja}`}>
       <div className="globo">
         {config && !sinGlobo && (
+          <Resguardo respaldo={null} alFallar={() => setSinGlobo("no-cargo")}>
           <Suspense fallback={<div className="globo-cargando">Cargando el globo…</div>}>
             <Globo config={config} lugar={s.lugar} proyectos={s.proyectos} afectacion={s.afectacion}
                    escenario={escenario} hora={hora} marca={marca} precargas={precargas} onPrecarga={elegirPrecarga}
-                   onModo={setModo} onFallo={setSinGlobo} inactivo={enInicio} explorando={enInicio && verMapa}
+                   onModo={setModo} onFallo={setSinGlobo} inactivo={enInicio} explorando={enInicio && mirandoMapa}
                    lugares={pines} onLugar={enfocarLugar} encuadre={encuadre}
                    apagadas={apagadas} comunas={capaPintada}
                    ranura={ranura} panel={panelGlobo} onPanel={setPanelGlobo} pedidoCuadra={pedidoCuadra} />
           </Suspense>
+          </Resguardo>
         )}
         {sinGlobo && (
           <div className="globo-respaldo">
-            <p className="aviso">El globo 3D no pudo abrir ({sinGlobo}). Queda el mapa plano.</p>
+            <p className="aviso" role="status">{AVISO_SIN_GLOBO[sinGlobo]}
+              {/* «Tu cuadra» (también la de un enlace #p= o la de un caso de la portada) se marca en el globo */}
+              {" "}«Tu cuadra» necesita el globo: en este mapa no se puede marcar un punto.</p>
             <Mapa lugar={s.lugar} ficha={s.ficha} proyectos={s.proyectos} marca={marca} />
           </div>
         )}
@@ -443,7 +534,7 @@ export function App() {
       )}
 
       {enInicio ? (
-        <main className="capa-inicio" inert={verMapa} aria-hidden={verMapa}>
+        <main className="capa-inicio" inert={mirandoMapa} aria-hidden={mirandoMapa}>
           {conAgente ? (
             <section className={agente.items.length ? "inicio inicio-conversando" : "inicio"} aria-labelledby="titulo-inicio">
               {!agente.items.length && (
@@ -454,19 +545,28 @@ export function App() {
                   <p className="inicio-bajada">Te ayudo a entender qué pasa en tu casa o tu barrio con datos oficiales. Escríbeme o toca «Hablar».</p>
                 </>
               )}
-              <Conversacion agente={agente}
-                            onDirecto={(t) => buscar({ pregunta: t.slice(0, 500), lugar: "", perfil, lente: "" })} />
+              {/* sin AnIA, buscar con el lugar vacío dependía de que el motor lo sacara del texto: mejor pedirlo en la caja */}
+              <Conversacion agente={agente} inicial={traspaso} onEnviar={enviarPortada}
+                            onDirecto={(t) => {
+                              setSemilla({ pregunta: t.slice(0, 500), lugar: "", perfil, lente: "" });
+                              setSinAgente(true);
+                              agente.reiniciar();
+                            }} />
               {!agente.items.length && (
                 <>
                   <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
-                  <Sugerencias salud={salud} onConsulta={(x) => agente.enviar(`Estoy en ${x.lugar}. ${x.pregunta}`)}
-                               onMapa={abrirCasoMapa} />
+                  {/* una tarjeta es una consulta completa: se investiga al tiro y AnIA la acompaña (#169) */}
+                  <Sugerencias salud={salud}
+                               onConsulta={(x) => agente.consultar(`Estoy en ${x.lugar}. ${x.pregunta}`,
+                                                                   { ...x, perfil: x.perfil || perfil, origen: "pantalla" })}
+                               onMapa={sinGlobo ? undefined : abrirCasoMapa} />
                   <Donar salud={salud} />
                 </>
               )}
             </section>
           ) : (
-            <Inicio salud={salud} sinApi={sinApi} inicial={semilla} onBuscar={buscar} onMapa={abrirCasoMapa} />
+            <Inicio salud={salud} reconectando={sinApi ? RECONECTANDO : ""} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa}
+                    onBorrador={(c) => { borrador.current = c; }} />
           )}
         </main>
       ) : (
@@ -497,7 +597,7 @@ export function App() {
               </button>
             )}
             <div className="panel-contenido" hidden={!panel}>
-              {sinApi && <p className="aviso">No hay conexión con la API. Corre <code>pnpm dev</code> en <code>dashboard/</code>.</p>}
+              {sinApi && <p className="aviso" role="status">{RECONECTANDO}</p>}
               {conAgente && <Conversacion agente={agente} compacta onLugar={enfocarLugar} />}
               {enConjunto ? (
                 filas.length >= 2 ? (
@@ -514,8 +614,19 @@ export function App() {
                   )}
                   <Recorrido s={s} aclaracion={s.aclaracion &&
                     <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />
-                  {s.error && <p className="aviso aviso-error">{s.error}</p>}
+                  {s.error && (
+                    <div className="aviso aviso-error aviso-con-accion" role="alert">
+                      <p>{s.error}</p>
+                      {/* la misma consulta otra vez, en la misma pestaña (#179) */}
+                      {s.fase === "error" && s.reintentable && actual && (
+                        <button type="button" className="boton-secundario" onClick={() => inv.relanzar(actual.id, {})}>
+                          Reintentar
+                        </button>
+                      )}
+                    </div>
+                  )}
                   {s.fuera && <section className="tarjeta"><p className="antetitulo">Fuera de alcance</p><p>{s.fuera}</p></section>}
+                  {s.limite && <section className="tarjeta"><p className="antetitulo">Parte de tu pregunta queda fuera</p><p>{s.limite}</p></section>}
                   {listoReporte && actual && (
                     <Reporte c={condensado} clave={actual.id} consulta={s.consulta} puedeLeer={!!salud?.narrar} detalle={detalle} onDetalle={() => setDetalle(!detalle)}
                              soloRespuesta={SOLO_RESPUESTA} />
@@ -574,7 +685,7 @@ export function App() {
         </>
       )}
 
-      {(enInicio ? verMapa : !enConjunto) && config && !sinGlobo && (
+      {(enInicio ? mirandoMapa : !enConjunto) && config && !sinGlobo && (
         <div className={enInicio ? "controles-globo controles-portada" : "controles-globo"}>
           {!enInicio && (
             <ControlCapas capas={s.proyectos?.capas ?? []} afectacion={s.afectacion} apagadas={apagadas} onCambiar={cambiarCapa}
@@ -597,7 +708,7 @@ export function App() {
       )}
       {/* la guía de primera vez sale al explorar el mapa desde la portada; con un reporte abierto ya hay bastante en pantalla */}
       {/* la guía de primera vez no tapa una herramienta que ya se abrió (un caso de la portada) */}
-      {enInicio && verMapa && !panelGlobo && config && !sinGlobo && <Guia />}
+      {enInicio && mirandoMapa && !panelGlobo && config && <Guia />}
 
       {!enInicio && !enConjunto && hayPluma && s.afectacion && (
         <ControlAfectacion a={s.afectacion} escenario={escenario} onEscenario={setEscenario} hora={hora} onHora={setHora}

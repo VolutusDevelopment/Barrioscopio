@@ -3,7 +3,8 @@
     edificios(lat, lon, radio_m)  → GeoJSON con la planta de cada edificio y, si se sabe, sus pisos y su altura
 
 Salen de OpenStreetMap (ODbL), consultado con Overpass sin llave. Se prueban varios servidores públicos, porque
-cualquiera puede estar caído, y la respuesta queda guardada 30 días en `data/cache/cuadra/edificios/`.
+cualquiera puede estar caído, con un tope de un minuto en total, y la respuesta queda guardada 30 días en
+`data/cache/cuadra/edificios/`.
 
 La altura es la etiqueta `height` o, si falta, `building:levels` × 2,7 m (≈). En Chile la mayoría de los edificios de
 OpenStreetMap no trae ninguna de las dos: esos quedan **sin altura** aquí, nunca con una inventada. Para ellos,
@@ -40,6 +41,9 @@ MAXIMO = 4000
 VIGENCIA_S = 30 * 24 * 3600
 VUELTAS = 2  # los servidores públicos se caen de a ratos: se recorre la lista dos veces antes de rendirse
 PAUSA_S = 1.5
+ESPERA_S = 30.0  # lo más que se espera a un servidor
+TOPE_S = 60.0  # lo más que se espera en total: sin tope, cinco servidores × dos vueltas eran varios minutos antes del 502
+MINIMO_S = 3.0  # con menos tiempo que esto no vale la pena probar otro servidor
 CACHE = cuadra.CACHE / "edificios"
 
 # Tramos de pisos para pintar (el globo usa estos mismos cortes en la leyenda).
@@ -50,9 +54,14 @@ class SinServicio(RuntimeError):
     """Ningún servidor de Overpass respondió."""
 
 
-def _post(url: str, consulta: str) -> Any:
+def _ahora() -> float:
     """Los tests reemplazan esta función."""
-    with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=httpx.Timeout(30.0, connect=6.0)) as h:
+    return time.monotonic()
+
+
+def _post(url: str, consulta: str, espera_s: float = ESPERA_S) -> Any:
+    """Los tests reemplazan esta función."""
+    with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=httpx.Timeout(espera_s, connect=min(6.0, espera_s))) as h:
         r = h.post(url, data={"data": consulta})
     r.raise_for_status()
     return r.json()
@@ -62,12 +71,17 @@ def _pedir(lat: float, lon: float, radio_m: int) -> list[dict[str, Any]]:
     consulta = (f'[out:json][timeout:30];way["building"](around:{radio_m},{lat:.5f},{lon:.5f});'
                 f"out tags geom {MAXIMO};")
     errores = []
+    hasta = _ahora() + TOPE_S
     for vuelta in range(VUELTAS):
         if vuelta:
             time.sleep(PAUSA_S)
         for url in SERVIDORES:
+            queda = hasta - _ahora()
+            if queda < MINIMO_S:
+                errores.append(f"sin respuesta en {TOPE_S:.0f} s: no se prueban más servidores")
+                raise SinServicio("; ".join(errores))
             try:
-                datos = _post(url, consulta)
+                datos = _post(url, consulta, min(ESPERA_S, queda))
                 if isinstance(datos, dict) and isinstance(datos.get("elements"), list):
                     return datos["elements"]
                 errores.append(f"{url.split('/')[2]}: respuesta sin elementos")

@@ -87,13 +87,39 @@ def test_tope_por_ip(modo_publico, monkeypatch):
 
 def test_api_responde_429_al_pasar_el_tope(modo_publico, monkeypatch):
     monkeypatch.setenv("ZONA_TOPE_IP", "1")
-    monkeypatch.setattr(api.investigar, "investigar", lambda *a, **k: iter([{"evento": "fin", "segundos": 0}]))
+    monkeypatch.setattr(api.investigar, "investigar", lambda *a, **k: iter([{"evento": "ficha", "datos": []},
+                                                                           {"evento": "fin", "segundos": 0}]))
     cliente = TestClient(api.app)
     cabecera = {"x-forwarded-for": "9.9.9.9, 10.0.0.1"}
     assert cliente.post("/api/investigar", json={"pregunta": "¿Qué viene?", "lugar": "Calbuco"},
                         headers=cabecera).status_code == 200
     r = cliente.post("/api/investigar", json={"pregunta": "¿Qué viene?", "lugar": "Calbuco"}, headers=cabecera)
-    assert r.status_code == 429 and r.json()["error"] == publico.DEMASIADAS
+    assert r.status_code == 429
+    # #178: dice cuánto falta, en el texto y en Retry-After (no los 10 minutos de la ventana entera, sino lo que queda)
+    assert r.json()["error"] == "Hiciste muchas consultas seguidas. Puedes volver a consultar en 10 minutos."
+    assert 0 < int(r.headers["Retry-After"]) <= publico.VENTANA_S and r.json()["espera_s"] == int(r.headers["Retry-After"])
+
+
+def test_una_consulta_sin_reporte_no_gasta_cupo(modo_publico, monkeypatch):
+    """#178: una aclaración («¿Dónde?») o un error devuelven el cupo; los intentos tienen su propio tope, más alto."""
+    monkeypatch.setenv("ZONA_TOPE_IP", "1")
+    aclaracion = [{"evento": "aclaracion", "campo": "lugar", "bloquea": True, "pregunta": "¿Dónde?", "opciones": []},
+                  {"evento": "fin", "segundos": 0}]
+    monkeypatch.setattr(api.investigar, "investigar", lambda *a, **k: iter(aclaracion))
+    cliente = TestClient(api.app)
+    cabecera = {"x-forwarded-for": "8.8.8.8"}
+    estados = [cliente.post("/api/investigar", json={"pregunta": "¿Qué viene?"}, headers=cabecera).status_code
+               for _ in range(publico.INTENTOS + 1)]
+    assert estados == [200] * publico.INTENTOS + [429]  # con tope 1, tres intentos sin reporte y el cuarto no
+
+
+def test_espera_dice_cuanto_falta(modo_publico, monkeypatch):
+    monkeypatch.setenv("ZONA_TOPE_IP", "2")
+    assert publico.permitir("3.3.3.3", 0) and publico.permitir("3.3.3.3", 100)
+    assert publico.espera_s("3.3.3.3", 400) == publico.VENTANA_S - 400  # se libera cuando vence la más antigua
+    publico.devolver("3.3.3.3", 0)
+    assert publico.espera_s("3.3.3.3", 400) == 0 and publico.permitir("3.3.3.3", 400)
+    assert publico.minutos(1) == "1 minuto" and publico.minutos(61) == "2 minutos"
 
 
 def test_api_no_guarda_mensajes_ni_hallazgos(modo_publico, monkeypatch):

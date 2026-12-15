@@ -5,7 +5,9 @@ import {
 } from "cesium";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { alturasCuadra, cuadra as pedirCuadra, edificiosCuadra, interpretarCuadra, normaCuadra, simularEdificio } from "../api";
+import {
+  alturasCuadra, cuadra as pedirCuadra, edificiosCuadra, interpretarCuadra, normaCuadra, reintentable, simularEdificio,
+} from "../api";
 import { AZUL } from "../clima";
 import { ESCALA_PRECIO } from "../comunas";
 import { Borrador, CERTEZA, fechaCorta, miles, SelloEstado } from "../componentes/comun";
@@ -33,6 +35,8 @@ const RADIO_EDIFICIOS = 400; // m: más lejos son miles de edificios y el globo 
 /** Cuánto debe pasarse una altura estimada desde satélite para decir «parece superar»: su error típico ronda los 4 m. */
 const MARGEN_ESTIMADA = 6;
 const MARGEN_ANOTADA = 1;
+/** El valor de una fila cuyo servicio no respondió esta vez (el Censo, el MINSAL): se puede volver a pedir. */
+const SIN_DATO_AHORA = "Sin dato ahora";
 export type Pintar = "pisos" | "desde" | "norma";
 const GRAVEDAD = { alta: "Importante", media: "Conviene mirar", info: "Para saber" } as const;
 const TIPO_PASO: Record<string, string> = {
@@ -163,6 +167,9 @@ export function Cuadra({ viewer, modo, ranura, lugar, abierto, onAbrir, onCaptur
   const [datos, setDatos] = useState<DatosCuadra | null>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  // el error de los datos del punto se puede reintentar (no, si el punto está fuera de Chile)
+  const [errorReintentable, setErrorReintentable] = useState(false);
+  const [intentoDatos, setIntentoDatos] = useState(0);
   // Los edificios en 3D se ven de entrada: es lo que hace entender la cuadra de un vistazo (se pueden apagar)
   const [verEdificios, setVerEdificios] = useState(true);
   const [edificios, setEdificios] = useState<EdificiosCuadra | null>(null);
@@ -269,12 +276,15 @@ export function Cuadra({ viewer, modo, ranura, lugar, abierto, onAbrir, onCaptur
       .then((d) => { setDatos(d); setCargando(false); })
       .catch((e) => {
         if (control.signal.aborted) return;
-        setDatos(null);
+        // si falla un reintento, lo que ya había de este mismo punto y radio se queda en pantalla
+        setDatos((d) => (d && d.radio_m === radio && Math.abs(d.punto.lat - punto.lat) < 1e-6
+          && Math.abs(d.punto.lon - punto.lon) < 1e-6 ? d : null));
         setCargando(false);
         setError((e as Error).message || "No pudimos leer este punto.");
+        setErrorReintentable(reintentable(e));
       });
     return () => control.abort();
-  }, [punto, radio]);
+  }, [punto, radio, intentoDatos]);
 
   // la norma del plan regulador: consulta lenta (GeoIDE), aparte de los datos del punto
   useEffect(() => {
@@ -588,6 +598,8 @@ export function Cuadra({ viewer, modo, ranura, lugar, abierto, onAbrir, onCaptur
   );
 
   const paso = pasos[hora];
+  // las filas cuyo servicio no respondió esta vez: se avisa y se ofrece reintentar
+  const faltan = (datos?.datos ?? []).filter((d) => d.certeza === "sin_dato" && d.valor === SIN_DATO_AHORA);
   if (!ranura) return null; // el chat de la portada tapa el mapa: lo dibujado sigue ahí, sin controles
   return createPortal(
     <section className="control-capas control-cuadra" aria-label="Tu cuadra">
@@ -624,7 +636,10 @@ export function Cuadra({ viewer, modo, ranura, lugar, abierto, onAbrir, onCaptur
                   ))}
                 </div>
               </div>
-              {error && <p className="aviso aviso-error">{error}</p>}
+              {error && (
+                <p className="aviso aviso-error" role="alert">{error}{errorReintentable && !cargando && <>{" "}
+                  <button type="button" className="enlace" onClick={() => setIntentoDatos(intentoDatos + 1)}>Reintentar</button></>}</p>
+              )}
               {cargando && !datos && <><p className="esqueleto" /><p className="esqueleto corto" /></>}
               {datos && (
                 <ul className={cargando ? "cuadra-datos cargando" : "cuadra-datos"}>
@@ -644,6 +659,10 @@ export function Cuadra({ viewer, modo, ranura, lugar, abierto, onAbrir, onCaptur
                     </li>
                   ))}
                 </ul>
+              )}
+              {datos && !cargando && !error && faltan.length > 0 && (
+                <p className="nota">No respondió ahora: {faltan.map((d) => d.etiqueta.toLowerCase()).join(", ")}.{" "}
+                  <button type="button" className="enlace" onClick={() => setIntentoDatos(intentoDatos + 1)}>Reintentar</button></p>
               )}
               {datos && normaEstado === "cargando" && <p className="nota">Buscando la altura que permite el plan regulador…</p>}
               {datos && normaEstado === "error" && (
