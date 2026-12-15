@@ -72,6 +72,13 @@ function Pliegue({ titulo, resumen, children }: { titulo: string; resumen?: stri
 }
 
 /** Cómo va cada lugar, en una línea por lugar (para AnIA). */
+/** Lo escrito en la portada sin AnIA, como el primer mensaje para ella (igual que las tarjetas: «Estoy en …. …»). */
+function textoBorrador(c: Consulta): string {
+  const pregunta = c.pregunta.trim();
+  const lugar = c.lugar.trim();
+  return lugar ? (pregunta ? `Estoy en ${lugar}. ${pregunta}` : `Estoy en ${lugar}.`) : pregunta;
+}
+
 function estadoLugar(x: Investigacion): string {
   if (x.enEspera) return "en fila";
   if (x.s.fase === "corriendo") return `revisando, paso ${Math.min(Math.max(x.s.etapa, 1), 4)} de 4`;
@@ -141,6 +148,9 @@ export function App() {
   // Lo que precarga la portada: la URL la primera vez; vacío después de «Nueva consulta».
   const [semilla, setSemilla] = useState<Consulta>(inicial);
   const [perfil, setPerfil] = useState(inicial.perfil || "vivo_aqui");
+  // Lo que se escribe en la portada sin AnIA. Si `salud` llega tarde con la voz encendida, la portada pasa a AnIA y esto
+  // queda en su caja (#205). En un ref: guardarlo no vuelve a dibujar la app en cada tecla.
+  const borrador = useRef<Consulta | null>(null);
   // AnIA no abrió (cupo del día, ElevenLabs caído) y la persona siguió sin ella: la portada vuelve a la caja con el lugar (#184)
   const [sinAgente, setSinAgente] = useState(false);
   const [detalle, setDetalle] = useState(false);
@@ -268,6 +278,13 @@ export function App() {
   };
 
   const conAgente = !!salud?.voz && !saludTardia && !sinAgente;
+  const traspaso = conAgente && borrador.current ? textoBorrador(borrador.current) : "";
+  useEffect(() => {
+    if (!conAgente || !borrador.current) return;
+    const b = borrador.current;
+    borrador.current = null; // se traspasa una vez: al volver a la portada, la caja parte vacía
+    if (b.perfil && (b.pregunta.trim() || b.lugar.trim())) setPerfil(b.perfil);
+  }, [conAgente]);
   const agente = useAgente({
     onInvestigar: (c) => {
       const r = inv.lanzar({ origen: "agente", ...c });
@@ -521,7 +538,7 @@ export function App() {
                 </>
               )}
               {/* sin AnIA, buscar con el lugar vacío dependía de que el motor lo sacara del texto: mejor pedirlo en la caja */}
-              <Conversacion agente={agente} onEnviar={enviarPortada}
+              <Conversacion agente={agente} inicial={traspaso} onEnviar={enviarPortada}
                             onDirecto={(t) => {
                               setSemilla({ pregunta: t.slice(0, 500), lugar: "", perfil, lente: "" });
                               setSinAgente(true);
@@ -540,7 +557,8 @@ export function App() {
               )}
             </section>
           ) : (
-            <Inicio salud={salud} reconectando={sinApi ? RECONECTANDO : ""} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa} />
+            <Inicio salud={salud} reconectando={sinApi ? RECONECTANDO : ""} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa}
+                    onBorrador={(c) => { borrador.current = c; }} />
           )}
         </main>
       ) : (

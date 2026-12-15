@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Consulta, LenteId, Salud } from "../tipos";
 import { Donar } from "./Donar";
 import { Marca } from "./Marca";
@@ -17,6 +17,8 @@ interface Props {
   /** Abrir en el mapa un caso que no es una pregunta al motor («Tu cuadra» en un punto, comparar comunas).
    *  Sin él (el globo 3D no abrió), esos casos no se ofrecen: llevarían a un mapa que no está. */
   onMapa?: (c: CasoMapa) => void;
+  /** Lo que la persona va escribiendo: si llega `salud` con la voz encendida, la portada pasa a AnIA y no se pierde. */
+  onBorrador?: (c: Consulta) => void;
 }
 
 /** «¿Quién pregunta?»: la persona se identifica con un toque. */
@@ -111,11 +113,12 @@ export function Sugerencias({ salud, onConsulta, onMapa }:
 }
 
 /** Primera pantalla sin agente: qué te preocupa (el problema) y quién pregunta (la persona). */
-export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMapa }: Props) {
+export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMapa, onBorrador }: Props) {
   const [pregunta, setPregunta] = useState(inicial.pregunta);
   const [lugar, setLugar] = useState(inicial.lugar);
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
   const [lente, setLente] = useState(inicial.lente ?? "");
+  useEffect(() => { onBorrador?.({ pregunta, lugar, perfil, lente }); }, [pregunta, lugar, perfil, lente]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Solo el lugar también sirve (#175): va la pregunta del lente, si vino uno, o el panorama general del lugar,
   // igual que un enlace con solo ?lugar=. Sin /api/salud se puede consultar igual (#177).
