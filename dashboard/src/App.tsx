@@ -7,6 +7,7 @@ import {
   carta, cuerpoPlan, elegirPaso, hoyIso, leerDatos, pedirPlan, sectorDe, textoPasoAgente, textoPasosAgente, vigilarAvisos,
 } from "./actuar";
 import { BarraConsulta } from "./componentes/BarraConsulta";
+import { PrecioZona } from "./componentes/PrecioZona";
 import { ControlAfectacion } from "./componentes/ControlAfectacion";
 import { ControlCapas, LeyendaCapas } from "./componentes/ControlCapas";
 import { ControlClima } from "./componentes/ControlClima";
@@ -639,6 +640,7 @@ export function App() {
                     </div>
                   )}
                   {s.fuera && <section className="tarjeta"><p className="antetitulo">Fuera de alcance</p><p>{s.fuera}</p></section>}
+                  {s.precio && <PrecioZona p={s.precio} />}
                   {s.limite && <section className="tarjeta"><p className="antetitulo">Parte de tu pregunta queda fuera</p><p>{s.limite}</p></section>}
                   {listoReporte && actual && (
                     <Reporte c={condensado} clave={actual.id} consulta={s.consulta} puedeLeer={!!salud?.narrar} detalle={detalle} onDetalle={() => setDetalle(!detalle)}

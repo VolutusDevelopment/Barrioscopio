@@ -185,6 +185,22 @@ export interface Prensa { frase: string; medio: string; url: string; titulo: str
 
 export interface Uso { entrada: number; salida: number; busquedas: number; llamadas: string[] }
 
+export interface AvisoVivienda {
+  precio: number; moneda: "UF" | "CLP"; m2: number | null; dormitorios: number | null; precio_m2?: number;
+  /** El texto literal del aviso del que salió el precio. */
+  fragmento: string; url: string; portal: string; leido: string;
+}
+
+export interface PrecioVivienda {
+  zona: string; comuna: string; operacion: "venta" | "arriendo"; tipo: "casa" | "departamento"; fecha: string;
+  certeza: "aproximado"; avisos: AvisoVivienda[]; portales: string[]; advertencias: string[];
+  resumen: { avisos: number; con_superficie: number; suficientes: boolean; mediana?: number; p25?: number; p75?: number;
+             mediana_m2?: number; p25_m2?: number; p75_m2?: number; variacion_pct?: number };
+  referencia: { mediana_m2: number; datos_al: string; fuente: string; url: string } | null;
+  /** El resumen en una o dos frases, con las cifras del resultado. */
+  texto: string;
+}
+
 export type Evento =
   | { evento: "etapa"; etapa: 1 | 2 | 3 | 4; titulo: string }
   | ({ evento: "clasificacion" } & Clasificacion)
@@ -200,6 +216,8 @@ export type Evento =
   | { evento: "acciones"; lente: LenteId; items: AccionLente[] }
   | ({ evento: "aclaracion" } & Aclaracion)
   | { evento: "fuera_de_alcance"; mensaje: string }
+  /** El precio estimado de la vivienda, con los avisos de los portales (#164, hif/zona/avisos.py). */
+  | ({ evento: "precio" } & PrecioVivienda)
   /** Parte de la pregunta queda fuera de alcance, pero el lugar se investiga igual (#172). */
   | { evento: "limite"; mensaje: string }
   /** `cortada`: la escribe el proxy de Rust cuando Python cortó el flujo a mitad (api-rust/src/proxy.rs). */

@@ -1,5 +1,5 @@
 import type {
-  AccionLente, Aclaracion, Afectacion, Clasificacion, Evento, Ficha, Fuente, LenteInfo, Lugar, Promesa, Proyectos, Respuesta, Tablero,
+  AccionLente, Aclaracion, Afectacion, Clasificacion, Evento, Ficha, Fuente, LenteInfo, Lugar, PrecioVivienda, Promesa, Proyectos, Respuesta, Tablero,
   Uso,
 } from "./tipos";
 
@@ -21,6 +21,8 @@ export interface Estado {
   fuera?: string;
   /** Lo que la pregunta pide y no respondemos; el reporte del lugar sale igual (#172). */
   limite?: string;
+  /** El precio de la vivienda en la zona, si la pregunta lo pidió (#164). */
+  precio?: PrecioVivienda;
   error?: string;
   /** ¿Tiene sentido «Reintentar»? No ante el tope por IP (429) ni una consulta mal armada (400). */
   reintentable?: boolean;
@@ -90,6 +92,10 @@ export function reducir(s: Estado, a: Accion): Estado {
       return { ...s, fuera: e.mensaje };
     case "limite":
       return { ...s, limite: e.mensaje };
+    case "precio": {
+      const { evento: _, ...p } = e;
+      return { ...s, precio: p };
+    }
     case "error":
       return { ...s, fase: "error", error: e.mensaje, reintentable: true };
     case "consulta":

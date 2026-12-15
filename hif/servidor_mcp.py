@@ -654,6 +654,24 @@ def afectacion(comuna: str, lat: float | None = None, lon: float | None = None, 
 
 
 @servidor.tool()
+def precio_vivienda(comuna: str, sector: str = "", operacion: str = "venta", tipo: str = "casa") -> dict[str, Any]:
+    """Estimated housing price in an area, from listings published online. / Precio estimado de la vivienda.
+
+    Searches real-estate portals (Portal Inmobiliario, Mercado Libre, Toctoc, Yapo…) and other web pages for listings
+    in the commune (and sector/neighbourhood, if given). operacion: venta (prices in UF) or arriendo (pesos per
+    month); tipo: casa or departamento. Returns each listing with its literal `fragmento` and URL, the median, p25–p75
+    and price per m² (from 5 listings up), and `variacion_pct` against the commune's Aguila price index (with its
+    date): a hint of whether the area is gaining or losing value. ASKING prices, not sales nor an appraisal:
+    `certeza` is always «aproximado». Costs Firecrawl credits (about 10 per search, cached 6 h). Facebook is not read.
+    """
+    from hif.zona import avisos
+
+    def estimar():
+        return avisos.estimar(comuna, sector, operacion, tipo)
+    return _con_presupuesto(estimar)
+
+
+@servidor.tool()
 def inventario(comuna: str = "") -> dict[str, Any]:
     """What data exists: totals for the whole country, sources with record counts and action channels. / Inventario.
 
@@ -894,6 +912,7 @@ COSTOS: dict[str, tuple[str, str]] = {
     "buscar_paginas": ("gratis", "Search collected pages"),
     "cambios_paginas": ("gratis", "What changed in collected pages"),
     "leer_pagina": ("gratis", "Read a collected page"),
+    "precio_vivienda": ("web", "Housing price from listings"),
     "encargo": ("ia", "Research task for our agent (AI)"),
 }
 NOTAS_COSTO = {
@@ -902,6 +921,8 @@ NOTAS_COSTO = {
                "vivo: unos segundos.",
     "creditos": "Cost: Croma credits from a daily cap shared by everyone; usually under 3 s. / Gasta créditos de "
                 "Croma (tope diario).",
+    "web": "Cost: searches the web with Firecrawl (credits, capped per day on the public site), 10 to 30 s; cached 6 h. "
+           "/ Busca en la web: gasta créditos de Firecrawl y tarda.",
     "ia": "Cost: runs our AI model (tokens) and takes 30 s to 2 min; capped per key and per day. / Usa nuestro modelo: "
           "gasta y tarda.",
 }

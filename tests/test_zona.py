@@ -208,7 +208,7 @@ def test_tema_de_no_confunde_palabras():
 
 @pytest.mark.parametrize("pregunta,tipo", [
     ("¿Qué van a construir cerca de mi casa?", "que_viene"),
-    ("¿Cuánto va a subir el precio de mi casa?", "fuera_de_alcance"),
+    ("¿Me hacen la tasación de mi casa?", "fuera_de_alcance"),
     ("¿Mi sector se inunda?", "riesgos_y_alertas"),
     ("¿Cuántos pisos pueden hacer al lado?", "que_se_puede_construir"),
 ])
@@ -286,12 +286,41 @@ def test_investigar_buin_de_punta_a_punta(sin_red, monkeypatch):
 def test_fuera_de_alcance_sin_lugar_no_investiga(monkeypatch):
     monkeypatch.setattr(llm, "disponible", lambda: False)
     monkeypatch.setattr(recolectar, "geocodificar", lambda *_: pytest.fail("no debía ubicar"))
-    eventos = list(investigar.investigar("¿Cuánto va a subir el precio de mi casa?", ""))
+    eventos = list(investigar.investigar("¿Me hacen la tasación de mi casa?", ""))
     assert [e["evento"] for e in eventos] == ["etapa", "clasificacion", "fuera_de_alcance", "fin"]
 
 
+def test_el_precio_de_la_vivienda_pide_el_lugar(monkeypatch):
+    """#164: el precio de la vivienda de una zona ya no queda fuera de alcance: sin lugar, se pregunta dónde."""
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    monkeypatch.setattr(recolectar, "geocodificar", lambda *_: pytest.fail("no debía ubicar"))
+    eventos = list(investigar.investigar("¿Cuánto va a subir el precio de mi casa?", ""))
+    assert "fuera_de_alcance" not in [e["evento"] for e in eventos]
+    assert next(e for e in eventos if e["evento"] == "aclaracion")["campo"] == "lugar"
+
+
+def test_el_precio_con_lugar_busca_avisos(monkeypatch):
+    """#164: con lugar, la pregunta por el precio sigue tal cual (sin «limite») y suma la tarea de avisos."""
+    from hif.zona import avisos
+    from hif.zona.tipos import Lugar
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    monkeypatch.setattr(investigar, "tope_fuentes", lambda: 5)
+    monkeypatch.setattr(recolectar, "geocodificar", lambda *_: Lugar("Ñuñoa", -33.45, -70.6, "Ñuñoa", "CL-RM",
+                                                                    "Metropolitana", "Ñuñoa", "comuna"))
+    monkeypatch.setattr(investigar, "_tareas", lambda *a: [])
+    monkeypatch.setattr(investigar, "herramientas_lente", lambda *a: {})
+    monkeypatch.setattr(investigar, "explicar", lambda *a: {"disponible": False, "motivo": "x"})
+    monkeypatch.setattr(avisos, "disponible", lambda: False)
+    avisos._cache.clear()
+    eventos = list(investigar.investigar("¿Cuánto vale una casa en Ñuñoa?", "Ñuñoa", "vivo_aqui"))
+    tipos = [e["evento"] for e in eventos]
+    assert "limite" not in tipos and "fuera_de_alcance" not in tipos
+    precio = next(e for e in eventos if e["evento"] == "precio")
+    assert precio["comuna"] == "Ñuñoa" and precio["operacion"] == "venta" and precio["referencia"]
+
+
 def test_fuera_de_alcance_con_lugar_entrega_el_reporte_del_lugar(monkeypatch):
-    """#172: el precio no lo respondemos, pero Buin está bien escrito: sigue con el panorama general de Buin."""
+    """#172: la tasación no la hacemos, pero Buin está bien escrito: sigue con el panorama general de Buin."""
     monkeypatch.setattr(llm, "disponible", lambda: False)
 
     class Ubicando(Exception):
@@ -299,7 +328,7 @@ def test_fuera_de_alcance_con_lugar_entrega_el_reporte_del_lugar(monkeypatch):
     monkeypatch.setattr(recolectar, "geocodificar", lambda *_: (_ for _ in ()).throw(Ubicando()))
     eventos = []
     with pytest.raises(Ubicando):  # siguió hasta ubicar el lugar: no se cortó
-        for e in investigar.investigar("¿Cuánto va a subir el precio de mi casa?", "Buin"):
+        for e in investigar.investigar("¿Me hacen la tasación de mi casa?", "Buin"):
             eventos.append(e)
     tipos = [e["evento"] for e in eventos]
     assert "fuera_de_alcance" not in tipos and tipos[:4] == ["etapa", "clasificacion", "limite", "etapa"]
