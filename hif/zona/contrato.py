@@ -173,7 +173,7 @@ def construir(salida: dict[str, Any]) -> dict[str, Any]:
               if paso.get("borrador") else
               {"titulo": acciones[0]["titulo"], "destinatario": acciones[0]["destinatario"],
                "borrador": acciones[0]["borrador"]} if acciones else None)
-    advertencias = list(r.get("advertencias") or [])
+    advertencias = ([salida["limite"]["mensaje"]] if salida.get("limite") else []) + list(r.get("advertencias") or [])
     advertencias += [d["advertencia"] for d in ficha.get("datos") or []
                      if d.get("certeza") == "aproximado" and d["clave"].startswith("plan_comunal.")
                      and d.get("advertencia")][:1]

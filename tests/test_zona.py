@@ -283,11 +283,29 @@ def test_investigar_buin_de_punta_a_punta(sin_red, monkeypatch):
     assert r["respuesta"] == r["puntos"][0]["texto"]  # la frase principal con cifras se reemplaza por un punto verificado
 
 
-def test_fuera_de_alcance_no_investiga(monkeypatch):
+def test_fuera_de_alcance_sin_lugar_no_investiga(monkeypatch):
     monkeypatch.setattr(llm, "disponible", lambda: False)
     monkeypatch.setattr(recolectar, "geocodificar", lambda *_: pytest.fail("no debía ubicar"))
-    eventos = list(investigar.investigar("¿Cuánto va a subir el precio de mi casa?", "Buin"))
+    eventos = list(investigar.investigar("¿Cuánto va a subir el precio de mi casa?", ""))
     assert [e["evento"] for e in eventos] == ["etapa", "clasificacion", "fuera_de_alcance", "fin"]
+
+
+def test_fuera_de_alcance_con_lugar_entrega_el_reporte_del_lugar(monkeypatch):
+    """#172: el precio no lo respondemos, pero Buin está bien escrito: sigue con el panorama general de Buin."""
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+
+    class Ubicando(Exception):
+        pass
+    monkeypatch.setattr(recolectar, "geocodificar", lambda *_: (_ for _ in ()).throw(Ubicando()))
+    eventos = []
+    with pytest.raises(Ubicando):  # siguió hasta ubicar el lugar: no se cortó
+        for e in investigar.investigar("¿Cuánto va a subir el precio de mi casa?", "Buin"):
+            eventos.append(e)
+    tipos = [e["evento"] for e in eventos]
+    assert "fuera_de_alcance" not in tipos and tipos[:4] == ["etapa", "clasificacion", "limite", "etapa"]
+    c = next(e for e in eventos if e["evento"] == "clasificacion")
+    assert c["tipo"] == "general" and c["pregunta"] == "¿Qué pasa en Buin?"
+    assert next(e for e in eventos if e["evento"] == "limite")["mensaje"] == investigar.FUERA_PARCIAL
 
 
 def test_la_pregunta_por_el_sol_no_queda_fuera_de_alcance(monkeypatch):
@@ -320,6 +338,27 @@ def test_una_fuente_caida_no_bota_la_investigacion(sin_red, monkeypatch):
     assert salida["fuentes"]["relaves"]["estado"] == "error"
     assert salida["ficha"]["errores"][0]["id"] == "relaves" and salida["ficha"]["datos"]
     assert salida["respuesta"]["disponible"] is False  # sin IA: ficha sí, explicación no
+
+
+def test_una_fuente_lenta_no_deja_la_pantalla_esperando(sin_red, monkeypatch):
+    """#171: con el tope de la etapa 2 cumplido, el reporte sale con lo que llegó y la fuente lenta queda marcada."""
+    import time as reloj
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    monkeypatch.setenv("ZONA_TOPE_FUENTES_S", "0.5")
+
+    def relaves_lento(lugar):
+        reloj.sleep(3)
+        return []
+    monkeypatch.setattr(recolectar, "RECOLECTORES", tuple(
+        recolectar.Recolector(r.id, r.nombre, relaves_lento if r.id == "relaves" else r.funcion)
+        for r in recolectar.RECOLECTORES))
+    t0 = reloj.monotonic()
+    salida = investigar.investigar_todo("¿Qué van a construir?", "Buin")
+    assert reloj.monotonic() - t0 < 2.5  # no esperó los 3 s de la fuente lenta
+    assert salida["fuentes"]["relaves"]["estado"] == "error"
+    assert "No respondió a tiempo" in salida["fuentes"]["relaves"]["detalle"]
+    assert any(e["id"] == "relaves" for e in salida["ficha"]["errores"]) and salida["ficha"]["datos"]
+    assert salida["fin"]
 
 
 def test_sin_llave_la_persona_ve_un_texto_simple_y_el_equipo_el_log(sin_red, monkeypatch, caplog):
