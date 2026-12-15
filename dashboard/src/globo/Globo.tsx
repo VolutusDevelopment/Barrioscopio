@@ -114,13 +114,16 @@ function rampa(oscuro: boolean): Color[] {
   });
 }
 
+// Lo más que espera la pluma por las alturas del relieve antes de dibujarse sobre el elipsoide (antes 8 s, #219)
+const ESPERA_ALTURAS_MS = 3000;
+
 async function alturas(viewer: Viewer, modo: Modo, puntos: { lat: number; lon: number }[]): Promise<number[]> {
   if (modo === "osm" || !puntos.length) return puntos.map(() => 0);
   const cartos = puntos.map((p) => Cartographic.fromDegrees(p.lon, p.lat));
   const muestra = modo === "ion"
     ? sampleTerrainMostDetailed(viewer.terrainProvider, cartos)
     : viewer.scene.sampleHeightMostDetailed(cartos);
-  const espera = new Promise<null>((r) => setTimeout(() => r(null), 8000));
+  const espera = new Promise<null>((r) => setTimeout(() => r(null), ESPERA_ALTURAS_MS));
   const r = await Promise.race([muestra.catch(() => null), espera]);
   return puntos.map((_, i) => (r?.[i]?.height ?? 0));
 }

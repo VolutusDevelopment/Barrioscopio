@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Consulta, LenteId, Salud } from "../tipos";
+import { useCrecerConTexto } from "./comun";
 import { Donar } from "./Donar";
 import { Marca } from "./Marca";
 
@@ -115,6 +116,8 @@ export function Sugerencias({ salud, onConsulta, onMapa }:
 /** Primera pantalla sin agente: qué te preocupa (el problema) y quién pregunta (la persona). */
 export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMapa, onBorrador }: Props) {
   const [pregunta, setPregunta] = useState(inicial.pregunta);
+  const cajaPregunta = useRef<HTMLTextAreaElement>(null);
+  useCrecerConTexto(cajaPregunta, pregunta);
   const [lugar, setLugar] = useState(inicial.lugar);
   const [perfil, setPerfil] = useState(inicial.perfil || PERFIL_INICIAL);
   const [lente, setLente] = useState(inicial.lente ?? "");
@@ -144,7 +147,7 @@ export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMa
 
       <form className="caja" onSubmit={enviar}>
         <label className="sr" htmlFor="pregunta">Tu pregunta</label>
-        <textarea id="pregunta" className="caja-texto" rows={2} maxLength={500} value={pregunta} autoFocus={!sinAgente}
+        <textarea id="pregunta" ref={cajaPregunta} className="caja-texto" rows={2} maxLength={500} value={pregunta} autoFocus={!sinAgente}
                   placeholder="Ej.: ¿Qué van a construir cerca de mi casa?"
                   onChange={(e) => setPregunta(e.target.value)}
                   onKeyDown={(e) => {

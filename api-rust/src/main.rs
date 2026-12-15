@@ -100,7 +100,7 @@ pub fn app(estado: Estado) -> Router {
         // /interno es solo entre las dos APIs: desde afuera no existe
         .route("/interno", any(no_existe))
         .route("/interno/{*resto}", any(no_existe))
-        // para Docker: responde aunque Python esté caído
+        // solo Rust: responde aunque Python esté caído (el healthcheck de Docker usa /api/salud, que llega a Python)
         .route("/rust/salud", get(salud_propia))
         .fallback(proxy::reenviar)
         .with_state(estado)
@@ -190,6 +190,10 @@ async fn main() {
     };
     if estado.interno_llave.is_none() {
         tracing::warn!("Sin INTERNO_LLAVE: las rutas de Rust no quedan en la bitácora de Python");
+    }
+    // Sin llaves el globo cae a OpenStreetMap (mapa.rs): que quede en los registros y no se note recién en la pantalla
+    if variable("GOOGLE_MAPS_BROWSER_KEY").is_none() && variable("CESIUM_ION_TOKEN").is_none() {
+        tracing::warn!("Sin GOOGLE_MAPS_BROWSER_KEY ni CESIUM_ION_TOKEN: el globo usa OpenStreetMap, sin relieve ni edificios 3D");
     }
     tracing::info!(origen = %estado.origen, datos = %estado.datos.display(), "API en Rust escuchando en el puerto {puerto}");
 

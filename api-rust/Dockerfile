@@ -36,5 +36,7 @@ USER barrioscopio
 # Modo público por defecto, como la imagen de Python: tope por IP y sin nombres de personas naturales
 ENV ZONA_PUBLICO=1 DATOS_DIR=/app/data CACHE_DIR=/tmp/barrioscopio PORT=10000 PYTHON_ORIGEN=http://barrioscopio-python:10000 RUST_LOG=info
 EXPOSE 10000
-HEALTHCHECK --interval=30s --timeout=6s --start-period=5s CMD ["barrioscopio", "--sano"]
+# Sano solo si llega a Python: /api/salud pasa por Rust hasta Python, así que con Python caído el contenedor figura
+# enfermo en vez de sano mientras /api/investigar da 502 (#219). /rust/salud sigue para mirar solo a Rust.
+HEALTHCHECK --interval=30s --timeout=6s --start-period=30s CMD ["barrioscopio", "--sano", "/api/salud"]
 CMD ["barrioscopio"]

@@ -11,6 +11,15 @@ const version = JSON.parse(readFileSync(join(paquete, "package.json"), "utf8")).
 const destino = join(raiz, "public", "cesium");
 const sello = join(destino, ".version");
 
+// globo/etiquetas.ts lee las etiquetas de las entidades en `EntityCluster._labelCollection`, un campo privado de
+// Cesium sin acceso público. Si una versión nueva lo renombra, los nombres de las ciudades desaparecen sin error:
+// mejor que la compilación se detenga aquí (#219). La versión de Cesium va fija en package.json por lo mismo.
+const codigo = readFileSync(join(paquete, "Build", "Cesium", "index.js"), "utf8");
+if (!codigo.includes("_labelCollection")) {
+  console.error(`Cesium ${version} ya no tiene EntityCluster._labelCollection: revisa globo/etiquetas.ts antes de subir la versión.`);
+  process.exit(1);
+}
+
 if (existsSync(sello) && readFileSync(sello, "utf8") === version) process.exit(0);
 for (const carpeta of ["Workers", "Assets", "ThirdParty", "Widgets"]) {
   cpSync(join(paquete, "Build", "Cesium", carpeta), join(destino, carpeta), { recursive: true });

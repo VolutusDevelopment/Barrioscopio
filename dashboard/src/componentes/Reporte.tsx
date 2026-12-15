@@ -10,7 +10,7 @@ import { Valoracion } from "./Valoracion";
 
 /** «▶ Escuchar»: lee en voz alta por el canal único de narración (voces.ts): si sonaba otra cosa, la corta. */
 export function Escuchar({ clave, frases }: { clave: string; frases: Frase[] }) {
-  const { sonando, cargando } = useVoces();
+  const { sonando, cargando, fallo } = useVoces();
   const [error, setError] = useState("");
   const estado = cargando === clave ? "cargando" : sonando === clave ? "sonando" : "listo";
   const alTocar = async () => {
@@ -31,7 +31,8 @@ export function Escuchar({ clave, frases }: { clave: string; frases: Frase[] }) 
         </svg>
         {estado === "cargando" ? "Preparando…" : estado === "sonando" ? "Pausar" : "Escuchar"}
       </button>
-      {error && <p className="nota nota-error">{error}</p>}
+      {error ? <p className="nota nota-error">{error}</p>
+        : fallo === clave && estado === "listo" && <p className="nota" role="status">No pudo sonar sola. Toca «Escuchar» para oírla.</p>}
     </>
   );
 }
@@ -67,7 +68,10 @@ export function HallazgoTarjeta({ h }: { h: Hallazgo }) {
           : guardado === "no" ? (
             <button type="button" className="enlace" onClick={guardar}>Guardar anónimo en el mapa de vecinos</button>
           ) : guardado === "guardando" ? <span className="nota">Guardando…</span>
-          : <span className="nota nota-error">{guardado}</span>}
+          : <>
+              <span className="nota nota-error">{guardado}</span>
+              <button type="button" className="enlace" onClick={guardar}>Reintentar</button>
+            </>}
       </div>
       <Desplegable abierto={abierto}><Borrador texto={h.accion.borrador} url={h.accion.url || undefined} /></Desplegable>
     </li>

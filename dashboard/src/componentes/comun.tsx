@@ -1,5 +1,21 @@
-import { useState } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
 import type { Certeza, EstadoProyecto } from "../tipos";
+
+/** El navegador ya ajusta la caja al texto con `field-sizing: content` (Chrome y Safari recientes). */
+const crecePorCss = typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content");
+
+/**
+ * Respaldo de `field-sizing: content` donde no existe (Firefox, Safari antiguo): la caja crece con lo escrito hasta
+ * su `max-height` del CSS, en vez de quedar baja y desplazar una pregunta larga por dentro (#210).
+ */
+export function useCrecerConTexto(ref: RefObject<HTMLTextAreaElement | null>, valor: string) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (crecePorCss || !el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [ref, valor]);
+}
 
 const oscuro = typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
 
@@ -55,12 +71,28 @@ export function FuenteFecha({ fuente, url, fecha }: { fuente: string; url?: stri
   );
 }
 
+/** Copia al portapapeles sin lanzar: el navegador de una app o un sitio sin https lo rechazan (o no traen `clipboard`). */
+export async function alPortapapeles(texto: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Aviso cuando copiar falla: el texto queda a la vista para seleccionarlo a mano. */
+export const NO_SE_COPIO = "Tu navegador no dejó copiar: selecciona el texto y cópialo tú.";
+
 /** Un borrador que la persona revisa y envía ella: se puede editar, copiar y abrir el canal. */
 export function Borrador({ texto, url, etiqueta = "Copiar borrador" }: { texto: string; url?: string; etiqueta?: string }) {
   const [valor, setValor] = useState(texto);
   const [copiado, setCopiado] = useState(false);
+  const [fallo, setFallo] = useState(false);
   const copiar = async () => {
-    await navigator.clipboard.writeText(valor);
+    const ok = await alPortapapeles(valor);
+    setFallo(!ok);
+    if (!ok) return;
     setCopiado(true);
     setTimeout(() => setCopiado(false), 1800);
   };
@@ -71,6 +103,7 @@ export function Borrador({ texto, url, etiqueta = "Copiar borrador" }: { texto: 
         <button type="button" className="boton-secundario" onClick={copiar}>{copiado ? "Copiado ✔" : etiqueta}</button>
         {url && <a href={url} target="_blank" rel="noreferrer">Abrir el canal ↗</a>}
       </div>
+      {fallo && <p className="nota" role="alert">{NO_SE_COPIO}</p>}
     </div>
   );
 }
