@@ -58,7 +58,12 @@ export function ReporteConjunto({ filas, resumen, desactualizado, puedeLeer, onA
         {!resumen || resumen.estado === "cargando" ? (
           <><p className="esqueleto" /><p className="esqueleto" /><p className="esqueleto corto" /></>
         ) : resumen.estado === "error" ? (
-          <p className="nota nota-error">{resumen.motivo ?? "No pudimos armar el resumen."}</p>
+          <>
+            <p className="nota nota-error">{resumen.motivo ?? "No pudimos armar el resumen."}</p>
+            {!desactualizado && (
+              <button type="button" className="enlace conjunto-actualizar no-imprimir" onClick={onActualizar}>Reintentar</button>
+            )}
+          </>
         ) : (
           <>
             <p className="conjunto-resumen-texto">{resumen.texto}</p>
