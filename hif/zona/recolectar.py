@@ -9,6 +9,7 @@ orquestador (`hif.zona.investigar`) la registra como error y sigue.
 
 from __future__ import annotations
 
+import difflib
 import json
 import math
 import re
@@ -42,7 +43,15 @@ MAX_RIESGOS = 4
 
 
 class SinLugar(ValueError):
-    """OpenStreetMap no encontró el lugar en Chile."""
+    """OpenStreetMap no encontró el lugar en Chile.
+
+    Con `aclarar`, la investigación no termina en error: le pide el lugar a la persona en la misma pantalla
+    (#173). `completar` es lo que se conserva de lo que escribió («cerca del aeropuerto») y se junta con su respuesta."""
+
+    def __init__(self, mensaje: str, *, aclarar: bool = False, completar: str = "",
+                 opciones: list[dict[str, str]] | None = None) -> None:
+        super().__init__(mensaje)
+        self.aclarar, self.completar, self.opciones = aclarar, completar, opciones or []
 
 
 # ---------- HTTP (los tests reemplazan `_get`) ----------
@@ -311,7 +320,42 @@ def _al_centro_poblado(lugar: Lugar) -> None:
             return
 
 
+def parecidos(texto: str, n: int = 4) -> list[dict[str, str]]:
+    """Comunas que el texto nombra, o con un nombre parecido («Providenca» ▶ Providencia), sin red: se ofrecen como
+    botones cuando OpenStreetMap no encuentra el lugar (#174). Si nombra una comuna tal cual («Calle Falsa 123,
+    Ñuñoa»), solo esa: un parecido («Calle Falsa» ▶ Calle Larga) confundiría más de lo que ayuda."""
+    nombres = _nombres_comunas()
+    palabras = re.findall(r"[^\W\d_][\w'’]*", texto)[-12:]
+    # trozos de 3, 2 y 1 palabras, de atrás hacia adelante: la comuna suele ir al final
+    trozos = [_clave_comuna(" ".join(palabras[i:i + k])) for k in (3, 2, 1) for i in range(len(palabras) - k, -1, -1)]
+    trozos = [t for t in trozos if len(t) >= 4]
+    exactas = list(dict.fromkeys(nombres[t] for t in trozos if t in nombres))
+    if exactas:
+        return [{"valor": c, "etiqueta": c} for c in exactas[:n]]
+    vistos: list[str] = []
+    for t in trozos:
+        for k in difflib.get_close_matches(t, nombres, n=2, cutoff=0.85):
+            if nombres[k] not in vistos:
+                vistos.append(nombres[k])
+    return [{"valor": c, "etiqueta": c} for c in vistos[:n]]
+
+
 def geocodificar(texto: str) -> Lugar:
+    """Texto libre (dirección, sector o comuna) ▶ `Lugar` con comuna y región.
+
+    Si OpenStreetMap no lo encuentra, el `SinLugar` viene con `aclarar` y, si hay, las comunas que el texto nombra o
+    con un nombre parecido: la investigación las ofrece en la misma pantalla en vez de terminar en error (#174)."""
+    try:
+        return _geocodificar(texto)
+    except SinLugar as exc:
+        if exc.aclarar:
+            raise
+        opciones = parecidos(texto)
+        mensaje = f"{exc} ¿Es en alguna de estas comunas?" if opciones else str(exc)
+        raise SinLugar(mensaje, aclarar=True, opciones=opciones) from exc
+
+
+def _geocodificar(texto: str) -> Lugar:
     """Texto libre (dirección, sector o comuna) ▶ `Lugar` con comuna y región.
 
     Un lugar relativo («Quilicura cerca del aeropuerto») se resuelve en tres pasos (`hif.zona.referencia`): se ubica
@@ -335,7 +379,7 @@ def geocodificar(texto: str) -> Lugar:
     if not base_txt:
         if not ref.es_nombre_propio(referencia):
             raise SinLugar(f"«{texto}» puede estar en cualquier parte de Chile. Dinos la comuna o el sector: por "
-                           f"ejemplo, «Quilicura, {relacion} {referencia}».")
+                           f"ejemplo, «Quilicura, {relacion} {referencia}».", aclarar=True, completar=f"{relacion} {referencia}")
         lugar, crudo = _buscar(referencia)  # «cerca del Estadio Nacional»: la referencia es el lugar
         nombre_ref = crudo.get("name") or referencia  # el estadio, no la avenida de su dirección
         lugar.texto, lugar.nombre, lugar.alcance = texto, f"{relacion.capitalize()} {nombre_ref}", "sector"
