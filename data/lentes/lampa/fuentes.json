@@ -104,6 +104,13 @@
   "certeza": "✔ conexiones de la comuna; ≈ proveedores (dato regional)"
  },
  {
+  "id": "snifa_fichas",
+  "nombre": "SMA · SNIFA, fichas de procedimientos sancionatorios, leídas con Firecrawl (https://snifa.sma.gob.cl/Sancionatorio)",
+  "leido": "2026-12-06",
+  "archivo": "sancionatorios_snifa.json",
+  "registros": 17
+ },
+ {
   "id": "luz",
   "nombre": "NASA Black Marble (VNP46A2, VIIRS Suomi NPP) vía NASA GIBS (https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi, capa VIIRS_SNPP_GapFilled_BRDF_Corrected_DayNightBand_Radiance)",
   "leido": "2026-12-06",
@@ -114,14 +121,23 @@
    "fecha_corte": "2025-12-15",
    "certeza": "≈",
    "licencia": "Datos abiertos de NASA Earth Science: uso libre, se pide citar a NASA (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies)",
-   "limites": "Límites de comuna y región: © OpenStreetMap contribuidores (ODbL), vía Nominatim"
+   "limites": "Límites de comuna y región: © OpenStreetMap contribuidores (ODbL), vía Nominatim",
+   "anios": [
+    "2012",
+    "2013",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ]
   }
- },
- {
-  "id": "snifa_fichas",
-  "nombre": "SMA · SNIFA, fichas de procedimientos sancionatorios, leídas con Firecrawl (https://snifa.sma.gob.cl/Sancionatorio)",
-  "leido": "2026-12-06",
-  "archivo": "sancionatorios_snifa.json",
-  "registros": 17
  }
 ]
