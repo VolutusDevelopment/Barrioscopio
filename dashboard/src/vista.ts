@@ -10,15 +10,27 @@
  * Sin JavaScript queda el valor de CSS (`100dvh`, o `100vh` donde no existe).
  */
 
-/** Cuánto puede encoger la vista una barra del navegador. Más que esto es el teclado, y el teclado no cuenta: si la
+/** ¿Hay un campo de texto con el foco? Entonces lo que encoge la vista es el teclado, y el teclado no cuenta: si la
  *  pantalla se achicara al escribir, el mapa y la hoja saltarían con cada tecla. */
-const MAX_BARRA = 150;
+function escribiendo(): boolean {
+  const el = document.activeElement as HTMLElement | null;
+  if (!el) return false;
+  if (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return true;
+  return el.tagName === "INPUT" && !/^(button|checkbox|radio|range|color|file|submit|reset|image)$/i.test((el as HTMLInputElement).type);
+}
+
+/** Lo visible según `visualViewport`, sin tope fijo: los navegadores de las apps pueden tener barras más altas que
+ *  cualquier número que se elija (#211). Se deshace el zoom con los dedos, que achica `height` sin cambiar la página. */
+let ultimo = 0;
 
 export function altoVista(): number {
   const dentro = window.innerHeight;
   const v = window.visualViewport;
-  if (v && v.height > 0 && v.height < dentro && dentro - v.height <= MAX_BARRA) return Math.round(v.height);
-  return dentro;
+  if (!v || v.height <= 0) return dentro;
+  // con el teclado abierto vale la última medida sin teclado (la barra del navegador sigue ahí)
+  if (escribiendo() && ultimo > 0) return Math.min(ultimo, dentro);
+  ultimo = Math.round(Math.min(dentro, v.height * (v.scale || 1)));
+  return ultimo;
 }
 
 /** Mantiene `--alto-vista` al día: al cargar, al girar el teléfono y cuando las barras del navegador aparecen o se

@@ -218,6 +218,14 @@ export function App() {
 
   const actual = inv.lista.find((x) => x.id === inv.foco);
   const s = actual?.s ?? INICIAL;
+  // Llega el reporte del lugar a la vista: si la hoja del celular quedó cerrada (solo el asa), se abre a media altura,
+  // para que el reporte se vea sin tener que encontrar el asa (#211). Solo al terminar: luego la persona manda.
+  const terminoActual = actual && terminada(s) ? actual.id : undefined;
+  useEffect(() => {
+    if (!terminoActual || panel) return;
+    setHoja("media");
+    setPanel(true);
+  }, [terminoActual]); // eslint-disable-line react-hooks/exhaustive-deps
   const consulta = actual?.consulta ?? null;
   const enInicio = inv.lista.length === 0;
   const enConjunto = inv.foco === CONJUNTO;
