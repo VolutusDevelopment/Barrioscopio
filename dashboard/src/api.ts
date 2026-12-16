@@ -159,6 +159,13 @@ export async function comparar(cuerpo: unknown, senal?: AbortSignal): Promise<{ 
   return r.json();
 }
 
+/** «Usar mi ubicación» (#149): el punto del navegador ▶ «calle número, comuna», listo para el campo del lugar. */
+export async function lugarInverso(lat: number, lon: number): Promise<{ texto: string; comuna: string }> {
+  const r = await fetch(`${API}/lugar/inverso?${new URLSearchParams({ lat: String(lat), lon: String(lon) })}`);
+  if (!r.ok) throw await error(r);
+  return r.json();
+}
+
 /** «Tu cuadra»: lo que hay alrededor de un punto exacto (manzanas del Censo 2024, proyectos y servicios). */
 export async function cuadra(lat: number, lon: number, radio: number, senal?: AbortSignal): Promise<Cuadra> {
   const r = await fetch(`${API}/cuadra?${new URLSearchParams({ lat: String(lat), lon: String(lon), radio: String(radio) })}`,

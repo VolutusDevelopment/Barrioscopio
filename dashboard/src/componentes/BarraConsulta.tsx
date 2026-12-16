@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { CONJUNTO, conReporte, etiquetaLugar, puestoEnFila, type Foco, type Investigacion } from "../investigaciones";
-import type { Consulta } from "../tipos";
+import type { Consulta, Salud } from "../tipos";
+import { CampoLugar } from "./CampoLugar";
+import { EditarConsulta } from "./SeguirConsulta";
 
 interface Props {
   /** La consulta del lugar que se está mirando (no hay en el reporte conjunto). */
@@ -15,6 +17,9 @@ interface Props {
   /** «+ Otro lugar»: la misma pregunta en otro lugar, en paralelo. Devuelve false si ese lugar ya estaba (se enfoca su pestaña). */
   onAgregar: (lugar: string) => boolean;
   onNueva: () => void;
+  /** Tocar la barra abre la consulta entera para editarla; esto la vuelve a correr en la misma pestaña (#149). */
+  onEditar?: (c: Partial<Consulta>) => void;
+  salud?: Salud;
 }
 
 /** Cómo va un lugar, en pocas letras: ✓ listo, 2/4 corriendo, en espera, ⚠ con error o esperando aclarar.
@@ -38,8 +43,11 @@ function estadoCorto(x: Investigacion, todas: Investigacion[]): { texto: string;
 }
 
 /** La consulta en curso, compacta arriba del globo; debajo, una pestaña por lugar y la salida a una consulta nueva. */
-export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, onFoco, onQuitar, onAgregar, onNueva }: Props) {
+export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, onFoco, onQuitar, onAgregar, onNueva,
+                               onEditar, salud }: Props) {
   const [agregando, setAgregando] = useState(false);
+  const [editando, setEditando] = useState(false);
+  useEffect(() => { setEditando(false); }, [foco]);
   const [otro, setOtro] = useState("");
   // «+ Otro lugar» con un lugar que ya estaba: se avisa un rato en vez de cerrar el formulario sin más (#216)
   const [repetido, setRepetido] = useState<string | null>(null);
@@ -67,7 +75,21 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
   return (
     <div className="barra-arriba">
       <header className="barra-consulta">
-        <p className="barra-texto">
+        {foco !== CONJUNTO && consulta && onEditar ? (
+          <button type="button" className="barra-texto barra-editar" aria-expanded={editando}
+                  title="Ver la pregunta completa o cambiarla" onClick={() => setEditando(!editando)}>
+            {donde && <span className="barra-lugar"><span aria-hidden>📍</span> {donde}</span>}
+            {solo && solo.clase !== "listo" && (
+              <span className={`pestana-estado pestana-${solo.clase} barra-estado`} title={solo.titulo} role="status">{solo.largo}</span>
+            )}
+            {perfil && <span className="barra-perfil">{perfil}</span>}
+            <span className="barra-pregunta">{consulta.pregunta}</span>
+            <svg className="barra-lapiz" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+            <span className="sr">Ver o cambiar la pregunta</span>
+          </button>
+        ) : <p className="barra-texto">
           {foco === CONJUNTO ? (
             <span className="barra-lugar"><span aria-hidden>📄</span> Reporte de {listos} lugares</span>
           ) : (
@@ -80,7 +102,7 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
               {consulta && <span className="barra-pregunta" title={consulta.pregunta}>{consulta.pregunta}</span>}
             </>
           )}
-        </p>
+        </p>}
         {!conPestanas && foco !== CONJUNTO && (
           <button type="button" className="boton-otro" onClick={() => setAgregando(true)} aria-label="Agregar otro lugar"
                   title={consulta?.pregunta ? `La misma pregunta en otro lugar: «${consulta.pregunta}»` : "Otro lugar"}>
@@ -98,6 +120,10 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
         </button>
       </header>
 
+      {editando && consulta && onEditar && (
+        <EditarConsulta salud={salud} consulta={consulta} onCerrar={() => setEditando(false)}
+                        onCorrer={(c) => { setEditando(false); onEditar(c); }} />
+      )}
       {conPestanas && <nav className="pestanas" aria-label="Lugares que se están investigando">
         {investigaciones.length > 1 && investigaciones.map((x) => {
           const e = estadoCorto(x, investigaciones);
@@ -122,9 +148,8 @@ export function BarraConsulta({ consulta, lugar, perfil, investigaciones, foco, 
         {agregando ? (
           <form className="pestana pestana-agregar" onSubmit={agregar}>
             <label className="sr" htmlFor="otro-lugar">Otro lugar</label>
-            <input id="otro-lugar" autoFocus value={otro} maxLength={200} placeholder="Otro lugar, p. ej. Copiapó"
-                   onChange={(e) => setOtro(e.target.value)}
-                   onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setAgregando(false); } }} />
+            <CampoLugar id="otro-lugar" autoFocus salud={salud} value={otro} onChange={setOtro}
+                        placeholder="Otro lugar, p. ej. Copiapó" onEscape={() => setAgregando(false)} />
             <button type="submit" disabled={!otro.trim()}>Agregar</button>
           </form>
         ) : (
