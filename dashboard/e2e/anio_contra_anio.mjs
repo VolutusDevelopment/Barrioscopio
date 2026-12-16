@@ -1,6 +1,6 @@
 // La tabla «año contra año» de «Antes y después» (#167, punto 2): personas del censo más cercano a cada año,
-// proyectos acumulados y luz nocturna, iguales a la API, con el aviso de los censos. Si la API cae, la comparación
-// sigue funcionando sin tabla.
+// proyectos acumulados, luz nocturna, inscritos en consultorios, matrícula, vacantes del SAE y casos policiales
+// (#237, #238, #239), iguales a la API, con el aviso de los censos. Si la API cae, la comparación sigue sin tabla.
 import { abrir, BASE, estado, mirarA, revisar, resultado } from "./comun.mjs";
 
 const ALGARROBO = { lat: -33.3587, lon: -71.6525, cut: "05602" };
@@ -33,6 +33,11 @@ revisar(personas[0].includes("Censo 2017") && personas[1].includes("Censo 2024")
 revisar(api.filas.find((f) => f.id === "proyectos").valores[0] <= api.filas.find((f) => f.id === "proyectos").valores[1],
   "los proyectos se acumulan: nunca bajan de un año al siguiente");
 revisar((await tabla.locator('tr[data-fila="luz"] th').innerText()).startsWith("≈"), "la luz va marcada como aproximada (≈)");
+for (const [id, nombre] of [["inscritos", "Inscritos en consultorios de la comuna"], ["matricula", "Matrícula escolar"],
+  ["vacantes_sae", "Vacantes SAE"], ["casos_policiales", "Casos policiales por 100 mil hab."]]) {
+  revisar((await tabla.locator(`tr[data-fila="${id}"] th`).innerText()).startsWith(nombre), `hay fila «${nombre}» (#237, #238, #239)`);
+}
+revisar((await tabla.innerText()).includes("Lo que no se denuncia no aparece"), "los casos policiales llevan la advertencia de las denuncias");
 revisar((await tabla.innerText()).includes("Los censos son de 2017 y 2024, no del año de cada foto."), "avisa que los censos no son del año de las fotos");
 
 await panel.getByLabel("Izquierda").selectOption("2019");

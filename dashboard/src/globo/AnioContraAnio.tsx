@@ -1,5 +1,6 @@
 // «Antes y después» (#167): las cifras de la comuna en los dos años elegidos, junto a las imágenes. Personas del
-// censo más cercano a cada año, proyectos ingresados al SEIA hasta cada año y la luz nocturna media. Si la API no
+// censo más cercano a cada año, proyectos ingresados al SEIA hasta cada año, la luz nocturna media, inscritos en
+// consultorios, matrícula, vacantes del SAE y casos policiales (#237, #238, #239). Si la API no
 // responde, no dibuja nada y la comparación sigue funcionando.
 import { useEffect, useState } from "react";
 import { anioContraAnio } from "../api";
@@ -26,7 +27,7 @@ export function AnioContraAnio({ lat, lon, antes, despues }: { lat: number; lon:
             <tr key={f.id} data-fila={f.id}>
               <th scope="row">{f.certeza === "≈" ? "≈ " : ""}{f.nombre}{f.unidad ? <small> ({f.unidad})</small> : null}</th>
               {f.valores.map((v, i) => (
-                <td key={i}>{valor(v, f.id === "luz" ? 2 : 0)}{f.detalle?.[i] && <small>{f.detalle[i]}</small>}</td>
+                <td key={i}>{valor(v, f.decimales ?? (f.id === "luz" ? 2 : 0))}{f.detalle?.[i] && <small>{f.detalle[i]}</small>}</td>
               ))}
             </tr>
           ))}
