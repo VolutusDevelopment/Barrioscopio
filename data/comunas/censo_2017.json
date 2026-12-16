@@ -1,0 +1,1390 @@
+{
+ "generado": "2026-12-15",
+ "fuente": "INE · Censo 2017, microdatos por manzana y entidad",
+ "url": "https://services.arcgis.com/r7t1P5pnkoOLRdhr/arcgis/rest/services/Microdatos_Censo_2017/FeatureServer",
+ "certeza": "✔",
+ "total_personas": 17482610,
+ "nota": "Suma de manzanas urbanas y entidades rurales. Las entidades con totales ocultos por el INE cuentan como 0, así que una comuna puede quedar unas pocas personas bajo su total oficial.",
+ "comunas": {
+  "01101": {
+   "personas": 190406,
+   "viviendas": 66493
+  },
+  "01107": {
+   "personas": 106298,
+   "viviendas": 32481
+  },
+  "01401": {
+   "personas": 14893,
+   "viviendas": 8851
+  },
+  "01402": {
+   "personas": 1242,
+   "viviendas": 1082
+  },
+  "01403": {
+   "personas": 1313,
+   "viviendas": 2001
+  },
+  "01404": {
+   "personas": 2703,
+   "viviendas": 2845
+  },
+  "01405": {
+   "personas": 9260,
+   "viviendas": 2680
+  },
+  "02101": {
+   "personas": 355374,
+   "viviendas": 110683
+  },
+  "02102": {
+   "personas": 13297,
+   "viviendas": 3946
+  },
+  "02103": {
+   "personas": 10158,
+   "viviendas": 527
+  },
+  "02104": {
+   "personas": 13127,
+   "viviendas": 4485
+  },
+  "02201": {
+   "personas": 164819,
+   "viviendas": 56765
+  },
+  "02202": {
+   "personas": 321,
+   "viviendas": 427
+  },
+  "02203": {
+   "personas": 10819,
+   "viviendas": 3948
+  },
+  "02301": {
+   "personas": 25076,
+   "viviendas": 10605
+  },
+  "02302": {
+   "personas": 6434,
+   "viviendas": 1860
+  },
+  "03101": {
+   "personas": 153722,
+   "viviendas": 55432
+  },
+  "03102": {
+   "personas": 17326,
+   "viviendas": 15464
+  },
+  "03103": {
+   "personas": 13876,
+   "viviendas": 4655
+  },
+  "03201": {
+   "personas": 12209,
+   "viviendas": 6120
+  },
+  "03202": {
+   "personas": 13909,
+   "viviendas": 6812
+  },
+  "03301": {
+   "personas": 51196,
+   "viviendas": 19025
+  },
+  "03302": {
+   "personas": 5281,
+   "viviendas": 2895
+  },
+  "03303": {
+   "personas": 6993,
+   "viviendas": 3498
+  },
+  "03304": {
+   "personas": 9667,
+   "viviendas": 5987
+  },
+  "04101": {
+   "personas": 220258,
+   "viviendas": 87035
+  },
+  "04102": {
+   "personas": 225700,
+   "viviendas": 88340
+  },
+  "04103": {
+   "personas": 11025,
+   "viviendas": 4485
+  },
+  "04104": {
+   "personas": 4199,
+   "viviendas": 2624
+  },
+  "04105": {
+   "personas": 4493,
+   "viviendas": 2344
+  },
+  "04106": {
+   "personas": 27763,
+   "viviendas": 10731
+  },
+  "04201": {
+   "personas": 30547,
+   "viviendas": 12144
+  },
+  "04202": {
+   "personas": 9051,
+   "viviendas": 5249
+  },
+  "04203": {
+   "personas": 21096,
+   "viviendas": 13154
+  },
+  "04204": {
+   "personas": 29095,
+   "viviendas": 10493
+  },
+  "04301": {
+   "personas": 109831,
+   "viviendas": 41633
+  },
+  "04302": {
+   "personas": 13239,
+   "viviendas": 6929
+  },
+  "04303": {
+   "personas": 30687,
+   "viviendas": 13012
+  },
+  "04304": {
+   "personas": 10808,
+   "viviendas": 4743
+  },
+  "04305": {
+   "personas": 4277,
+   "viviendas": 2750
+  },
+  "05101": {
+   "personas": 294944,
+   "viviendas": 116662
+  },
+  "05102": {
+   "personas": 26813,
+   "viviendas": 11564
+  },
+  "05103": {
+   "personas": 42088,
+   "viviendas": 20237
+  },
+  "05104": {
+   "personas": 907,
+   "viviendas": 435
+  },
+  "05105": {
+   "personas": 18500,
+   "viviendas": 17416
+  },
+  "05107": {
+   "personas": 31286,
+   "viviendas": 17233
+  },
+  "05109": {
+   "personas": 332875,
+   "viviendas": 146444
+  },
+  "05201": {
+   "personas": 7487,
+   "viviendas": 2902
+  },
+  "05301": {
+   "personas": 65755,
+   "viviendas": 23549
+  },
+  "05302": {
+   "personas": 14816,
+   "viviendas": 5477
+  },
+  "05303": {
+   "personas": 10178,
+   "viviendas": 3612
+  },
+  "05304": {
+   "personas": 18833,
+   "viviendas": 7306
+  },
+  "05401": {
+   "personas": 35124,
+   "viviendas": 17054
+  },
+  "05402": {
+   "personas": 19347,
+   "viviendas": 7030
+  },
+  "05403": {
+   "personas": 6350,
+   "viviendas": 5812
+  },
+  "05404": {
+   "personas": 9775,
+   "viviendas": 4410
+  },
+  "05405": {
+   "personas": 7332,
+   "viviendas": 6952
+  },
+  "05501": {
+   "personas": 89540,
+   "viviendas": 33032
+  },
+  "05502": {
+   "personas": 50449,
+   "viviendas": 18075
+  },
+  "05503": {
+   "personas": 17985,
+   "viviendas": 6587
+  },
+  "05504": {
+   "personas": 22054,
+   "viviendas": 8039
+  },
+  "05506": {
+   "personas": 22038,
+   "viviendas": 7656
+  },
+  "05601": {
+   "personas": 91020,
+   "viviendas": 32293
+  },
+  "05602": {
+   "personas": 13798,
+   "viviendas": 19934
+  },
+  "05603": {
+   "personas": 22684,
+   "viviendas": 15735
+  },
+  "05604": {
+   "personas": 15857,
+   "viviendas": 18220
+  },
+  "05605": {
+   "personas": 13143,
+   "viviendas": 20497
+  },
+  "05606": {
+   "personas": 10831,
+   "viviendas": 7796
+  },
+  "05701": {
+   "personas": 76480,
+   "viviendas": 27556
+  },
+  "05702": {
+   "personas": 13957,
+   "viviendas": 5149
+  },
+  "05703": {
+   "personas": 24570,
+   "viviendas": 8906
+  },
+  "05704": {
+   "personas": 7273,
+   "viviendas": 2509
+  },
+  "05705": {
+   "personas": 16742,
+   "viviendas": 6307
+  },
+  "05706": {
+   "personas": 15234,
+   "viviendas": 5581
+  },
+  "05801": {
+   "personas": 150103,
+   "viviendas": 56242
+  },
+  "05802": {
+   "personas": 45948,
+   "viviendas": 16623
+  },
+  "05803": {
+   "personas": 17235,
+   "viviendas": 8987
+  },
+  "05804": {
+   "personas": 126361,
+   "viviendas": 44895
+  },
+  "06101": {
+   "personas": 241254,
+   "viviendas": 89707
+  },
+  "06102": {
+   "personas": 12973,
+   "viviendas": 4387
+  },
+  "06103": {
+   "personas": 7342,
+   "viviendas": 2795
+  },
+  "06104": {
+   "personas": 19526,
+   "viviendas": 7531
+  },
+  "06105": {
+   "personas": 20864,
+   "viviendas": 7722
+  },
+  "06106": {
+   "personas": 33379,
+   "viviendas": 11366
+  },
+  "06107": {
+   "personas": 24458,
+   "viviendas": 11792
+  },
+  "06108": {
+   "personas": 52200,
+   "viviendas": 19557
+  },
+  "06109": {
+   "personas": 13403,
+   "viviendas": 5017
+  },
+  "06110": {
+   "personas": 25333,
+   "viviendas": 9086
+  },
+  "06111": {
+   "personas": 13598,
+   "viviendas": 4628
+  },
+  "06112": {
+   "personas": 14294,
+   "viviendas": 4916
+  },
+  "06113": {
+   "personas": 19681,
+   "viviendas": 7263
+  },
+  "06114": {
+   "personas": 12947,
+   "viviendas": 4708
+  },
+  "06115": {
+   "personas": 58571,
+   "viviendas": 20720
+  },
+  "06116": {
+   "personas": 27883,
+   "viviendas": 9180
+  },
+  "06117": {
+   "personas": 46626,
+   "viviendas": 17508
+  },
+  "06201": {
+   "personas": 16267,
+   "viviendas": 11975
+  },
+  "06202": {
+   "personas": 3037,
+   "viviendas": 1888
+  },
+  "06203": {
+   "personas": 6238,
+   "viviendas": 3452
+  },
+  "06204": {
+   "personas": 7305,
+   "viviendas": 3409
+  },
+  "06205": {
+   "personas": 6635,
+   "viviendas": 5506
+  },
+  "06206": {
+   "personas": 6187,
+   "viviendas": 3839
+  },
+  "06301": {
+   "personas": 73742,
+   "viviendas": 28569
+  },
+  "06302": {
+   "personas": 15022,
+   "viviendas": 5727
+  },
+  "06303": {
+   "personas": 35371,
+   "viviendas": 12903
+  },
+  "06304": {
+   "personas": 6764,
+   "viviendas": 2955
+  },
+  "06305": {
+   "personas": 17827,
+   "viviendas": 6531
+  },
+  "06306": {
+   "personas": 12463,
+   "viviendas": 4543
+  },
+  "06307": {
+   "personas": 11005,
+   "viviendas": 4484
+  },
+  "06308": {
+   "personas": 8732,
+   "viviendas": 3172
+  },
+  "06309": {
+   "personas": 3421,
+   "viviendas": 1668
+  },
+  "06310": {
+   "personas": 37712,
+   "viviendas": 14247
+  },
+  "07101": {
+   "personas": 219474,
+   "viviendas": 80211
+  },
+  "07102": {
+   "personas": 45993,
+   "viviendas": 18635
+  },
+  "07103": {
+   "personas": 9427,
+   "viviendas": 4538
+  },
+  "07104": {
+   "personas": 4082,
+   "viviendas": 1632
+  },
+  "07105": {
+   "personas": 49656,
+   "viviendas": 18643
+  },
+  "07106": {
+   "personas": 8417,
+   "viviendas": 3274
+  },
+  "07107": {
+   "personas": 8240,
+   "viviendas": 3550
+  },
+  "07108": {
+   "personas": 13788,
+   "viviendas": 5455
+  },
+  "07109": {
+   "personas": 43252,
+   "viviendas": 18342
+  },
+  "07110": {
+   "personas": 9183,
+   "viviendas": 3583
+  },
+  "07201": {
+   "personas": 39462,
+   "viviendas": 17643
+  },
+  "07202": {
+   "personas": 8895,
+   "viviendas": 3683
+  },
+  "07203": {
+   "personas": 7470,
+   "viviendas": 5716
+  },
+  "07301": {
+   "personas": 148319,
+   "viviendas": 54194
+  },
+  "07302": {
+   "personas": 9654,
+   "viviendas": 4322
+  },
+  "07303": {
+   "personas": 6652,
+   "viviendas": 3930
+  },
+  "07304": {
+   "personas": 45847,
+   "viviendas": 17276
+  },
+  "07305": {
+   "personas": 10473,
+   "viviendas": 4153
+  },
+  "07306": {
+   "personas": 15138,
+   "viviendas": 5664
+  },
+  "07307": {
+   "personas": 18520,
+   "viviendas": 6829
+  },
+  "07308": {
+   "personas": 28897,
+   "viviendas": 10780
+  },
+  "07309": {
+   "personas": 4322,
+   "viviendas": 3453
+  },
+  "07401": {
+   "personas": 93036,
+   "viviendas": 35433
+  },
+  "07402": {
+   "personas": 20698,
+   "viviendas": 8959
+  },
+  "07403": {
+   "personas": 30461,
+   "viviendas": 11853
+  },
+  "07404": {
+   "personas": 41610,
+   "viviendas": 17419
+  },
+  "07405": {
+   "personas": 19954,
+   "viviendas": 8242
+  },
+  "07406": {
+   "personas": 45206,
+   "viviendas": 17724
+  },
+  "07407": {
+   "personas": 16173,
+   "viviendas": 6800
+  },
+  "07408": {
+   "personas": 17970,
+   "viviendas": 6763
+  },
+  "08101": {
+   "personas": 222052,
+   "viviendas": 85128
+  },
+  "08102": {
+   "personas": 113529,
+   "viviendas": 40224
+  },
+  "08103": {
+   "personas": 85708,
+   "viviendas": 28845
+  },
+  "08104": {
+   "personas": 10589,
+   "viviendas": 5145
+  },
+  "08105": {
+   "personas": 24287,
+   "viviendas": 8989
+  },
+  "08106": {
+   "personas": 43380,
+   "viviendas": 15428
+  },
+  "08107": {
+   "personas": 46849,
+   "viviendas": 15626
+  },
+  "08108": {
+   "personas": 131645,
+   "viviendas": 47428
+  },
+  "08109": {
+   "personas": 13704,
+   "viviendas": 6191
+  },
+  "08110": {
+   "personas": 151024,
+   "viviendas": 50374
+  },
+  "08111": {
+   "personas": 54611,
+   "viviendas": 23214
+  },
+  "08112": {
+   "personas": 91492,
+   "viviendas": 30619
+  },
+  "08201": {
+   "personas": 25494,
+   "viviendas": 9253
+  },
+  "08202": {
+   "personas": 36211,
+   "viviendas": 13208
+  },
+  "08203": {
+   "personas": 34441,
+   "viviendas": 12809
+  },
+  "08204": {
+   "personas": 6031,
+   "viviendas": 2687
+  },
+  "08205": {
+   "personas": 32230,
+   "viviendas": 11268
+  },
+  "08206": {
+   "personas": 21014,
+   "viviendas": 7701
+  },
+  "08207": {
+   "personas": 10333,
+   "viviendas": 4034
+  },
+  "08301": {
+   "personas": 201780,
+   "viviendas": 74659
+  },
+  "08302": {
+   "personas": 4034,
+   "viviendas": 1995
+  },
+  "08303": {
+   "personas": 28561,
+   "viviendas": 11025
+  },
+  "08304": {
+   "personas": 22256,
+   "viviendas": 8686
+  },
+  "08305": {
+   "personas": 29591,
+   "viviendas": 10649
+  },
+  "08306": {
+   "personas": 26141,
+   "viviendas": 10051
+  },
+  "08307": {
+   "personas": 9728,
+   "viviendas": 3514
+  },
+  "08308": {
+   "personas": 3934,
+   "viviendas": 1908
+  },
+  "08309": {
+   "personas": 9557,
+   "viviendas": 3864
+  },
+  "08310": {
+   "personas": 3363,
+   "viviendas": 1470
+  },
+  "08311": {
+   "personas": 13730,
+   "viviendas": 5414
+  },
+  "08312": {
+   "personas": 14120,
+   "viviendas": 6491
+  },
+  "08313": {
+   "personas": 21168,
+   "viviendas": 10219
+  },
+  "08314": {
+   "personas": 5823,
+   "viviendas": 2065
+  },
+  "09101": {
+   "personas": 280364,
+   "viviendas": 103758
+  },
+  "09102": {
+   "personas": 24458,
+   "viviendas": 9551
+  },
+  "09103": {
+   "personas": 17273,
+   "viviendas": 7922
+  },
+  "09104": {
+   "personas": 7361,
+   "viviendas": 3269
+  },
+  "09105": {
+   "personas": 24389,
+   "viviendas": 9199
+  },
+  "09106": {
+   "personas": 11914,
+   "viviendas": 4254
+  },
+  "09107": {
+   "personas": 14408,
+   "viviendas": 6109
+  },
+  "09108": {
+   "personas": 37614,
+   "viviendas": 13932
+  },
+  "09109": {
+   "personas": 23527,
+   "viviendas": 10033
+  },
+  "09110": {
+   "personas": 6053,
+   "viviendas": 2706
+  },
+  "09111": {
+   "personas": 32380,
+   "viviendas": 12058
+  },
+  "09112": {
+   "personas": 76010,
+   "viviendas": 26097
+  },
+  "09113": {
+   "personas": 6902,
+   "viviendas": 2875
+  },
+  "09114": {
+   "personas": 24822,
+   "viviendas": 10143
+  },
+  "09115": {
+   "personas": 27707,
+   "viviendas": 17007
+  },
+  "09116": {
+   "personas": 12380,
+   "viviendas": 5665
+  },
+  "09117": {
+   "personas": 15028,
+   "viviendas": 6430
+  },
+  "09118": {
+   "personas": 9718,
+   "viviendas": 4143
+  },
+  "09119": {
+   "personas": 28008,
+   "viviendas": 11045
+  },
+  "09120": {
+   "personas": 55040,
+   "viviendas": 28049
+  },
+  "09121": {
+   "personas": 11582,
+   "viviendas": 4198
+  },
+  "09201": {
+   "personas": 52959,
+   "viviendas": 19317
+  },
+  "09202": {
+   "personas": 24439,
+   "viviendas": 9267
+  },
+  "09203": {
+   "personas": 17254,
+   "viviendas": 8086
+  },
+  "09204": {
+   "personas": 7706,
+   "viviendas": 2809
+  },
+  "09205": {
+   "personas": 10026,
+   "viviendas": 4701
+  },
+  "09206": {
+   "personas": 7209,
+   "viviendas": 3019
+  },
+  "09207": {
+   "personas": 9535,
+   "viviendas": 3841
+  },
+  "09208": {
+   "personas": 11770,
+   "viviendas": 4796
+  },
+  "09209": {
+   "personas": 10207,
+   "viviendas": 3907
+  },
+  "09210": {
+   "personas": 18750,
+   "viviendas": 7224
+  },
+  "09211": {
+   "personas": 34099,
+   "viviendas": 12767
+  },
+  "10101": {
+   "personas": 244376,
+   "viviendas": 92950
+  },
+  "10102": {
+   "personas": 33876,
+   "viviendas": 13512
+  },
+  "10103": {
+   "personas": 4019,
+   "viviendas": 2218
+  },
+  "10104": {
+   "personas": 12258,
+   "viviendas": 5251
+  },
+  "10105": {
+   "personas": 18352,
+   "viviendas": 7825
+  },
+  "10106": {
+   "personas": 16890,
+   "viviendas": 7191
+  },
+  "10107": {
+   "personas": 17473,
+   "viviendas": 6066
+  },
+  "10108": {
+   "personas": 14211,
+   "viviendas": 6613
+  },
+  "10109": {
+   "personas": 44485,
+   "viviendas": 17515
+  },
+  "10201": {
+   "personas": 43180,
+   "viviendas": 17781
+  },
+  "10202": {
+   "personas": 38849,
+   "viviendas": 16837
+  },
+  "10203": {
+   "personas": 14776,
+   "viviendas": 6654
+  },
+  "10204": {
+   "personas": 3823,
+   "viviendas": 1684
+  },
+  "10205": {
+   "personas": 13682,
+   "viviendas": 5589
+  },
+  "10206": {
+   "personas": 3921,
+   "viviendas": 1623
+  },
+  "10207": {
+   "personas": 5368,
+   "viviendas": 2422
+  },
+  "10208": {
+   "personas": 26930,
+   "viviendas": 10896
+  },
+  "10209": {
+   "personas": 8332,
+   "viviendas": 3828
+  },
+  "10210": {
+   "personas": 8075,
+   "viviendas": 3521
+  },
+  "10301": {
+   "personas": 161300,
+   "viviendas": 60001
+  },
+  "10302": {
+   "personas": 8995,
+   "viviendas": 4079
+  },
+  "10303": {
+   "personas": 20354,
+   "viviendas": 7851
+  },
+  "10304": {
+   "personas": 11662,
+   "viviendas": 4892
+  },
+  "10305": {
+   "personas": 14079,
+   "viviendas": 5659
+  },
+  "10306": {
+   "personas": 7512,
+   "viviendas": 5309
+  },
+  "10307": {
+   "personas": 10021,
+   "viviendas": 4225
+  },
+  "10401": {
+   "personas": 5067,
+   "viviendas": 2159
+  },
+  "10402": {
+   "personas": 2596,
+   "viviendas": 1406
+  },
+  "10403": {
+   "personas": 8932,
+   "viviendas": 4412
+  },
+  "10404": {
+   "personas": 1681,
+   "viviendas": 986
+  },
+  "11101": {
+   "personas": 57517,
+   "viviendas": 23720
+  },
+  "11102": {
+   "personas": 850,
+   "viviendas": 590
+  },
+  "11201": {
+   "personas": 23892,
+   "viviendas": 9496
+  },
+  "11202": {
+   "personas": 6392,
+   "viviendas": 2780
+  },
+  "11203": {
+   "personas": 1467,
+   "viviendas": 677
+  },
+  "11301": {
+   "personas": 3438,
+   "viviendas": 1713
+  },
+  "11302": {
+   "personas": 621,
+   "viviendas": 342
+  },
+  "11303": {
+   "personas": 523,
+   "viviendas": 303
+  },
+  "11401": {
+   "personas": 4832,
+   "viviendas": 2543
+  },
+  "11402": {
+   "personas": 2635,
+   "viviendas": 1772
+  },
+  "12101": {
+   "personas": 129063,
+   "viviendas": 50248
+  },
+  "12102": {
+   "personas": 274,
+   "viviendas": 274
+  },
+  "12103": {
+   "personas": 617,
+   "viviendas": 204
+  },
+  "12104": {
+   "personas": 759,
+   "viviendas": 344
+  },
+  "12201": {
+   "personas": 2057,
+   "viviendas": 713
+  },
+  "12301": {
+   "personas": 6731,
+   "viviendas": 3126
+  },
+  "12302": {
+   "personas": 1158,
+   "viviendas": 399
+  },
+  "12303": {
+   "personas": 405,
+   "viviendas": 206
+  },
+  "12401": {
+   "personas": 21320,
+   "viviendas": 9187
+  },
+  "12402": {
+   "personas": 1203,
+   "viviendas": 188
+  },
+  "13101": {
+   "personas": 402847,
+   "viviendas": 192851
+  },
+  "13102": {
+   "personas": 80710,
+   "viviendas": 24508
+  },
+  "13103": {
+   "personas": 132401,
+   "viviendas": 37959
+  },
+  "13104": {
+   "personas": 126800,
+   "viviendas": 37697
+  },
+  "13105": {
+   "personas": 162415,
+   "viviendas": 47863
+  },
+  "13106": {
+   "personas": 140746,
+   "viviendas": 52328
+  },
+  "13107": {
+   "personas": 98599,
+   "viviendas": 28931
+  },
+  "13108": {
+   "personas": 100059,
+   "viviendas": 36557
+  },
+  "13109": {
+   "personas": 89889,
+   "viviendas": 31336
+  },
+  "13110": {
+   "personas": 366493,
+   "viviendas": 119833
+  },
+  "13111": {
+   "personas": 116312,
+   "viviendas": 34323
+  },
+  "13112": {
+   "personas": 176105,
+   "viviendas": 49626
+  },
+  "13113": {
+   "personas": 92678,
+   "viviendas": 29702
+  },
+  "13114": {
+   "personas": 294480,
+   "viviendas": 117773
+  },
+  "13115": {
+   "personas": 105791,
+   "viviendas": 31180
+  },
+  "13116": {
+   "personas": 98651,
+   "viviendas": 26732
+  },
+  "13117": {
+   "personas": 95901,
+   "viviendas": 29407
+  },
+  "13118": {
+   "personas": 116249,
+   "viviendas": 42963
+  },
+  "13119": {
+   "personas": 520826,
+   "viviendas": 161038
+  },
+  "13120": {
+   "personas": 208048,
+   "viviendas": 92053
+  },
+  "13121": {
+   "personas": 101035,
+   "viviendas": 29858
+  },
+  "13122": {
+   "personas": 241394,
+   "viviendas": 70305
+  },
+  "13123": {
+   "personas": 141986,
+   "viviendas": 70699
+  },
+  "13124": {
+   "personas": 226909,
+   "viviendas": 68768
+  },
+  "13125": {
+   "personas": 210228,
+   "viviendas": 62411
+  },
+  "13126": {
+   "personas": 109784,
+   "viviendas": 38878
+  },
+  "13127": {
+   "personas": 157569,
+   "viviendas": 50071
+  },
+  "13128": {
+   "personas": 146987,
+   "viviendas": 43119
+  },
+  "13129": {
+   "personas": 94325,
+   "viviendas": 30029
+  },
+  "13130": {
+   "personas": 107828,
+   "viviendas": 42838
+  },
+  "13131": {
+   "personas": 82602,
+   "viviendas": 23731
+  },
+  "13132": {
+   "personas": 85300,
+   "viviendas": 31721
+  },
+  "13201": {
+   "personas": 565451,
+   "viviendas": 170483
+  },
+  "13202": {
+   "personas": 26365,
+   "viviendas": 8254
+  },
+  "13203": {
+   "personas": 18096,
+   "viviendas": 6814
+  },
+  "13301": {
+   "personas": 146028,
+   "viviendas": 42947
+  },
+  "13302": {
+   "personas": 101956,
+   "viviendas": 33285
+  },
+  "13303": {
+   "personas": 19299,
+   "viviendas": 6895
+  },
+  "13401": {
+   "personas": 300615,
+   "viviendas": 89981
+  },
+  "13402": {
+   "personas": 95970,
+   "viviendas": 30927
+  },
+  "13403": {
+   "personas": 25335,
+   "viviendas": 7560
+  },
+  "13404": {
+   "personas": 72358,
+   "viviendas": 24304
+  },
+  "13501": {
+   "personas": 123189,
+   "viviendas": 43182
+  },
+  "13502": {
+   "personas": 6366,
+   "viviendas": 2613
+  },
+  "13503": {
+   "personas": 32495,
+   "viviendas": 11754
+  },
+  "13504": {
+   "personas": 13579,
+   "viviendas": 4846
+  },
+  "13505": {
+   "personas": 9669,
+   "viviendas": 4165
+  },
+  "13601": {
+   "personas": 73978,
+   "viviendas": 23169
+  },
+  "13602": {
+   "personas": 35876,
+   "viviendas": 11842
+  },
+  "13603": {
+   "personas": 36188,
+   "viviendas": 11808
+  },
+  "13604": {
+   "personas": 62444,
+   "viviendas": 20560
+  },
+  "13605": {
+   "personas": 90096,
+   "viviendas": 28493
+  },
+  "14101": {
+   "personas": 165357,
+   "viviendas": 60829
+  },
+  "14102": {
+   "personas": 5290,
+   "viviendas": 2560
+  },
+  "14103": {
+   "personas": 16727,
+   "viviendas": 6425
+  },
+  "14104": {
+   "personas": 19582,
+   "viviendas": 7869
+  },
+  "14105": {
+   "personas": 7091,
+   "viviendas": 2704
+  },
+  "14106": {
+   "personas": 21086,
+   "viviendas": 8320
+  },
+  "14107": {
+   "personas": 20033,
+   "viviendas": 7544
+  },
+  "14108": {
+   "personas": 33789,
+   "viviendas": 16480
+  },
+  "14201": {
+   "personas": 37891,
+   "viviendas": 15028
+  },
+  "14202": {
+   "personas": 14581,
+   "viviendas": 6457
+  },
+  "14203": {
+   "personas": 9773,
+   "viviendas": 5274
+  },
+  "14204": {
+   "personas": 31138,
+   "viviendas": 13190
+  },
+  "15101": {
+   "personas": 219417,
+   "viviendas": 72234
+  },
+  "15102": {
+   "personas": 1255,
+   "viviendas": 927
+  },
+  "15201": {
+   "personas": 2329,
+   "viviendas": 1875
+  },
+  "15202": {
+   "personas": 683,
+   "viviendas": 685
+  },
+  "16101": {
+   "personas": 184435,
+   "viviendas": 67684
+  },
+  "16102": {
+   "personas": 21442,
+   "viviendas": 8724
+  },
+  "16103": {
+   "personas": 30857,
+   "viviendas": 11246
+  },
+  "16104": {
+   "personas": 12038,
+   "viviendas": 4908
+  },
+  "16105": {
+   "personas": 8441,
+   "viviendas": 3422
+  },
+  "16106": {
+   "personas": 10742,
+   "viviendas": 5383
+  },
+  "16107": {
+   "personas": 17341,
+   "viviendas": 10661
+  },
+  "16108": {
+   "personas": 16056,
+   "viviendas": 6640
+  },
+  "16109": {
+   "personas": 17574,
+   "viviendas": 8163
+  },
+  "16201": {
+   "personas": 11553,
+   "viviendas": 5208
+  },
+  "16202": {
+   "personas": 5000,
+   "viviendas": 3193
+  },
+  "16203": {
+   "personas": 15892,
+   "viviendas": 6077
+  },
+  "16204": {
+   "personas": 5181,
+   "viviendas": 2278
+  },
+  "16205": {
+   "personas": 4860,
+   "viviendas": 2065
+  },
+  "16206": {
+   "personas": 5748,
+   "viviendas": 2816
+  },
+  "16207": {
+   "personas": 5401,
+   "viviendas": 2522
+  },
+  "16301": {
+   "personas": 52872,
+   "viviendas": 20912
+  },
+  "16302": {
+   "personas": 26872,
+   "viviendas": 10044
+  },
+  "16303": {
+   "personas": 11145,
+   "viviendas": 4835
+  },
+  "16304": {
+   "personas": 4275,
+   "viviendas": 2285
+  },
+  "16305": {
+   "personas": 11603,
+   "viviendas": 4725
+  }
+ }
+}

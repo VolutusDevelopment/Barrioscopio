@@ -24,6 +24,7 @@ import { colorNorma, principal } from "./colores";
 import { quitarCarga } from "../carga";
 import { Cuadra, type PedidoCuadra } from "./Cuadra";
 import { Division } from "./Division";
+import { ProyectosPorAnio } from "./ProyectosPorAnio";
 import { AsaHoja } from "../componentes/AsaHoja";
 import { capaVista, guardarVista, leerVista, type Vista } from "./vistas";
 import { LIVIANO } from "../hoja";
@@ -188,6 +189,15 @@ export default function Globo(props: Props) {
   useEffect(() => { if (props.pedidoCuadra) setPedidoCuadra(props.pedidoCuadra); }, [props.pedidoCuadra?.n]); // eslint-disable-line react-hooks/exhaustive-deps
   // Los edificios de Cesium (modo ion) se esconden mientras «Tu cuadra» dibuja los suyos, pintados por pisos.
   const edificiosCesium = useRef<Cesium3DTileset | null>(null);
+  // …y también mientras «Antes y después» compara: se dibujarían encima de las dos fotos (en 2018 saldrían bodegas que no existían).
+  const ocultan = useRef({ propios: false, comparando: false });
+  const mostrarEdificios = (cambio: Partial<{ propios: boolean; comparando: boolean }>) => {
+    Object.assign(ocultan.current, cambio);
+    if (edificiosCesium.current) edificiosCesium.current.show = !ocultan.current.propios && !ocultan.current.comparando;
+    // la luz nocturna de hoy tampoco: se montaría sobre las dos imágenes que se comparan (#167)
+    for (const [id, capaImagen] of imagenes.current) capaImagen.show = !apagadasRef.current[id] && !ocultan.current.comparando;
+    viewer?.scene.requestRender();
+  };
   // El enlace recuerda la cámara y el punto de «Tu cuadra» (#v=…&p=…): se lee una vez, al abrir.
   const [enlace] = useState(leerEnlace);
   const respetarVista = useRef(!!enlace.vista);
@@ -245,6 +255,7 @@ export default function Globo(props: Props) {
         createOsmBuildingsAsync().then((t) => {
           if (v!.isDestroyed()) return;
           vestirEdificios(t);
+          t.show = !ocultan.current.propios && !ocultan.current.comparando;
           edificiosCesium.current = v!.scene.primitives.add(t);
         }).catch(() => {});
       }
@@ -545,7 +556,7 @@ export default function Globo(props: Props) {
           if (!vivo || viewer.isDestroyed()) return;
           const capaImagen = viewer.imageryLayers.addImageryProvider(proveedor);
           capaImagen.alpha = 0.85; // semitransparente: se lee el terreno debajo
-          capaImagen.show = !apagadasRef.current[capa.id];
+          capaImagen.show = !apagadasRef.current[capa.id] && !ocultan.current.comparando;
           propias.set(capa.id, capaImagen);
           imagenes.current.set(capa.id, capaImagen);
           viewer.scene.requestRender();
@@ -728,7 +739,7 @@ export default function Globo(props: Props) {
   useEffect(() => {
     if (!viewer || viewer.isDestroyed()) return;
     for (const [id, lista] of grupos.current) lista.forEach((d) => { d.show = !apagadas[id]; });
-    for (const [id, capaImagen] of imagenes.current) capaImagen.show = !apagadas[id];
+    for (const [id, capaImagen] of imagenes.current) capaImagen.show = !apagadas[id] && !ocultan.current.comparando;
     if (pluma.current) pluma.current.coleccion.show = !apagadas[CAPAS_AIRE.pluma];
     setSeleccion((sel) => {
       if (sel?.tipo === "fuente" && apagadas[CAPAS_AIRE.fuentes]) return null;
@@ -903,10 +914,11 @@ export default function Globo(props: Props) {
           <Cuadra viewer={viewer} modo={modo} ranura={(!inactivo || explorando) && ranura ? ranura : null} lugar={lugar}
                   abierto={panel === "cuadra"} onAbrir={(a) => onPanel?.(a ? "cuadra" : null)}
                   onCapturar={(c) => { capturando.current = c; if (c) setSeleccion(null); }}
-                  onEdificios={(propios) => { if (edificiosCesium.current) edificiosCesium.current.show = !propios; }}
+                  onEdificios={(propios) => mostrarEdificios({ propios })}
                   inicial={enlace.punto} sinVuelo={!!enlace.vista} pedido={pedidoCuadra} />
           <Division viewer={viewer} modo={modo} ranura={(!inactivo || explorando) && ranura ? ranura : null}
-                    abierto={panel === "antes"} onAbrir={(a) => onPanel?.(a ? "antes" : null)} />
+                    abierto={panel === "antes"} onAbrir={(a) => onPanel?.(a ? "antes" : null)}
+                    onComparando={(comparando) => mostrarEdificios({ comparando })} />
         </>
       )}
       {seleccion && <Ficha s={seleccion} escenario={escenario} comunas={comunas} comunaPorCut={comunaPorCut}
@@ -1014,6 +1026,7 @@ function Ficha({ s, escenario, comunas, comunaPorCut, onCerrar, onCuadra }: {
             <small className="dato-fuente">{ind.fuente}{ind.fecha ? ` · ${ind.fecha}` : ""} · percentil frente a las comunas con
               dato ({lectura(ind)})</small>
             {ind.advertencia && <small className="dato-advertencia">{ind.advertencia}</small>}
+            <ProyectosPorAnio cut={comuna.cut} />
           </>
         );
       })()}

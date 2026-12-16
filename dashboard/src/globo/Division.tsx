@@ -1,11 +1,13 @@
 import {
-  BoundingSphere, Credit, HeadingPitchRange, type ImageryLayer, SplitDirection, UrlTemplateImageryProvider, type Viewer,
+  BoundingSphere, Cartographic, Credit, HeadingPitchRange, type ImageryLayer, Math as CMath, Rectangle,
+  SingleTileImageryProvider, SplitDirection, UrlTemplateImageryProvider, type Viewer,
 } from "cesium";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MapaConfig } from "../tipos";
-import { centro, duracion } from "./camara";
-import { AsaHoja } from "../componentes/AsaHoja";
+import { luzComuna } from "../api";
+import { AnioContraAnio } from "./AnioContraAnio";
+import { centro, duracion } from "./camara";import { AsaHoja } from "../componentes/AsaHoja";
 
 /**
  * «Antes y después»: el mapa partido por una línea que se arrastra. A la izquierda, el mosaico de un año; a la
@@ -18,7 +20,12 @@ import { AsaHoja } from "../componentes/AsaHoja";
  */
 // Desde 2018: el mosaico de 2017 no cubre Chile (el servidor responde una imagen vacía y el mapa quedaba en blanco).
 // Comprobado el 7-dic-2026 de Arica a Punta Arenas y en Rapa Nui, año por año.
-const ANIOS = [2018, 2019, 2020, 2021, 2022, 2023, 2024];
+const ANIOS_FOTOS = [2018, 2019, 2020, 2021, 2022, 2023, 2024];
+/** La luz nocturna por año (NASA Black Marble, VIIRS) está precargada desde 2012: scripts/precargar_luz.py --anios. */
+const ANIOS_LUZ = Array.from({ length: 2025 - 2012 + 1 }, (_, i) => 2012 + i);
+type Que = "fotos" | "luz";
+const ANIOS: Record<Que, number[]> = { fotos: ANIOS_FOTOS, luz: ANIOS_LUZ };
+const dentro = (anio: number, lista: number[]) => Math.min(lista[lista.length - 1], Math.max(lista[0], anio));
 const URL_EOX = "https://s2maps.eu";
 /** Con píxeles de 10 m, más cerca que esto la imagen es una mancha: al comparar, la cámara se aleja hasta aquí. */
 const DISTANCIA_UTIL = 9000; // m
@@ -38,10 +45,16 @@ interface Props {
   ranura: HTMLElement | null;
   abierto: boolean;
   onAbrir: (abierto: boolean) => void;
+  /** Avisa cuando empieza y termina la comparación, para esconder los edificios 3D de OpenStreetMap mientras dura. */
+  onComparando: (comparando: boolean) => void;
 }
 
-export function Division({ viewer, modo, ranura, abierto, onAbrir }: Props) {
+export function Division({ viewer, modo, ranura, abierto, onAbrir, onComparando }: Props) {
   const [activa, setActiva] = useState(false);
+  const [que, setQue] = useState<Que>("fotos");
+  /** Dónde mira la cámara al empezar a comparar: de ahí salen la comuna de la luz y la tabla de cifras. */
+  const [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null);
+  const [aviso, setAviso] = useState("");
   const [antes, setAntes] = useState(2018);
   const [despues, setDespues] = useState(2024);
   const [posicion, setPosicion] = useState(0.4);
@@ -50,25 +63,59 @@ export function Division({ viewer, modo, ranura, abierto, onAbrir }: Props) {
 
   useEffect(() => {
     if (!activa || !puede) return;
+    let vivo = true;
+    const corte = new AbortController();
     const capas: ImageryLayer[] = [];
-    for (const [anio, lado] of [[antes, SplitDirection.LEFT], [despues, SplitDirection.RIGHT]] as const) {
-      const capa = viewer.imageryLayers.addImageryProvider(proveedor(anio));
+    const poner = (proveedor: SingleTileImageryProvider | UrlTemplateImageryProvider, lado: SplitDirection) => {
+      const capa = viewer.imageryLayers.addImageryProvider(proveedor);
       capa.splitDirection = lado;
       capas.push(capa);
+    };
+    onComparando(true);
+    setAviso("");
+    if (que === "fotos") {
+      poner(proveedor(antes), SplitDirection.LEFT);
+      poner(proveedor(despues), SplitDirection.RIGHT);
+      viewer.scene.requestRender();
+    } else if (punto) {
+      // la luz es de una comuna: la que mira la cámara. Si falta un año, se avisa en vez de comparar a ciegas.
+      Promise.all([antes, despues].map((a) => luzComuna(punto, a, corte.signal)))
+        .then(async (rs) => {
+          const falta = rs.find((r) => !r.disponible || !r.imagen);
+          if (falta) { if (vivo) setAviso(falta.motivo ?? "No hay luz nocturna de esos años en esta comuna."); return; }
+          const provs = await Promise.all(rs.map((r) => SingleTileImageryProvider.fromUrl(r.imagen!.url, {
+            rectangle: Rectangle.fromDegrees(r.imagen!.oeste, r.imagen!.sur, r.imagen!.este, r.imagen!.norte) })));
+          if (!vivo || viewer.isDestroyed()) return;
+          poner(provs[0], SplitDirection.LEFT);
+          poner(provs[1], SplitDirection.RIGHT);
+          capas.forEach((c) => { c.alpha = 0.85; });
+          viewer.scene.requestRender();
+        })
+        .catch(() => { if (vivo) setAviso("No se pudo traer la luz nocturna. Prueba de nuevo en un rato."); });
     }
-    viewer.scene.requestRender();
     return () => {
+      vivo = false;
+      corte.abort();
+      onComparando(false);
       if (viewer.isDestroyed()) return;
       capas.forEach((c) => viewer.imageryLayers.remove(c, true));
       viewer.scene.requestRender();
     };
-  }, [viewer, activa, antes, despues, puede]);
+  }, [viewer, activa, antes, despues, puede, que, punto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!activa || viewer.isDestroyed()) return;
     viewer.scene.splitPosition = posicion;
     viewer.scene.requestRender();
   }, [viewer, activa, posicion]);
+
+  /** El punto del centro del mapa, en grados. */
+  const dondeMira = () => {
+    const c = centro(viewer);
+    if (!c) return null;
+    const g = Cartographic.fromCartesian(c);
+    return { lat: CMath.toDegrees(g.latitude), lon: CMath.toDegrees(g.longitude) };
+  };
 
   /** Si la persona está mirando una cuadra, se aleja lo justo para que la imagen de satélite se entienda. */
   const alejar = () => {
@@ -101,28 +148,54 @@ export function Division({ viewer, modo, ranura, abierto, onAbrir }: Props) {
             <p className="nota">En el modo Google 3D no se puede comparar: el mapa es una foto 3D y no admite otras imágenes encima.</p>
           ) : (
             <>
-              <p className="cuadra-titulo">¿Cómo cambió este lugar?</p>
+              <p className="cuadra-titulo">Compara dos años</p>
+              <p className="nota">Compara fotos de satélite de dos años, o la luz nocturna. Sirve para ver si aparecieron
+                barrios, bodegas o loteos. No cambia las cifras del mapa: siguen siendo las de hoy. Al comparar, una tabla
+                muestra las de la comuna en cada año.</p>
               <p className="nota">El mapa se parte en dos. Arrastra la línea blanca: a la izquierda ves un año y a la derecha, otro.</p>
+              <fieldset className="division-que">
+                <legend>Qué comparar</legend>
+                {([["fotos", "Fotos de satélite", "2018–2024"], ["luz", "Luz nocturna", "2012–2025"]] as const).map(([v, t, r]) => (
+                  <label key={v}>
+                    <input type="radio" name="division-que" value={v} checked={que === v}
+                           onChange={() => { setQue(v); setAntes((a) => dentro(a, ANIOS[v])); setDespues((a) => dentro(a, ANIOS[v])); }} />
+                    {t} <small>{r}</small>
+                  </label>
+                ))}
+              </fieldset>
               <div className="division-anios">
                 <label>Izquierda
                   <select value={antes} onChange={(e) => setAntes(Number(e.target.value))}>
-                    {ANIOS.map((a) => <option key={a} value={a}>{a}</option>)}
+                    {ANIOS[que].map((a) => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </label>
                 <label>Derecha
                   <select value={despues} onChange={(e) => setDespues(Number(e.target.value))}>
-                    {ANIOS.map((a) => <option key={a} value={a}>{a}</option>)}
+                    {ANIOS[que].map((a) => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </label>
               </div>
-              <button type="button" className="boton-secundario" onClick={() => { if (!activa) alejar(); setActiva(!activa); }}>
+              <button type="button" className="boton-secundario" onClick={() => {
+                if (!activa) { setPunto(dondeMira()); alejar(); }
+                setActiva(!activa);
+              }}>
                 {activa ? "Quitar la comparación" : "Comparar"}
               </button>
+              {activa && aviso && <p className="nota division-aviso" role="status">{aviso}</p>}
+              {activa && punto && <AnioContraAnio lat={punto.lat} lon={punto.lon} antes={antes} despues={despues} />}
+              {que === "luz" ? (
+                <>
+                  <small className="dato-advertencia">≈ La calibración del satélite cambió entre años: compara la forma,
+                    no el número exacto. Es la luz de la comuna que está al centro del mapa, promedio de 12 noches de cada año.</small>
+                  <small className="dato-fuente">NASA Black Marble (VNP46A2, VIIRS) vía NASA GIBS · datos abiertos de NASA</small>
+                </>
+              ) : (<>
               <small className="dato-advertencia">≈ Imágenes de satélite con píxeles de 10 m: se ve un barrio o una obra grande,
                 no un edificio solo; por eso el mapa se aleja al comparar. Cada una junta las mejores tomas del año; no es la
                 foto de un día.</small>
               <small className="dato-fuente"><a href={URL_EOX} target="_blank" rel="noreferrer">Sentinel-2 cloudless, de EOX</a> ·
                 contiene datos Copernicus Sentinel modificados · CC BY-NC-SA 4.0</small>
+              </>)}
             </>
           )}
         </div>

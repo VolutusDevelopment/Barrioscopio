@@ -24,7 +24,7 @@ export function Guia() {
         <li><strong>Elige un lugar.</strong> Pregunta por una comuna o toca una ciudad en el mapa.</li>
         <li><strong>Marca tu cuadra.</strong> Con «Tu cuadra» tocas un punto y ves cuánta gente vive ahí, qué proyectos hay
           y qué pasaría con un edificio nuevo.</li>
-        <li><strong>Compara y comparte.</strong> «Antes y después» muestra cómo cambió el lugar. El enlace de la página
+        <li><strong>Compara y comparte.</strong> «Antes y después» parte el mapa en dos fotos de satélite de años distintos. El enlace de la página
           guarda lo que estás mirando.</li>
       </ol>
       <button type="button" className="boton-secundario" onClick={cerrar}>Entendido</button>

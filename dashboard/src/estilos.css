@@ -619,6 +619,13 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .cuadra-botones .enlace { padding: 0; font-size: 13px; }
 .ficha-cuadra { margin-top: 10px; }
 /* El expediente del SEIA dentro de la ficha de un proyecto (globo/Expediente.tsx) */
+.ficha-por-anio { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--borde); }
+.ficha-por-anio h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--texto-2); text-transform: none; }
+.por-anio-barras { list-style: none; margin: 6px 0 0; padding: 0; height: 56px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--borde); }
+.por-anio-barras li { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.por-anio-barra { display: block; width: 100%; min-height: 1px; background: var(--acento); border-radius: 2px 2px 0 0; }
+.por-anio-barra[data-n="0"] { background: transparent; }
+.por-anio-eje { display: flex; justify-content: space-between; font-size: 11px; color: var(--texto-2); margin: 2px 0 6px; }
 .ficha-expediente { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--borde); }
 .ficha-expediente h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--texto-2); text-transform: none; }
 .ficha-expediente .globo-lista { margin-top: 2px; }
@@ -1131,3 +1138,17 @@ button.hilo-evento { border: 0; font-family: inherit; cursor: pointer; }
 .fallo-app h1 { margin: 0; font-size: 20px; }
 .fallo-app p { margin: 0; color: var(--texto-2); }
 .fallo-app-boton { justify-self: center; padding: 10px 20px; border: 0; border-radius: var(--r-interno); background: var(--acento); color: var(--fondo); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* «Antes y después»: qué comparar y la tabla «año contra año» (#167, dashboard/src/globo/Division.tsx y AnioContraAnio.tsx) */
+.division-que { border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.division-que legend { font-size: 12px; color: var(--texto-2); margin-bottom: 4px; padding: 0; }
+.division-que label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.division-que small { color: var(--texto-2); }
+.division-aviso { color: var(--texto); }
+.anio-contra-anio { margin: 10px 0 6px; padding-top: 10px; border-top: 1px solid var(--borde); }
+.anio-contra-anio h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--texto-2); text-transform: none; }
+.anio-contra-anio table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.anio-contra-anio th, .anio-contra-anio td { padding: 4px 0; border-bottom: 1px solid var(--borde); text-align: right; vertical-align: top; }
+.anio-contra-anio th[scope="row"] { text-align: left; font-weight: 500; padding-right: 8px; }
+.anio-contra-anio thead th { font-weight: 600; color: var(--texto-2); }
+.anio-contra-anio td small { display: block; font-size: 11px; color: var(--texto-2); }

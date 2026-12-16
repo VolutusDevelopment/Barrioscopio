@@ -409,6 +409,42 @@ PATHS: dict[str, dict[str, Any]] = {
         mcp="comparar_comunas", errores=(),
         parametros=[_q("comuna", _s(), "Una comuna (devuelve su región).", ejemplo="Mejillones"),
                     _q("region", _s(), "Código CUT de región (`02`) o `todas`.")])},
+    "/api/comunas/proyectos": {"get": _op(
+        "Comunas y métricas", "Proyectos de una comuna por año",
+        "Cuántos proyectos de la comuna ingresaron al SEIA cada año (fecha de presentación, no de construcción), de "
+        "la precarga. `disponible` es false si la comuna no está precargada.",
+        _json(_obj({"disponible": {"type": "boolean"}, "motivo": _s(), "cut": _s(), "comuna": _s(),
+                    "total": {"type": "integer"}, "sin_fecha": {"type": "integer"}, "fecha": _s(),
+                    "por_anio": {"type": "object", "description": "Año de ingreso ▶ cuántos."},
+                    "fuente": _ref("Fuente")})),
+        errores=(), parametros=[_q("cut", _s(), "Código CUT de la comuna.", ejemplo="05602")])},
+    "/api/comunas/luz": {"get": _op(
+        "Comunas y métricas", "Luz nocturna de una comuna por año",
+        "La radiancia nocturna media (NASA Black Marble, VIIRS) de la comuna y de su región en cada año precargado, "
+        "de 2012 en adelante. Con `anio`, también la imagen de ese año (data URL del PNG y su rectángulo), para "
+        "compararla en «Antes y después». La calibración de VIIRS cambió entre años: es aproximado.",
+        _json(_obj({"disponible": {"type": "boolean"}, "motivo": _s(), "cut": _s(), "comuna": _s(), "fuente": _s(),
+                    "unidad": _s(), "certeza": _s(), "nota": _s(),
+                    "anios": {"type": "object", "description": "Año ▶ {comuna, region, noches}."},
+                    "imagen": {"type": ["object", "null"], "description": "{anio, url, oeste, sur, este, norte, "
+                                                                          "unidad, tope, leyenda}."}})),
+        errores=(), parametros=[_q("cut", _s(), "Código CUT de la comuna.", ejemplo="05602"),
+                                _q("lat", _n(), "Latitud: sin `cut`, la comuna que contiene el punto."),
+                                _q("lon", _n(), "Longitud."), _q("anio", _n(), "Año de la imagen (2012 en adelante).")])},
+    "/api/comunas/anios": {"get": _op(
+        "Comunas y métricas", "Una comuna en dos años",
+        "Personas (del censo más cercano a cada año: 2017 o 2024), proyectos ingresados al SEIA hasta cada año y luz "
+        "nocturna media, para la tabla «año contra año» de «Antes y después». Una celda sin dato va como null.",
+        _json(_obj({"disponible": {"type": "boolean"}, "motivo": _s(), "cut": _s(), "comuna": _s(),
+                    "anios": _lista({"type": "integer"}), "aviso": _s(),
+                    "filas": _lista(_obj({"id": _s(), "nombre": _s(), "certeza": _s(), "unidad": _s(), "fuente": _s(),
+                                          "nota": _s(), "valores": _lista({"type": ["number", "null"]}),
+                                          "detalle": _lista(_s())}))})),
+        errores=(400,), parametros=[_q("antes", _n(), "Primer año.", ejemplo="2018"),
+                                    _q("despues", _n(), "Segundo año.", ejemplo="2024"),
+                                    _q("cut", _s(), "Código CUT de la comuna."),
+                                    _q("lat", _n(), "Latitud: sin `cut`, la comuna que contiene el punto."),
+                                    _q("lon", _n(), "Longitud.")])},
     "/api/clima": {"get": _op(
         "Comunas y métricas", "Pronóstico del tiempo por comuna",
         "Pronóstico diario de 7 días (lluvia, temperatura, ráfagas, nieve, UV y estado del cielo) en el lugar poblado "
