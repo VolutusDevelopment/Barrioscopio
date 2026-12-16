@@ -17,7 +17,8 @@ import { Conversacion } from "./componentes/Conversacion";
 import { FichaVista } from "./componentes/FichaVista";
 import { Guia } from "./componentes/Guia";
 import { Donar } from "./componentes/Donar";
-import { Inicio, Perfiles, Sugerencias, type CasoMapa } from "./componentes/Inicio";
+import { Inicio, Perfiles } from "./componentes/Inicio";
+import { MiUbicacion } from "./componentes/MiUbicacion";
 import { LeyendaMapa } from "./componentes/LeyendaMapa";
 import { Mapa } from "./componentes/Mapa";
 import { PromesaVista, ProyectosVista } from "./componentes/Proyectos";
@@ -271,13 +272,6 @@ export function App() {
   };
 
   /** Abre el reporte conjunto (todos los lugares listos, o los nombrados) y pide su resumen si hace falta. */
-  /** Una tarjeta de la portada que se abre en el mapa: «Tu cuadra» en un punto concreto, o las comunas pintadas. */
-  const abrirCasoMapa = (c: CasoMapa) => {
-    setVerMapa(true);
-    setPanelGlobo(c.clase);
-    if (c.clase === "cuadra") setPedidoCuadra({ lat: c.lat, lon: c.lon, nombre: c.nombre, primero: c.primero, pintar: c.pintar, n: Date.now() });
-    else setPedidoComunas({ comuna: c.comuna, indicador: c.indicador, n: Date.now() });
-  };
 
   const abrirConjunto = (nombres: string[] = []): FilaConjunto[] => {
     const lista = inv.actual();
@@ -579,16 +573,15 @@ export function App() {
                 <>
                   <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
                   {/* una tarjeta es una consulta completa: se investiga al tiro y AnIA la acompaña (#169) */}
-                  <Sugerencias salud={salud}
-                               onConsulta={(x) => agente.consultar(`Estoy en ${x.lugar}. ${x.pregunta}`,
-                                                                   { ...x, perfil: x.perfil || perfil, origen: "pantalla" })}
-                               onMapa={sinGlobo ? undefined : abrirCasoMapa} />
+                  {/* sin casos de ejemplo: un toque y se investiga el barrio de la persona, con AnIA al lado (#149) */}
+                  <MiUbicacion onLugar={(lugar) => agente.consultar(`Estoy en ${lugar}. ¿Qué pasa en mi barrio?`,
+                    { lugar, pregunta: `¿Qué pasa en ${lugar}?`, perfil, lente: "", origen: "pantalla" })} />
                   <Donar salud={salud} />
                 </>
               )}
             </section>
           ) : (
-            <Inicio salud={salud} reconectando={sinApi ? RECONECTANDO : ""} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar} onMapa={sinGlobo ? undefined : abrirCasoMapa}
+            <Inicio salud={salud} reconectando={sinApi ? RECONECTANDO : ""} inicial={semilla} sinAgente={sinAgente} onBuscar={buscar}
                     onBorrador={(c) => { borrador.current = c; }} />
           )}
         </main>

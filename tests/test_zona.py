@@ -445,3 +445,17 @@ def test_noticias_repetidas_se_agrupan():
     hechos.append(Hecho("Quema en Puente Los Morros.", "2026-04-25", "residuos", "radar"))
     agrupados = investigar._agrupar(hechos)
     assert len(agrupados) == 2 and len(agrupados[0].referencias) == 4 and agrupados[0].texto.startswith("Incendio")
+
+
+def test_direccion_de_para_usar_mi_ubicacion(monkeypatch):
+    """#149: «Usar mi ubicación» escribe «calle número, comuna»; sin Nominatim, la comuna; fuera de Chile, error."""
+    monkeypatch.setattr(recolectar, "_osm", lambda *a, **k: {"address": {"road": "Avenida Grecia", "house_number": "1200"}})
+    d = recolectar.direccion_de(-23.103, -70.445)
+    assert d == {"texto": "Avenida Grecia 1200, Mejillones", "comuna": "Mejillones"}
+
+    def cae(*a, **k):
+        raise ServiceError("nominatim", "caído")
+    monkeypatch.setattr(recolectar, "_osm", cae)
+    assert recolectar.direccion_de(-23.103, -70.445)["texto"] == "Mejillones"
+    with pytest.raises(ValueError):
+        recolectar.direccion_de(-12.0, -77.0)  # Lima

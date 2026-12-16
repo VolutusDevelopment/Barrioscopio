@@ -86,7 +86,7 @@ from starlette.routing import Route
 from hif import config, consultas, llaves
 from hif.zona import (actuar, afectacion, alturas, api_consultas, api_v1, cerebros, clima, comparar, comunas, contrato, cuadra,
                       edificios, hallazgos, herramientas, interpretar, investigar, lentes, llm, metodo, metricas, norma,
-                      noticias, openapi, paginas, plan, publico, salud_datos, simular, voz)
+                      noticias, openapi, paginas, plan, publico, recolectar, salud_datos, simular, voz)
 
 log = logging.getLogger("hif.zona.api")
 
@@ -293,6 +293,18 @@ async def cuadra_ruta(request: Request) -> JSONResponse:
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
     return JSONResponse(await run_in_threadpool(cuadra.resumen, lat, lon, radio))
+
+
+async def lugar_inverso(request: Request) -> JSONResponse:
+    """«Usar mi ubicación» (#149): el punto del navegador ▶ {texto: «calle número, comuna», comuna}."""
+    if publico.limitado(request, "cuadra", VECES_CUADRA):
+        return _demasiadas()
+    q = request.query_params
+    try:
+        lat, lon, _ = cuadra.validar(q.get("lat"), q.get("lon"), 100)
+        return JSONResponse(await run_in_threadpool(recolectar.direccion_de, lat, lon))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
 
 
 async def cuadra_edificios(request: Request) -> JSONResponse:
@@ -678,6 +690,7 @@ app = FastAPI(title="Lo que viene · API", version=openapi.VERSION, openapi_url=
     Route("/api/comunas/anios", comunas_anios_ruta),
     Route("/api/clima", clima_ruta),
     Route("/api/cuadra", cuadra_ruta),
+    Route("/api/lugar/inverso", lugar_inverso),
     Route("/api/cuadra/edificios", cuadra_edificios),
     Route("/api/cuadra/alturas", cuadra_alturas),
     Route("/api/cuadra/norma", cuadra_norma),
