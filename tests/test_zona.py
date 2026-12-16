@@ -211,6 +211,9 @@ def test_tema_de_no_confunde_palabras():
     ("¿Me hacen la tasación de mi casa?", "fuera_de_alcance"),
     ("¿Mi sector se inunda?", "riesgos_y_alertas"),
     ("¿Cuántos pisos pueden hacer al lado?", "que_se_puede_construir"),
+    # #149: el aire caía en «general» sin IA (y en «qué se va a construir» con IA)
+    ("¿Cómo afectan al aire de Mejillones las chimeneas que hay en la bahía?", "riesgos_y_alertas"),
+    ("¿Hay malos olores o polvo por la termoeléctrica?", "riesgos_y_alertas"),
 ])
 def test_clasificar_por_reglas(pregunta, tipo):
     assert clasificar.por_reglas(pregunta).tipo == tipo
@@ -223,6 +226,16 @@ def test_clasificar_con_ia_valida_el_json(monkeypatch):
     c = clasificar.clasificar("¿Qué pasa en Buin?", "", "")
     assert (c.tipo, c.perfil, c.lugar) == ("general", "vivo_aqui", "Buin")
     assert clasificar.clasificar("¿Qué pasa?", "Buin", "construyo").perfil == "construyo"  # el perfil elegido manda
+
+
+def test_el_tema_elegido_a_mano_manda(monkeypatch):
+    """#149: la persona corrige con un toque lo que entendió el motor; «fuera de alcance» no se puede elegir."""
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    c = clasificar.clasificar("¿Qué van a construir en Buin?", "Buin", tipo="riesgos_y_alertas")
+    assert (c.tipo, c.horizonte) == ("riesgos_y_alertas", "hoy")
+    assert clasificar.clasificar("¿Qué pasa en Buin?", "Buin", tipo="que_viene").horizonte == "futuro"
+    assert clasificar.clasificar("¿Qué van a construir?", "Buin", tipo="fuera_de_alcance").tipo == "que_viene"
+    assert clasificar.clasificar("¿Qué van a construir?", "Buin", tipo="inventado").tipo == "que_viene"
 
 
 def test_clasificar_sin_ia_usa_reglas(monkeypatch):

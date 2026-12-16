@@ -143,7 +143,14 @@ async def salud(_: Request) -> JSONResponse:
                          "investigador": cerebros.disponible(),  # qué modelo mueve el agente: claude, mistral o ""
                          "modelo": llm.MODELO, "modelo_rapido": llm.MODELO_RAPIDO,
                          "tipos": plan.NOMBRES, "perfiles": plan.PERFILES, "lentes": lentes.LENTES,
-                         "precargas": lentes.precargas(), "estados": herramientas.ESTADOS, "ejemplos": EJEMPLOS})
+                         "precargas": lentes.precargas(), "completas": _comunas_completas(), "estados": herramientas.ESTADOS, "ejemplos": EJEMPLOS})
+
+
+def _comunas_completas() -> list[str]:
+    """Las comunas con datos completos (#149, para el autocompletado del lugar): las cuatro lentes de la demo, las
+    capitales regionales y el Gran Santiago (#133, #148). El resto de las 345 tiene la precarga básica."""
+    from hif.lentes.capitales import CAPITALES, GRAN_SANTIAGO
+    return sorted({*lentes.LENTE_DE_PRECARGA, *CAPITALES, *GRAN_SANTIAGO} & set(lentes.precargas()))
 
 
 async def investigar_ruta(request: Request) -> StreamingResponse | JSONResponse:
@@ -162,6 +169,7 @@ async def investigar_ruta(request: Request) -> StreamingResponse | JSONResponse:
     lugar = str(cuerpo.get("lugar") or "").strip()[:200]
     perfil = str(cuerpo.get("perfil") or "").strip()
     lente = str(cuerpo.get("lente") or "").strip()
+    tipo = str(cuerpo.get("tipo") or "").strip()  # el tema corregido con un toque (#149)
     if not pregunta:
         if cupo:
             cupo.devolver()
@@ -170,7 +178,7 @@ async def investigar_ruta(request: Request) -> StreamingResponse | JSONResponse:
     def eventos():
         con_reporte = False
         try:
-            for e in investigar.investigar(pregunta, lugar, perfil, lente=lente):
+            for e in investigar.investigar(pregunta, lugar, perfil, lente=lente, **({"tipo": tipo} if tipo else {})):
                 con_reporte = con_reporte or e.get("evento") == "ficha"
                 yield _linea(e)
         except Exception as exc:  # noqa: BLE001  (el error llega a la pantalla como evento)

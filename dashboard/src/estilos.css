@@ -195,7 +195,21 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .caja-lugar:focus-within { box-shadow: 0 0 0 2px var(--acento-borde); color: var(--texto); }
 .caja-lugar svg { flex: none; }
 .caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }
-@media (pointer: coarse) { .caja-lugar input { font-size: 16px; } } /* 16 px o más: Safari de iPhone no amplía la página al tocarlo */
+@media (pointer: coarse) { .caja-lugar input { font-size: 16px; } }
+/* #149: el lugar con sugerencias de comunas (las de datos completos primero) */
+.campo-lugar { position: relative; display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.campo-lugar input { flex: 1; min-width: 0; }
+.lugar-sugerencias { position: absolute; z-index: 20; top: calc(100% + 10px); left: -30px; min-width: calc(100% + 42px); max-width: 320px;
+  margin: 0; padding: 4px; list-style: none; border-radius: 12px; background: var(--superficie); border: 1px solid var(--borde);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
+.lugar-sugerencias li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 8px;
+  font-size: 14px; color: var(--texto); cursor: pointer; }
+.lugar-sugerencias li small { font-size: 11.5px; color: var(--texto-2); white-space: nowrap; }
+.lugar-sugerencias li.activa, .lugar-sugerencias li:hover { background: var(--superficie-2); }
+.pestana-agregar .campo-lugar { flex: none; }
+.pestana-agregar .lugar-sugerencias { left: -12px; top: calc(100% + 8px); min-width: 240px; font-weight: 400; }
+.lugar-nivel { flex: none; font-size: 11px; color: var(--texto-2); white-space: nowrap; }
+.lugar-nivel.lugar-completo { color: var(--bueno); } /* 16 px o más: Safari de iPhone no amplía la página al tocarlo */
 .enviar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--texto); color: var(--superficie); cursor: pointer; }
 .enviar:disabled, .enviar.enviar-falta { background: var(--neutro-suave); color: var(--texto-2); cursor: default; }
 @media (hover: hover) { .enviar:not(:disabled, .enviar-falta):hover { background: var(--acento); color: var(--sobre-acento); } }
@@ -266,6 +280,24 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .barra-lugar { font-weight: 600; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
 .barra-perfil { flex: none; font-size: 12.5px; padding: 2px 10px; border-radius: 999px; background: var(--acento-suave); color: var(--acento); font-weight: 600; }
 .barra-pregunta { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--texto-2); }
+/* #149: la barra se toca para ver la pregunta entera y cambiarla */
+.barra-editar { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 999px; }
+.barra-lapiz { flex: none; color: var(--texto-2); }
+@media (hover: hover) { .barra-editar:hover .barra-lapiz, .barra-editar:hover .barra-pregunta { color: var(--texto); } }
+.editar-consulta { align-self: stretch; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px;
+  background: var(--superficie); box-shadow: var(--sombra-flotante); animation: aparecer 200ms var(--ease-out) both; }
+.editar-consulta .caja-texto { border: 1px solid var(--borde); border-radius: 12px; padding: 8px 10px; }
+.editar-consulta .caja-lugar { flex: none; align-self: stretch; }
+.editar-consulta .perfiles { justify-content: flex-start; }
+.editar-consulta .perfiles-etiqueta { width: auto; margin: 0 2px 0 0; }
+.barra-arriba:has(.editar-consulta) { z-index: 8; } /* sobre los botones del globo (Capas, Comunas…) */
+.editar-acciones { display: flex; justify-content: flex-end; gap: 8px; }
+.boton-principal { font-size: 14px; font-weight: 600; color: var(--sobre-acento); background: var(--acento); border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.boton-principal:disabled { opacity: .45; cursor: default; }
+/* #149: al final del reporte, otra pregunta del mismo lugar */
+.seguir { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--borde); display: flex; flex-direction: column; gap: 8px; }
+.caja-seguir { display: flex; align-items: flex-end; gap: 8px; }
+.caja-seguir .caja-texto { flex: 1; }
 /* tablets y ventanas chicas (761–1024 px, #212): el panel se angosta a 300–330 px y el perfil se esconde,
    para que el lugar y la pregunta no queden apretados entre el borde y el panel */
 @media (min-width: 761px) and (max-width: 1024px) {
@@ -325,6 +357,20 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .fuente-sin_dato .fuente-icono { color: var(--aviso); }
 .fuente-error .fuente-icono { color: var(--serio); }
 .fuente-en_curso .fuente-icono::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--acento); animation: latido 1s ease-in-out infinite; }
+/* #149: mientras se investiga, una barra y una línea por tema; las fuentes con su nombre técnico, plegadas */
+.avance-fuentes { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; }
+.avance-barra { height: 4px; border-radius: 2px; background: var(--borde); overflow: hidden; }
+.avance-barra > span { display: block; height: 100%; background: var(--texto); border-radius: 2px; transition: width 300ms var(--ease-out); }
+.temas-fuentes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.tema-fuente { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: baseline; font-size: 13px; }
+.tema-fuente.tema-listo .fuente-icono { color: var(--bueno); }
+.tema-fuente:not(.tema-listo) .fuente-icono::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--acento); animation: latido 1s ease-in-out infinite; }
+.avance-fuentes .fuentes { margin-top: 2px; }
+.boton-texto { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--texto-2); font: inherit; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+@media (hover: hover) { .boton-texto:hover { color: var(--texto); } }
+.tema-opciones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.tema-opciones .perfiles-etiqueta { width: 100%; }
+.tema-opciones .chip { height: 30px; font-size: 13px; padding: 0 12px; }
 
 /* abrir y cerrar: alto con grid 0fr → 1fr (la única excepción a «solo transform y opacidad») */
 .desplegable { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms var(--ease-out), opacity 200ms ease-out; }
@@ -1031,7 +1077,7 @@ button.hilo-evento { border: 0; font-family: inherit; cursor: pointer; }
   .barra-arriba { top: 8px; left: 8px; right: 8px; gap: 6px; max-width: none; }
   .barra-consulta { gap: 4px; padding: 4px 4px 4px 12px; }
   .barra-lugar { flex: 1; min-width: 0; max-width: none; }
-  .barra-pregunta { display: none; } /* está entera en el reporte */
+  .barra-pregunta { display: none; } /* está entera al tocar la barra (#149) */
   .boton-nueva, .boton-otro { width: 40px; height: 40px; padding: 0; justify-content: center; }
   .boton-nueva span, .boton-otro span { display: none; }
   .pestanas { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }

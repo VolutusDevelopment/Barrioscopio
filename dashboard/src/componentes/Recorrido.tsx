@@ -29,6 +29,92 @@ function resumen(n: number, s: Estado): string {
 const ICONO: Record<Fuente["estado"], string> = { en_curso: "", ok: "✓", sin_dato: "?", error: "✕" };
 const ETIQUETA: Record<Fuente["estado"], string> = { en_curso: "consultando", ok: "con datos", sin_dato: "sin datos", error: "no respondió" };
 
+/** Cada fuente, en el tema que la persona entiende (#149): los nombres técnicos («GeoIDE MINVU», «SIGEX») quedan
+ *  dentro de «Ver las N fuentes». Lo que no está aquí va a «Otras fuentes». */
+const TEMAS: { id: string; nombre: string; ids: string[] }[] = [
+  { id: "suelo", nombre: "Qué se puede construir", ids: ["plan_comunal", "plan_intercomunal", "plan_web", "patrimonio"] },
+  { id: "proyectos", nombre: "Proyectos y obras", ids: ["permisos", "precarga", "seia_web", "mineria"] },
+  { id: "riesgos", nombre: "Riesgos naturales", ids: ["riesgo", "relaves", "tsunami", "volcan", "quebradas"] },
+  { id: "agua", nombre: "Agua", ids: ["agua"] },
+  { id: "aire", nombre: "Aire y ruido", ids: ["contaminacion", "emisiones"] },
+  { id: "barrio", nombre: "El barrio y la comuna", ids: ["servicios", "comuna", "aereo", "sol", "avisos", "lente"] },
+  { id: "prensa", nombre: "Noticias", ids: ["noticias", "radar", "pista"] },
+];
+
+export function temasDeFuentes(fuentes: Fuente[]) {
+  const usados = new Set<string>();
+  const grupos = TEMAS.map((t) => {
+    const fs = fuentes.filter((f) => t.ids.includes(f.id));
+    fs.forEach((f) => usados.add(f.id));
+    return { ...t, fuentes: fs };
+  });
+  grupos.push({ id: "otras", nombre: "Otras fuentes", ids: [], fuentes: fuentes.filter((f) => !usados.has(f.id)) });
+  return grupos.filter((g) => g.fuentes.length > 0).map((g) => ({
+    id: g.id, nombre: g.nombre, total: g.fuentes.length,
+    listas: g.fuentes.filter((f) => f.estado !== "en_curso").length,
+    conDatos: g.fuentes.filter((f) => f.estado === "ok").length,
+  }));
+}
+
+/** «10 de 17 fuentes», una barra y una línea por tema; las 17 con su nombre técnico, plegadas. */
+function AvanceFuentes({ fuentes }: { fuentes: Fuente[] }) {
+  const [todas, setTodas] = useState(false);
+  const listas = fuentes.filter((f) => f.estado !== "en_curso").length;
+  return (
+    <div className="avance-fuentes">
+      <div className="avance-barra" role="progressbar" aria-label="Fuentes revisadas"
+           aria-valuemin={0} aria-valuemax={fuentes.length} aria-valuenow={listas}>
+        <span style={{ width: `${fuentes.length ? (listas / fuentes.length) * 100 : 0}%` }} />
+      </div>
+      <ul className="temas-fuentes" aria-live="polite">
+        {temasDeFuentes(fuentes).map((t) => {
+          const listo = t.listas === t.total;
+          return (
+            <li key={t.id} className={listo ? "tema-fuente tema-listo" : "tema-fuente"}>
+              <span className="fuente-icono" aria-hidden>{listo ? "✓" : ""}</span>
+              <span className="fuente-nombre">{t.nombre}</span>
+              <span className="fuente-estado">
+                {!listo ? "revisando…" : t.conDatos ? `${t.conDatos} con datos` : "sin datos aquí"}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="boton-texto" aria-expanded={todas} onClick={() => setTodas(!todas)}>
+        {todas ? "Ocultar las fuentes" : `Ver las ${fuentes.length} fuentes`}
+      </button>
+      {todas && <Fuentes fuentes={fuentes} />}
+    </div>
+  );
+}
+
+/** «Entendimos: Qué se va a construir». Si el motor se equivocó, la persona elige el tema y se investiga de nuevo. */
+function TemaEntendido({ s, tipos, onTipo }: { s: Estado; tipos?: Record<string, string>; onTipo?: (t: string) => void }) {
+  const [cambiando, setCambiando] = useState(false);
+  const c = s.clasificacion;
+  if (!c) return null;
+  const opciones = Object.entries(tipos ?? {}).filter(([id]) => id !== "fuera_de_alcance" && id !== c.tipo);
+  return (
+    <div className="tema-entendido">
+      <p className="paso-detalle">
+        Entendimos: <strong>{c.tipo_nombre}</strong> · {c.perfil_nombre}
+        {onTipo && opciones.length > 0 && !cambiando && (
+          <> <button type="button" className="boton-texto" onClick={() => setCambiando(true)}>¿No es eso? Cambiar</button></>
+        )}
+      </p>
+      {cambiando && onTipo && (
+        <div className="tema-opciones" role="group" aria-label="¿Sobre qué es tu pregunta?">
+          <span className="perfiles-etiqueta">¿Sobre qué es tu pregunta?</span>
+          {opciones.map(([id, nombre]) => (
+            <button key={id} type="button" className="chip" onClick={() => { setCambiando(false); onTipo(id); }}>{nombre}</button>
+          ))}
+          <button type="button" className="boton-texto" onClick={() => setCambiando(false)}>Cancelar</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Fuentes({ fuentes }: { fuentes: Fuente[] }) {
   return (
     <ul className="fuentes" aria-live="polite">
@@ -57,10 +143,13 @@ interface Props {
   s: Estado;
   /** La aclaración (lugar o perfil) va dentro del paso 1, donde se identificó la consulta. */
   aclaracion?: ReactNode;
+  /** Los temas del motor y qué hacer si la persona corrige el que entendió (se investiga de nuevo con ese tema). */
+  tipos?: Record<string, string>;
+  onTipo?: (tipo: string) => void;
 }
 
 /** Los 4 pasos de la investigación. Mientras corre se ven abiertos; al terminar se pliegan en una línea. */
-export function Recorrido({ s, aclaracion }: Props) {
+export function Recorrido({ s, aclaracion, tipos, onTipo }: Props) {
   const corriendo = s.fase === "corriendo";
   const terminado = s.fase === "listo" && !s.fuera && !s.aclaracion?.bloquea;
   const [abierto, setAbierto] = useState(true);
@@ -74,13 +163,14 @@ export function Recorrido({ s, aclaracion }: Props) {
       {PASOS.map((nombre, i) => {
         const n = i + 1;
         const estado = estadoPaso(n, s);
-        const detalle = estado === "pendiente" ? "" : resumen(n, s) || (estado === "activa" ? "en curso…" : estado === "omitida" ? "no aplica" : "");
+        const detalle = estado === "pendiente" || (n === 1 && s.clasificacion) ? "" : resumen(n, s) || (estado === "activa" ? "en curso…" : estado === "omitida" ? "no aplica" : "");
         return (
           <li key={n} className={`paso paso-${estado}`} aria-current={estado === "activa" ? "step" : undefined}>
             <span className="paso-marca" aria-hidden>{estado === "lista" ? "✓" : estado === "fallida" ? "!" : ""}</span>
             <div className="paso-cuerpo">
               <p className="paso-titulo">{nombre}</p>
               {detalle && <p className="paso-detalle">{detalle}</p>}
+              {n === 1 && estado !== "pendiente" && <TemaEntendido s={s} tipos={tipos} onTipo={onTipo} />}
               {n === 1 && s.clasificacion && (
                 <Desplegable abierto={estado === "activa" || !corriendo || !!aclaracion}>
                   <p className="paso-motivo">
@@ -92,7 +182,7 @@ export function Recorrido({ s, aclaracion }: Props) {
               {n === 1 && aclaracion}
               {n === 2 && fuentes.length > 0 && (
                 <Desplegable abierto={estado === "activa" || !corriendo}>
-                  <Fuentes fuentes={fuentes} />
+                  <AvanceFuentes fuentes={fuentes} />
                 </Desplegable>
               )}
             </div>

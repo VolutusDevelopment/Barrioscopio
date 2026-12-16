@@ -34,6 +34,8 @@ import {
 import { textoCuadraAgente } from "./cuadra";
 import { INICIAL, type Estado } from "./estado";
 import { useArrastreHoja, type AltoHoja } from "./hoja";
+import { comunaDe, comunasDe } from "./lugares";
+import { SeguirPreguntando } from "./componentes/SeguirConsulta";
 import {
   CONJUNTO, conReporte, etiquetaLugar, hallazgosDe, MAX_EN_CURSO, mismoLugar, puestoEnFila, terminada, useInvestigaciones,
   type Investigacion, type Investigaciones,
@@ -480,8 +482,17 @@ export function App() {
   // los otros lugares, como pines en el globo; en el reporte conjunto, la cámara los encuadra a todos
   const pines = useMemo(() => inv.lista.filter((x) => x.id !== inv.foco && x.s.lugar).map((x) => (
     { id: x.id, nombre: etiquetaLugar(x), lat: x.s.lugar!.lat, lon: x.s.lugar!.lon, listo: conReporte(x.s) })), [inv.lista, inv.foco]);
-  const encuadre = useMemo(() => (enConjunto ? pines.filter((p) => filas.some((f) => f.id === p.id)) : undefined),
-                            [enConjunto, pines, filas]);
+  // #149: mientras el motor ubica el lugar, el globo ya va a la comuna escrita (la de la caja o la que nombra la
+  // pregunta). Cuando llega el lugar de verdad, el globo vuela a él como siempre.
+  const comunas = useMemo(() => comunasDe(salud), [salud]);
+  const provisional = useMemo(() => {
+    if (enInicio || enConjunto || s.lugar || !consulta) return undefined;
+    const c = comunaDe(comunas, consulta.lugar) ?? (consulta.lugar ? undefined : comunaDe(comunas, consulta.pregunta));
+    return c?.lat != null && c.lon != null ? { lat: c.lat, lon: c.lon } : undefined;
+  }, [enInicio, enConjunto, s.lugar, consulta, comunas]);
+  const encuadre = useMemo(() => (enConjunto ? pines.filter((p) => filas.some((f) => f.id === p.id))
+                                  : provisional ? [provisional] : undefined),
+                            [enConjunto, pines, filas, provisional]);
 
   const hayPluma = !!s.afectacion?.fuentes.length;
   const apagadas = useMemo(() => ({
@@ -587,7 +598,8 @@ export function App() {
                          perfil={enConjunto ? undefined : s.clasificacion?.perfil_nombre ?? perfilNombre}
                          investigaciones={inv.lista} foco={inv.foco}
                          onFoco={(f) => (f === CONJUNTO ? abrirConjunto() : enfocarLugar(f))}
-                         onQuitar={inv.quitar} onAgregar={agregarLugar} onNueva={nuevaConsulta} />
+                         onQuitar={inv.quitar} onAgregar={agregarLugar} onNueva={nuevaConsulta} salud={salud}
+                         onEditar={actual ? (c) => { setPanel(true); inv.relanzar(actual.id, c); } : undefined} />
 
           <aside className={panel ? "panel abierto" : "panel"} aria-label="Lo que encontramos">
             <button type="button" className="panel-asa" aria-expanded={panel} {...arrastre.asa}
@@ -628,7 +640,8 @@ export function App() {
                       empieza apenas termine uno de los {MAX_EN_CURSO} lugares que se están revisando.
                     </p>
                   )}
-                  <Recorrido s={s} aclaracion={s.aclaracion &&
+                  <Recorrido s={s} tipos={salud?.tipos} onTipo={actual ? (tipo) => inv.relanzar(actual.id, { tipo }) : undefined}
+                    aclaracion={s.aclaracion &&
                     <AclaracionVista a={s.aclaracion} onElegir={aclarar} deshabilitado={corriendo && s.aclaracion.bloquea} />} />
                   {s.error && (
                     <div className="aviso aviso-error aviso-con-accion" role="alert">
@@ -694,6 +707,12 @@ export function App() {
                   {listoReporte && actual && !SOLO_RESPUESTA && (
                     <Actuar key={actual.id} s={s} hallazgos={hallazgosActual} pregunta={condensado.pregunta}
                             pedido={pedidoAccion?.inv === actual.id ? pedidoAccion : undefined} />
+                  )}
+                  {/* sin AnIA, otra pregunta del mismo lugar sin volver a la portada (#149); con AnIA, se le pregunta a ella */}
+                  {listoReporte && actual && !conAgente && (
+                    <SeguirPreguntando lugar={s.lugar?.nombre ?? actual.consulta.lugar}
+                                       onPreguntar={(pregunta) => buscar({ ...actual.consulta, pregunta, tipo: undefined,
+                                                                           lugar: actual.consulta.lugar || s.lugar?.nombre || "" })} />
                   )}
                 </>
               )}

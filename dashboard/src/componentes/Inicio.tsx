@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Consulta, LenteId, Salud } from "../tipos";
 import { useCrecerConTexto } from "./comun";
+import { CampoLugar } from "./CampoLugar";
 import { Donar } from "./Donar";
 import { Marca } from "./Marca";
 
@@ -169,8 +170,8 @@ export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMa
             </svg>
             <span className="sr">Lugar (opcional)</span>
             {/* sin AnIA, la pregunta ya viene escrita: lo que falta es el lugar */}
-            <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200} autoFocus={sinAgente}
-                   placeholder="Comuna o dirección (opcional)" />
+            <CampoLugar salud={salud} value={lugar} onChange={setLugar} autoFocus={sinAgente} conAviso
+                        placeholder="Comuna o dirección (opcional)" />
           </label>
           <button className={listo ? "enviar" : "enviar enviar-falta"} type="submit" aria-disabled={!listo}
                   aria-label={motivo} title={motivo} aria-describedby={falta ? "caja-falta" : undefined}>
