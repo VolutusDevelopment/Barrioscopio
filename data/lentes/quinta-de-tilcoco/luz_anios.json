@@ -1,0 +1,78 @@
+{
+ "fuente": "NASA Black Marble (VNP46A2, VIIRS Suomi NPP) vía NASA GIBS",
+ "unidad": "nW/cm²/sr",
+ "certeza": "≈",
+ "anios": {
+  "2012": {
+   "comuna": 1.66,
+   "region": 0.73,
+   "noches": 11
+  },
+  "2013": {
+   "comuna": 1.45,
+   "region": 0.66,
+   "noches": 12
+  },
+  "2014": {
+   "comuna": 1.48,
+   "region": 0.64,
+   "noches": 12
+  },
+  "2015": {
+   "comuna": 1.59,
+   "region": 0.71,
+   "noches": 12
+  },
+  "2016": {
+   "comuna": 1.54,
+   "region": 0.66,
+   "noches": 12
+  },
+  "2017": {
+   "comuna": 1.57,
+   "region": 0.64,
+   "noches": 12
+  },
+  "2018": {
+   "comuna": 1.67,
+   "region": 0.75,
+   "noches": 12
+  },
+  "2019": {
+   "comuna": 1.64,
+   "region": 0.66,
+   "noches": 12
+  },
+  "2020": {
+   "comuna": 1.93,
+   "region": 0.77,
+   "noches": 12
+  },
+  "2021": {
+   "comuna": 2.13,
+   "region": 0.79,
+   "noches": 12
+  },
+  "2022": {
+   "comuna": 2.36,
+   "region": 0.9,
+   "noches": 12
+  },
+  "2023": {
+   "comuna": 2.85,
+   "region": 1.21,
+   "noches": 12
+  },
+  "2024": {
+   "comuna": 2.73,
+   "region": 1.09,
+   "noches": 11
+  },
+  "2025": {
+   "comuna": 3.15,
+   "region": 1.17,
+   "noches": 12
+  }
+ },
+ "nota": "VIIRS cambió de calibración entre algunos años: compara la forma de la serie, no el número exacto."
+}

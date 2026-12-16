@@ -90,3 +90,11 @@ export const pixelDeComuna = (p, cut) => p.evaluate((cut) => {
   }
   return null;
 }, cut);
+
+/** Pone la cámara sobre un punto, mirando hacia abajo desde `alto` metros. */
+export const mirarA = (p, lat, lon, alto = 30000) => p.evaluate(([lat, lon, alto]) => {
+  const v = window.__globo; const g = Math.PI / 180;
+  v.camera.setView({ destination: v.scene.globe.ellipsoid.cartographicToCartesian({ longitude: lon * g, latitude: lat * g, height: alto }),
+                     orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 } });
+  v.scene.requestRender();
+}, [lat, lon, alto]);

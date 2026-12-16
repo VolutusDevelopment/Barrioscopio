@@ -398,6 +398,20 @@ export interface ProyectosComuna {
   por_anio: Record<string, number>; fuente: { fuente: string; url: string };
 }
 
+/** GET /api/comunas/luz: la luz nocturna de una comuna año por año y, con `anio`, la imagen de ese año. */
+export interface LuzComuna {
+  disponible: boolean; motivo?: string; cut: string; comuna: string; unidad: string; certeza: string; nota: string;
+  anios: Record<string, { comuna: number | null; region: number | null; noches: number }>;
+  imagen?: { anio: number; url: string; oeste: number; sur: number; este: number; norte: number } | null;
+}
+
+/** GET /api/comunas/anios: una comuna en dos años, para la tabla de «Antes y después». */
+export interface AnioContraAnio {
+  disponible: boolean; motivo?: string; cut: string; comuna: string; anios: [number, number]; aviso: string;
+  filas: { id: string; nombre: string; certeza: string; unidad?: string; fuente: string; nota?: string;
+           valores: (number | null)[]; detalle?: string[] }[];
+}
+
 export interface ExpedienteSeia {
   disponible: boolean; id: string; motivo?: string;
   url?: string; fuente?: string; certeza?: Certeza; leido?: string;

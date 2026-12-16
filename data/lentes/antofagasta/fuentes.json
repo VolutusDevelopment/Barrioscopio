@@ -104,7 +104,23 @@
    "fecha_corte": "2025-12-15",
    "certeza": "≈",
    "licencia": "Datos abiertos de NASA Earth Science: uso libre, se pide citar a NASA (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies)",
-   "limites": "Límites de comuna y región: © OpenStreetMap contribuidores (ODbL), vía Nominatim"
+   "limites": "Límites de comuna y región: © OpenStreetMap contribuidores (ODbL), vía Nominatim",
+   "anios": [
+    "2012",
+    "2013",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ]
   }
  }
 ]

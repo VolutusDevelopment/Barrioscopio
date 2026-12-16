@@ -234,6 +234,38 @@ async def comunas_proyectos_ruta(request: Request) -> JSONResponse:
     return JSONResponse(await run_in_threadpool(comunas.proyectos_por_anio, request.query_params.get("cut", "")))
 
 
+def _cut_de(request: Request) -> str:
+    """El CUT de `cut`, o el de la comuna que contiene `lat`/`lon` (lo que mira la cámara)."""
+    q = request.query_params
+    if q.get("cut"):
+        return q["cut"]
+    lat, lon = _numero(request, "lat"), _numero(request, "lon")
+    if lat is None or lon is None:
+        return ""
+    from hif.zona import lugar
+    return str((lugar.comuna_en(lat, lon) or {}).get("cut") or "")
+
+
+def _anio(request: Request, nombre: str) -> int | None:
+    v = request.query_params.get(nombre, "")
+    return int(v) if v.isdigit() and 1990 <= int(v) <= 2100 else None
+
+
+async def comunas_luz_ruta(request: Request) -> JSONResponse:
+    """Luz nocturna de una comuna año por año y, con `anio`, la imagen de ese año (#167)."""
+    cut = await run_in_threadpool(_cut_de, request)
+    return JSONResponse(await run_in_threadpool(comunas.luz_por_anio, cut, _anio(request, "anio")))
+
+
+async def comunas_anios_ruta(request: Request) -> JSONResponse:
+    """Las cifras de una comuna en dos años, para «Antes y después» (#167)."""
+    antes, despues = _anio(request, "antes"), _anio(request, "despues")
+    if antes is None or despues is None:
+        return JSONResponse({"error": "Faltan `antes` y `despues` (años)."}, status_code=400)
+    cut = await run_in_threadpool(_cut_de, request)
+    return JSONResponse(await run_in_threadpool(comunas.anio_contra_anio, cut, antes, despues))
+
+
 async def clima_ruta(request: Request) -> JSONResponse:
     return JSONResponse(await run_in_threadpool(clima.mapa))
 
@@ -634,6 +666,8 @@ app = FastAPI(title="Lo que viene · API", version=openapi.VERSION, openapi_url=
     Route("/api/mapa/config", mapa_config),
     Route("/api/comunas", comunas_ruta),
     Route("/api/comunas/proyectos", comunas_proyectos_ruta),
+    Route("/api/comunas/luz", comunas_luz_ruta),
+    Route("/api/comunas/anios", comunas_anios_ruta),
     Route("/api/clima", clima_ruta),
     Route("/api/cuadra", cuadra_ruta),
     Route("/api/cuadra/edificios", cuadra_edificios),

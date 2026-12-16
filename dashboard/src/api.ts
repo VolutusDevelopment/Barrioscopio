@@ -1,6 +1,6 @@
 import type {
   AlturasCuadra, ClimaMapa, ComunasMapa, Consulta, Cuadra, EdificiosCuadra, EntradaSimulacion, Evento, Frase, Hallazgo,
-  ExpedienteSeia, ProyectosComuna, InterpretacionCuadra, MapaConfig, NormaCuadra, Salud, Simulacion,
+  AnioContraAnio, ExpedienteSeia, LuzComuna, ProyectosComuna, InterpretacionCuadra, MapaConfig, NormaCuadra, Salud, Simulacion,
 } from "./tipos";
 
 // Prefijo de la API: "/api", que Vite pasa a la API local en Python (hif/zona/api.py).
@@ -197,6 +197,26 @@ export async function expedienteSeia(id: string, senal?: AbortSignal): Promise<E
 /** Los proyectos de una comuna por año de ingreso al SEIA (de su precarga). */
 export async function proyectosComuna(cut: string, senal?: AbortSignal): Promise<ProyectosComuna> {
   const r = await fetch(`${API}/comunas/proyectos?cut=${encodeURIComponent(cut)}`, { signal: senal });
+  if (!r.ok) throw await error(r);
+  return r.json();
+}
+
+/** Dónde: una comuna por su CUT o la que contiene un punto (lo que mira la cámara). */
+type Donde = { cut: string } | { lat: number; lon: number };
+const donde = (d: Donde): Record<string, string> => ("cut" in d ? { cut: d.cut } : { lat: String(d.lat), lon: String(d.lon) });
+
+/** La luz nocturna de una comuna año por año; con `anio`, también la imagen de ese año. */
+export async function luzComuna(d: Donde, anio?: number, senal?: AbortSignal): Promise<LuzComuna> {
+  const q = new URLSearchParams({ ...donde(d), ...(anio ? { anio: String(anio) } : {}) });
+  const r = await fetch(`${API}/comunas/luz?${q}`, { signal: senal });
+  if (!r.ok) throw await error(r);
+  return r.json();
+}
+
+/** Las cifras de una comuna en dos años (personas, proyectos, luz), para «Antes y después». */
+export async function anioContraAnio(d: Donde, antes: number, despues: number, senal?: AbortSignal): Promise<AnioContraAnio> {
+  const q = new URLSearchParams({ ...donde(d), antes: String(antes), despues: String(despues) });
+  const r = await fetch(`${API}/comunas/anios?${q}`, { signal: senal });
   if (!r.ok) throw await error(r);
   return r.json();
 }

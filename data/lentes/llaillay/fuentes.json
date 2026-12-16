@@ -81,6 +81,15 @@
   "certeza": "✔ conexiones de la comuna; ≈ proveedores (dato regional)"
  },
  {
+  "id": "areas_verdes",
+  "nombre": "OpenStreetMap · plazas y parques (extracto de Chile de Geofabrik) (https://download.geofabrik.de/south-america/chile/)",
+  "leido": "2026-12-06",
+  "archivo": "areas_verdes.geojson",
+  "registros": 36,
+  "fecha_corte": "2026-11-30",
+  "certeza": "≈"
+ },
+ {
   "id": "luz",
   "nombre": "NASA Black Marble (VNP46A2, VIIRS Suomi NPP) vía NASA GIBS (https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi, capa VIIRS_SNPP_GapFilled_BRDF_Corrected_DayNightBand_Radiance)",
   "leido": "2026-12-06",
@@ -91,16 +100,23 @@
    "fecha_corte": "2025-12-15",
    "certeza": "≈",
    "licencia": "Datos abiertos de NASA Earth Science: uso libre, se pide citar a NASA (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies)",
-   "limites": "Límites de comuna y región: © OpenStreetMap contribuidores (ODbL), vía Nominatim"
+   "limites": "Límites de comuna y región: © OpenStreetMap contribuidores (ODbL), vía Nominatim",
+   "anios": [
+    "2012",
+    "2013",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025"
+   ]
   }
- },
- {
-  "id": "areas_verdes",
-  "nombre": "OpenStreetMap · plazas y parques (extracto de Chile de Geofabrik) (https://download.geofabrik.de/south-america/chile/)",
-  "leido": "2026-12-06",
-  "archivo": "areas_verdes.geojson",
-  "registros": 36,
-  "fecha_corte": "2026-11-30",
-  "certeza": "≈"
  }
 ]

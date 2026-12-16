@@ -173,3 +173,73 @@ def proyectos_por_anio(cut: str) -> dict[str, Any]:
     return {"disponible": True, "cut": c["cut"], "comuna": c["nombre"], "total": len(lista), "por_anio": por_anio,
             "sin_fecha": len(lista) - sum(por_anio.values()), "fecha": generado,
             "fuente": {"fuente": "SEIA (precarga)", "url": "https://seia.sea.gob.cl/busqueda/buscarProyecto.php"}}
+
+
+def _carpeta(cut: str) -> tuple[dict[str, Any] | None, Path | None]:
+    """La comuna (de `recursos`) y su carpeta de precarga, o (None, None) si no se conoce."""
+    from hif.zona import recursos
+    try:
+        c = recursos.resolver(cut.strip())
+    except recursos.ComunaDesconocida:
+        return None, None
+    return c, (recursos.LENTES_DIR / str(c.get("slug") or "")) if c.get("precargada") else None
+
+
+def luz_por_anio(cut: str, anio: int | None = None) -> dict[str, Any]:
+    """La luz nocturna de la comuna año por año (luz_anios.json, de scripts/precargar_luz.py --anios). Con `anio`,
+    también la imagen de ese año como data URL y su rectángulo, para dibujarla en «Antes y después» (#167)."""
+    import base64
+    c, carpeta = _carpeta(cut)
+    if not c or not carpeta or not (carpeta / "luz_anios.json").is_file():
+        return {"disponible": False, "motivo": "La comuna no tiene la luz nocturna por año precargada."}
+    serie = json.loads((carpeta / "luz_anios.json").read_text(encoding="utf-8"))
+    salida = {"disponible": True, "cut": c["cut"], "comuna": c["nombre"], **serie}
+    if anio is not None:
+        meta, png = carpeta / f"luz_{anio}.json", carpeta / f"luz_{anio}.png"
+        if not (meta.is_file() and png.is_file()):
+            salida["imagen"] = None
+            salida["motivo"] = f"No hay luz nocturna de {anio} para {c['nombre']}."
+        else:
+            d = json.loads(meta.read_text(encoding="utf-8"))
+            salida["imagen"] = {"anio": anio, "url": "data:image/png;base64," + base64.b64encode(png.read_bytes()).decode(),
+                                **d["rectangulo"], "unidad": d["unidad"], "tope": d["tope"], "leyenda": d["rampa"]}
+    return salida
+
+
+def _censo_2017() -> dict[str, Any]:
+    ruta = CARPETA / "censo_2017.json"
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.is_file() else {}
+
+
+def anio_contra_anio(cut: str, antes: int, despues: int) -> dict[str, Any]:
+    """Las cifras de la comuna en dos años, para la tabla de «Antes y después» (#167): personas del censo más
+    cercano a cada año, proyectos ingresados al SEIA hasta cada año y la luz nocturna media. Una celda sin dato
+    va como None; la fila no se quita."""
+    c, _ = _carpeta(cut)
+    if not c:
+        return {"disponible": False, "motivo": "No se conoce esa comuna."}
+    anios = [antes, despues]
+    c17 = _censo_2017()
+    p17 = ((c17.get("comunas") or {}).get(c["cut"]) or {}).get("personas")
+    p24 = (_indice().get("comunas", {}).get(c["cut"]) or {}).get("poblacion")
+    censo = lambda a: 2017 if a <= 2020 else 2024  # noqa: E731 — el censo más cercano a cada año
+    personas = {"id": "personas", "nombre": "Personas", "certeza": "✔",
+                "valores": [p17 if censo(a) == 2017 else (int(p24) if p24 else None) for a in anios],
+                "detalle": [f"Censo {censo(a)}" for a in anios],
+                "fuente": "INE · Censo 2017 y Censo 2024"}
+    if censo(antes) == censo(despues):
+        personas["nota"] = f"Los dos años usan el mismo censo ({censo(antes)}): no hay cambio que medir."
+    proy = proyectos_por_anio(c["cut"])
+    por_anio = proy.get("por_anio") or {}
+    proyectos = {"id": "proyectos", "nombre": "Proyectos ingresados al SEIA hasta ese año", "certeza": "✔",
+                 "valores": [sum(n for y, n in por_anio.items() if int(y) <= a) if proy.get("disponible") else None
+                             for a in anios],
+                 "fuente": "SEIA (precarga)"}
+    luz = luz_por_anio(c["cut"])
+    serie = luz.get("anios") or {}
+    luz_fila = {"id": "luz", "nombre": "Luz nocturna media de la comuna", "certeza": "≈", "unidad": "nW/cm²/sr",
+                "valores": [(serie.get(str(a)) or {}).get("comuna") for a in anios],
+                "fuente": "NASA Black Marble (VIIRS)", "nota": luz.get("nota") or ""}
+    return {"disponible": True, "cut": c["cut"], "comuna": c["nombre"], "anios": anios,
+            "filas": [personas, proyectos, luz_fila],
+            "aviso": "Los censos son de 2017 y 2024, no del año de cada foto."}
