@@ -110,6 +110,9 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
   transition-timing-function: ease-out;
 }
 :is(.chip, .boton-secundario, .boton-nueva, .enviar, .sugerencia, .panel-asa, .boton-icono, .segmento):not(:disabled):active { scale: .96; }
+/* «¿Quién pregunta?» dentro de la caja de la portada (#149): a la izquierda, entre el texto y el lugar */
+.caja .perfiles { justify-content: flex-start; margin: 2px 0 8px; }
+.caja .perfiles-etiqueta { width: auto; margin: 0 2px 0 0; }
 
 .chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; font-size: 14px; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); cursor: pointer; }
 .chip.activo { background: var(--acento-suave); border-color: var(--acento-borde); color: var(--acento); font-weight: 600; }
@@ -194,8 +197,8 @@ code { background: var(--superficie-2); padding: 1px 6px; border-radius: 6px; fo
 .caja-lugar input { border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--texto); min-width: 0; width: 100%; }
 @media (pointer: coarse) { .caja-lugar input { font-size: 16px; } } /* 16 px o más: Safari de iPhone no amplía la página al tocarlo */
 .enviar { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--texto); color: var(--superficie); cursor: pointer; }
-.enviar:disabled { background: var(--neutro-suave); color: var(--texto-2); cursor: default; }
-@media (hover: hover) { .enviar:not(:disabled):hover { background: var(--acento); color: var(--sobre-acento); } }
+.enviar:disabled, .enviar.enviar-falta { background: var(--neutro-suave); color: var(--texto-2); cursor: default; }
+@media (hover: hover) { .enviar:not(:disabled, .enviar-falta):hover { background: var(--acento); color: var(--sobre-acento); } }
 
 .perfiles { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
 .perfiles-etiqueta { width: 100%; font-size: 13px; color: var(--texto-2); margin-bottom: 2px; }

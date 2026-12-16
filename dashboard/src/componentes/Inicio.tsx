@@ -129,9 +129,15 @@ export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMa
   const consulta = pregunta.trim()
     || (soloLugar ? salud?.lentes[lente as LenteId]?.pregunta || `¿Qué pasa en ${lugar.trim()}?` : "");
   const listo = !!consulta;
+  // el botón no se desactiva del todo: al tocarlo sin nada escrito dice qué falta (un botón disabled no avisa) (#149)
+  const [falta, setFalta] = useState(false);
+  useEffect(() => { if (listo) setFalta(false); }, [listo]);
+  const motivo = !listo ? "Escribe tu pregunta o el lugar"
+    : !lugar.trim() && !soloLugar ? "Investigar (sin lugar, lo sacamos de tu pregunta)" : "Investigar";
   const enviar = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (listo) onBuscar({ pregunta: consulta.slice(0, 500), lugar: lugar.trim(), perfil, lente });
+    if (!listo) { setFalta(true); cajaPregunta.current?.focus(); return; }
+    onBuscar({ pregunta: consulta.slice(0, 500), lugar: lugar.trim(), perfil, lente });
   };
 
   return (
@@ -153,6 +159,8 @@ export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMa
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) enviar(e);
                   }} />
+        {/* quién pregunta va dentro de la caja, antes de enviar: debajo del botón casi nadie lo cambiaba (#149) */}
+        <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
         <div className="caja-pie">
           <label className="caja-lugar">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -164,18 +172,19 @@ export function Inicio({ salud, reconectando, inicial, sinAgente, onBuscar, onMa
             <input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={200} autoFocus={sinAgente}
                    placeholder="Comuna o dirección (opcional)" />
           </label>
-          <button className="enviar" type="submit" disabled={!listo} aria-label="Investigar">
+          <button className={listo ? "enviar" : "enviar enviar-falta"} type="submit" aria-disabled={!listo}
+                  aria-label={motivo} title={motivo} aria-describedby={falta ? "caja-falta" : undefined}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>
       </form>
+      {falta && <p id="caja-falta" className="caja-ayuda" role="status">Escribe tu pregunta, o solo la comuna o la dirección.</p>}
       {soloLugar && <p className="caja-ayuda" aria-live="polite">Sin pregunta, buscamos qué pasa en {lugar.trim()}.</p>}
 
       {reconectando && <p className="aviso inicio-aviso" role="status">{reconectando}</p>}
 
-      <Perfiles salud={salud} perfil={perfil} onPerfil={setPerfil} />
       {/* un toque y se investiga: son casos ya probados, no hay nada que completar */}
       <Sugerencias salud={salud} onMapa={onMapa}
                    onConsulta={(x) => onBuscar({ ...x, perfil: x.perfil || perfil })} />

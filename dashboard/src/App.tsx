@@ -37,6 +37,7 @@ import { useArrastreHoja, type AltoHoja } from "./hoja";
 import {
   CONJUNTO, conReporte, etiquetaLugar, hallazgosDe, MAX_EN_CURSO, mismoLugar, puestoEnFila, terminada, useInvestigaciones,
   type Investigacion, type Investigaciones,
+  cambiarLugarEnPregunta,
 } from "./investigaciones";
 import { condensar, frasesNarracion, textoAgente } from "./reporte";
 import type { PedidoCuadra } from "./globo/Cuadra";
@@ -441,11 +442,12 @@ export function App() {
   const agregarLugar = (lugar: string) => {
     const base = consulta ?? inv.actual()[inv.actual().length - 1]?.consulta;
     if (!base) return true;
-    const r = inv.lanzar({ ...base, lugar, lente: "", origen: "pantalla" }, { enfocar: true });
+    const pregunta = cambiarLugarEnPregunta(base.pregunta, base.lugar, lugar);
+    const r = inv.lanzar({ ...base, pregunta, lugar, lente: "", origen: "pantalla" }, { enfocar: true });
     setPanel(true);
     if (r.nueva) {
       agente.contar(`La persona agregó desde la pantalla otro lugar: ${lugar} (investigación #${r.inv.n}, con la pregunta `
-        + `«${base.pregunta}»). Su resultado te llegará como «[Aviso de la app]».`);
+        + `«${pregunta}»). Su resultado te llegará como «[Aviso de la app]».`);
     }
     return r.nueva;
   };
