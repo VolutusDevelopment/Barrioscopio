@@ -19,7 +19,10 @@ PROMPT = Path(__file__).resolve().parents[2] / "prompts" / "zona" / "clasificar.
 _REGLAS = (
     ("fuera_de_alcance", r"tasacion|tasar mi|por quien votar|ignora (las|tus)"),
     ("riesgos_y_alertas", r"inund|incendio|relave|vertedero|quema|basural|contamin|aluvi|riesgo|seguro|derrame|humo|"
-                          r"tsunami|maremoto|volcan|remocion|quebrada|delincu|delito|robo|asalto|seguridad"),
+                          r"tsunami|maremoto|volcan|remocion|quebrada|delincu|delito|robo|asalto|seguridad|"
+                          # #149: el aire (chimeneas, emisiones, olores, polvo) caía en «general» o en «que_viene»
+                          r"\baire\b|chimenea|emision|\bolor(es)?\b|malos olores|polvo|smog|esmog|material particulado|"
+                          r"\bmp ?(2[,.]5|10)\b|termoelectrica|fundicion"),
     ("participacion", r"opinar|consulta publica|participa|audiencia|observacion|imagen objetivo"),
     ("legalidad_y_reclamo", r"legal|reclam|denunci|ilegal|demand|paraliz"),
     ("patrimonio", r"patrimon|monumento|zona tipica|conservacion historica"),
@@ -82,8 +85,9 @@ def por_reglas(pregunta: str, lugar: str = "") -> Clasificacion:
 
 
 def clasificar(pregunta: str, lugar: str = "", perfil: str = "", uso: llm.Uso | None = None, *,
-               lente: str = "") -> Clasificacion:
-    """`perfil` y `lente`, si la persona los eligió en la pantalla, mandan sobre lo que detecte el modelo."""
+               lente: str = "", tipo: str = "") -> Clasificacion:
+    """`perfil`, `lente` y `tipo`, si la persona los eligió en la pantalla, mandan sobre lo que detecte el modelo.
+    `tipo` llega cuando la persona corrige con un toque el tema que entendió el motor (#149)."""
     try:
         if not llm.disponible():
             raise ServiceError("mistral", "sin llave")
@@ -103,6 +107,10 @@ def clasificar(pregunta: str, lugar: str = "", perfil: str = "", uso: llm.Uso | 
         c.perfil = perfil
     if lente in LENTES:
         c.lente = lente
+    if tipo in TIPOS and tipo != "fuera_de_alcance":
+        c.tipo = tipo
+        c.horizonte = "futuro" if tipo == "que_viene" else "hoy"
+        c.motivo = "Elegiste el tema a mano."
     if lugar.strip():
         c.lugar = lugar.strip()  # lo que escribió la persona manda: el modelo solo lo completa si faltaba
     c.lugar = referencia.con_referencia(c.lugar, pregunta)  # «cerca del aeropuerto» no se pierde

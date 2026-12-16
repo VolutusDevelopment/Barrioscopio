@@ -128,9 +128,10 @@ export function Reporte({ c, clave, consulta, puedeLeer, detalle, onDetalle, sol
               <small><a href={c.prensa.url} target="_blank" rel="noreferrer">{c.prensa.medio}</a>
                 {c.prensa.fecha ? ` · ${fechaCorta(c.prensa.fecha)}` : ""} · frase copiada tal cual de la noticia</small>
             </figure>
-          : <p className="nota">No tenemos una respuesta redactada para esta pregunta. {c.noticias.length > 0
-              ? "Esto es lo que dice la prensa y, más abajo, los resultados de las fuentes oficiales."
-              : "Estos son los resultados de las fuentes oficiales."}</p>}
+          : c.cifras.length > 0 || c.puntos.length > 0 ? null // «Lo que encontramos» encabeza el reporte (#149)
+          : <p className="nota">Todavía no tenemos una respuesta redactada para esta pregunta. {c.noticias.length > 0
+              ? "Esto es lo que dice la prensa sobre el lugar."
+              : "Abajo están las fuentes oficiales que revisamos."}</p>}
         {(c.plantilla || (!c.respuesta && !c.prensa)) && c.pregunta && <PedirMejora pregunta={c.pregunta} lugar={c.lugar} consulta={consulta} />}
       </div>
 

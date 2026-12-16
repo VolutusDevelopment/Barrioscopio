@@ -485,6 +485,14 @@ PATHS: dict[str, dict[str, Any]] = {
                     _q("lon", _n(), "Longitud (WGS84).", True, ejemplo=-70.683),
                     _q("radio", _i(), "Radio en metros, de 100 a 1.500. Por defecto, 500.", ejemplo=500)],
         mcp="tu_cuadra")},
+    "/api/lugar/inverso": {"get": _op(
+        "Herramientas", "Dirección de un punto",
+        "«Usar mi ubicación» de la portada: el punto ▶ «calle número, comuna», listo para escribirse como lugar de una "
+        "consulta. La comuna sale de los límites precargados, sin red; la calle, de la búsqueda inversa de "
+        "OpenStreetMap (Nominatim). Si Nominatim no responde, el texto es solo la comuna. Fuera de Chile, 400.",
+        _json(_obj({"texto": _s(), "comuna": _s()})),
+        parametros=[_q("lat", _n(), "Latitud (WGS84).", True, ejemplo=-23.103),
+                    _q("lon", _n(), "Longitud (WGS84).", True, ejemplo=-70.445)])},
     "/api/cuadra/edificios": {"get": _op(
         "Herramientas", "Edificios alrededor de un punto",
         "La planta de cada edificio de OpenStreetMap (ODbL) dentro del radio, con sus pisos o su altura cuando están "

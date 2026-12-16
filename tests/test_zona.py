@@ -211,6 +211,9 @@ def test_tema_de_no_confunde_palabras():
     ("¿Me hacen la tasación de mi casa?", "fuera_de_alcance"),
     ("¿Mi sector se inunda?", "riesgos_y_alertas"),
     ("¿Cuántos pisos pueden hacer al lado?", "que_se_puede_construir"),
+    # #149: el aire caía en «general» sin IA (y en «qué se va a construir» con IA)
+    ("¿Cómo afectan al aire de Mejillones las chimeneas que hay en la bahía?", "riesgos_y_alertas"),
+    ("¿Hay malos olores o polvo por la termoeléctrica?", "riesgos_y_alertas"),
 ])
 def test_clasificar_por_reglas(pregunta, tipo):
     assert clasificar.por_reglas(pregunta).tipo == tipo
@@ -223,6 +226,16 @@ def test_clasificar_con_ia_valida_el_json(monkeypatch):
     c = clasificar.clasificar("¿Qué pasa en Buin?", "", "")
     assert (c.tipo, c.perfil, c.lugar) == ("general", "vivo_aqui", "Buin")
     assert clasificar.clasificar("¿Qué pasa?", "Buin", "construyo").perfil == "construyo"  # el perfil elegido manda
+
+
+def test_el_tema_elegido_a_mano_manda(monkeypatch):
+    """#149: la persona corrige con un toque lo que entendió el motor; «fuera de alcance» no se puede elegir."""
+    monkeypatch.setattr(llm, "disponible", lambda: False)
+    c = clasificar.clasificar("¿Qué van a construir en Buin?", "Buin", tipo="riesgos_y_alertas")
+    assert (c.tipo, c.horizonte) == ("riesgos_y_alertas", "hoy")
+    assert clasificar.clasificar("¿Qué pasa en Buin?", "Buin", tipo="que_viene").horizonte == "futuro"
+    assert clasificar.clasificar("¿Qué van a construir?", "Buin", tipo="fuera_de_alcance").tipo == "que_viene"
+    assert clasificar.clasificar("¿Qué van a construir?", "Buin", tipo="inventado").tipo == "que_viene"
 
 
 def test_clasificar_sin_ia_usa_reglas(monkeypatch):
@@ -432,3 +445,17 @@ def test_noticias_repetidas_se_agrupan():
     hechos.append(Hecho("Quema en Puente Los Morros.", "2026-04-25", "residuos", "radar"))
     agrupados = investigar._agrupar(hechos)
     assert len(agrupados) == 2 and len(agrupados[0].referencias) == 4 and agrupados[0].texto.startswith("Incendio")
+
+
+def test_direccion_de_para_usar_mi_ubicacion(monkeypatch):
+    """#149: «Usar mi ubicación» escribe «calle número, comuna»; sin Nominatim, la comuna; fuera de Chile, error."""
+    monkeypatch.setattr(recolectar, "_osm", lambda *a, **k: {"address": {"road": "Avenida Grecia", "house_number": "1200"}})
+    d = recolectar.direccion_de(-23.103, -70.445)
+    assert d == {"texto": "Avenida Grecia 1200, Mejillones", "comuna": "Mejillones"}
+
+    def cae(*a, **k):
+        raise ServiceError("nominatim", "caído")
+    monkeypatch.setattr(recolectar, "_osm", cae)
+    assert recolectar.direccion_de(-23.103, -70.445)["texto"] == "Mejillones"
+    with pytest.raises(ValueError):
+        recolectar.direccion_de(-12.0, -77.0)  # Lima

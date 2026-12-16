@@ -241,6 +241,10 @@ export interface Salud {
   /** AnIA: el nombre y el saludo con que abre la conversación (hif/zona/voz.py). */
   agente?: { nombre: string; saludo: string };
   perfiles: Record<string, string>; ejemplos: Consulta[];
+  /** Los temas que entiende el motor (hif/zona/plan.py NOMBRES), para corregirlo con un toque (#149). */
+  tipos?: Record<string, string>;
+  /** Los slugs de las comunas con datos completos: las lentes, las capitales y el Gran Santiago (#149). */
+  completas?: string[];
   lentes: Record<LenteId, { nombre: string; icono: string; pregunta: string }>;
   precargas: Record<string, { slug: string; comuna: string; lente: LenteId; generado: string; centroide?: [number, number] }>;
   estados: Record<EstadoProyecto, string>;
@@ -248,6 +252,8 @@ export interface Salud {
 
 export interface Consulta {
   lugar: string; pregunta: string; perfil: string; lente?: string;
+  /** El tema que la persona eligió a mano cuando el motor lo entendió mal (#149): manda sobre la clasificación. */
+  tipo?: string;
   /** De dónde salió (queda en la bitácora de consultas): escrita en pantalla, pedida a AnIA o desde un enlace. */
   origen?: "pantalla" | "agente" | "enlace";
 }

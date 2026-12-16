@@ -84,6 +84,20 @@ function cifras(s: Estado): Condensado["cifras"] {
   return lista.slice(0, MAX_CIFRAS);
 }
 
+/** Sin IA ni plantilla: una frase con las mismas cifras de «Lo que encontramos», para que el reporte no abra con un
+ *  «no tenemos respuesta» que parece un error (#149). Vacía si no hay cifras que se digan bien en una frase. */
+function fraseCifras(s: Estado, lugar: string): string {
+  const r = s.proyectos?.resumen ?? {};
+  const estaciones = s.afectacion?.aire?.estaciones.filter((e) => e.activa).length ?? 0;
+  const partes = [
+    r.en_tramite ? `${n(r.en_tramite)} ${r.en_tramite === 1 ? "proyecto en trámite" : "proyectos en trámite"}` : "",
+    r.sancionado ? `${n(r.sancionado)} ${r.sancionado === 1 ? "sancionado" : "sancionados"} por la SMA` : "",
+    estaciones ? `${n(estaciones)} ${estaciones === 1 ? "estación que mide" : "estaciones que miden"} el aire` : "",
+    r.aprobado && !r.en_tramite ? `${n(r.aprobado)} ${r.aprobado === 1 ? "proyecto aprobado" : "proyectos aprobados"}` : "",
+  ].filter(Boolean);
+  return partes.length ? `${lugar ? `En ${lugar} hay` : "Hay"} ${unir(partes)}.` : "";
+}
+
 function unir(xs: string[]): string {
   return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`;
 }
@@ -202,7 +216,9 @@ export function condensar(s: Estado, hallazgos: Hallazgo[] = [], pregunta = ""):
   const oficial = !!r?.disponible;
   // sin IA (o sin explicación) y sin frase de la prensa: la plantilla, para que el reporte no quede sin respuesta
   const armada = !oficial && r && !r.prensa ? plantilla(s) : undefined;
-  const respuesta = oficial ? acotar(r?.respuesta || r?.puntos?.[0]?.texto || "") : armada?.respuesta ?? "";
+  const lugar = s.lugar?.nombre ?? s.clasificacion?.lugar ?? "";
+  const respuesta = oficial ? acotar(r?.respuesta || r?.puntos?.[0]?.texto || "")
+    : armada?.respuesta || (r?.prensa ? "" : fraseCifras(s, lugar));
   // si el motor cambió el titular por el primer punto, ese punto no se repite: la respuesta se queda con sus citas
   const todos = oficial ? r?.puntos ?? [] : armada?.puntos ?? [];
   const igual = todos.find((p) => p.texto.trim() === respuesta);
@@ -218,7 +234,7 @@ export function condensar(s: Estado, hallazgos: Hallazgo[] = [], pregunta = ""):
   const documentos = (s.acciones ?? []).flatMap((a) => a.documentos ?? []).map((d) => `${d.nombre} (${d.donde})`);
   return {
     tablero, tableroSinDato: sinDato, documentos, noticias: noticias(s),
-    lugar: s.lugar?.nombre ?? s.clasificacion?.lugar ?? "",
+    lugar,
     pregunta: (pregunta || s.clasificacion?.pregunta || "").trim(),
     respuesta, respuestaCitas: armada?.citas ?? igual?.citas ?? [], cifras: lista, fuenteCifras: lista.length ? fuenteCifras(s) : "",
     puntos, accion, hallazgos,

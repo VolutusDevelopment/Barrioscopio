@@ -230,3 +230,15 @@ export function useInvestigaciones(alTerminar: (x: Investigacion, final: Estado)
 }
 
 export type Investigaciones = ReturnType<typeof useInvestigaciones>;
+
+/** «+ Otro lugar»: la misma pregunta, con el nombre del lugar nuevo donde decía el anterior (#149). Prueba el lugar
+ *  entero y después su primera parte («Plaza Ñuñoa, Ñuñoa» ▶ «Plaza Ñuñoa»); si la pregunta no lo nombra, queda igual. */
+export function cambiarLugarEnPregunta(pregunta: string, antes: string, despues: string): string {
+  const escapar = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const nombre of [antes.trim(), antes.split(",")[0].trim()]) {
+    if (nombre.length < 3) continue;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapar(nombre)}(?![\\p{L}\\p{N}])`, "giu");
+    if (re.test(pregunta)) return pregunta.replace(re, despues.trim());
+  }
+  return pregunta;
+}

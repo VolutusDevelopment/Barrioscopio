@@ -306,12 +306,12 @@ def _opciones_lugar() -> list[dict[str, str]]:
 
 # cada consulta queda en la bitácora (hif/consultas.py), venga de la web, AnIA, /v1, el MCP o un script
 @consultas.registrada
-def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str = "",
+def investigar(pregunta: str, lugar: str = "", perfil: str = "", *, lente: str = "", tipo: str = "",
                hoy: date | None = None) -> Iterator[dict[str, Any]]:
     t0, uso, hoy = time.monotonic(), llm.Uso(), hoy or date.today()
 
     yield _evento("etapa", etapa=1, titulo="Identificar la consulta")
-    c = clasificador.clasificar(pregunta, lugar, perfil, uso, lente=lente)
+    c = clasificador.clasificar(pregunta, lugar, perfil, uso, lente=lente, tipo=tipo)
     # «¿Cuál es la comuna más segura de la quinta región?»: se responde con el ranking del CEAD (sin IA). Si la
     # pregunta nombra una región y no un lugar, el globo va a su capital.
     from hif.zona import ranking_seguridad

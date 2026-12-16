@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import logging
 import math
 import re
 import threading
@@ -157,6 +158,26 @@ def _comuna_en(lat: float, lon: float, direccion: dict[str, Any]) -> str:
     """Búsqueda inversa a nivel comunal: «Alto Jahuel» es un sector de Buin, no una comuna."""
     inversa = _osm("/reverse", {"lat": lat, "lon": lon, "zoom": 10})
     return (inversa or {}).get("name") or direccion.get("city") or direccion.get("town") or ""
+
+
+def direccion_de(lat: float, lon: float) -> dict[str, str]:
+    """«Usar mi ubicación» de la portada: el punto ▶ «calle número, comuna», listo para escribirse como lugar.
+
+    La comuna sale de los límites precargados (sin red y sin dudas de OpenStreetMap). La calle, de la búsqueda
+    inversa de Nominatim; si no responde, queda solo la comuna. Fuera de Chile no hay comuna: `ValueError`."""
+    from hif.zona import lugar as limites  # aquí y no arriba: ese módulo importa este
+    c = limites.comuna_en(lat, lon)
+    if not c or not c.get("nombre"):
+        raise ValueError("Ese punto no está en una comuna de Chile.")
+    comuna = str(c["nombre"])
+    calle = ""
+    try:
+        d = (_osm("/reverse", {"lat": lat, "lon": lon, "zoom": 18}) or {}).get("address") or {}
+        via = d.get("road") or d.get("pedestrian") or d.get("residential") or ""
+        calle = f"{via} {d.get('house_number', '')}".strip() if via else ""
+    except Exception:  # noqa: BLE001  (sin calle sirve igual: se investiga la comuna)
+        logging.getLogger(__name__).warning("Nominatim no respondió la búsqueda inversa de %s,%s", lat, lon)
+    return {"texto": f"{calle}, {comuna}" if calle else comuna, "comuna": comuna}
 
 
 CANDIDATOS_COMUNA = 10  # resultados que se piden cuando el texto dice en qué comuna buscar
