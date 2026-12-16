@@ -165,3 +165,30 @@ def test_anio_contra_anio_usa_el_censo_mas_cercano_y_acumula_proyectos(tmp_path,
     assert comunas.anio_contra_anio("05602", 2013, 2014)["filas"][2]["valores"] == [None, None]  # sin dato, la fila queda
     assert comunas.anio_contra_anio("99999", 2018, 2024)["disponible"] is False
     assert TestClient(api.app).get("/api/comunas/anios", params={"cut": "05602"}).status_code == 400
+
+
+def test_anio_contra_anio_suma_inscritos_matricula_vacantes_y_casos_policiales(monkeypatch):
+    # #237, #238 y #239: una fila por serie de data/comunas/series.json, None si el año no tiene dato
+    falsas = {"inscritos": {"fuente": "FONASA", "valores": {"05602": {"2016": 9000, "2024": 11000}}},
+              "matricula": {"fuente": "MINEDUC", "valores": {"05602": {"2016": 2100, "2024": 2400}}},
+              "vacantes_sae": {"fuente": "SAE", "valores": {"05602": {"2024": 300}}},
+              "casos_policiales": {"fuente": "CEAD", "valores": {"05602": {"2016": 12000.5, "2024": 15371.2}}}}
+    monkeypatch.setattr(comunas, "_series", lambda: falsas)
+    filas = {f["id"]: f for f in comunas.anio_contra_anio("05602", 2016, 2024)["filas"]}
+    assert filas["inscritos"]["nombre"] == "Inscritos en consultorios de la comuna"
+    assert filas["inscritos"]["valores"] == [9000, 11000] and filas["inscritos"]["fuente"] == "FONASA"
+    assert filas["matricula"]["valores"] == [2100, 2400]
+    assert filas["vacantes_sae"]["valores"] == [None, 300]  # el SAE empieza en 2016: sin dato, la fila queda
+    assert filas["casos_policiales"]["valores"] == [12000.5, 15371.2]
+    assert filas["casos_policiales"]["decimales"] == 1 and "no se denuncia" in filas["casos_policiales"]["nota"]
+    assert {f["id"] for f in comunas.anio_contra_anio("05602", 2001, 2002)["filas"]} >= set(falsas)
+    monkeypatch.setattr(comunas, "_series", lambda: {})
+    assert "inscritos" not in {f["id"] for f in comunas.anio_contra_anio("05602", 2016, 2024)["filas"]}
+
+
+def test_series_precargadas_cubren_las_comunas():
+    series = comunas._series()
+    for nombre in ("inscritos", "matricula", "vacantes_sae", "casos_policiales"):
+        assert len(series[nombre]["valores"]) >= 340, nombre
+    assert series["inscritos"]["valores"]["05602"]["2024"] > 1000
+    assert series["casos_policiales"]["valores"]["05602"]["2024"] == 15371.2  # la tabla del CEAD para Algarrobo

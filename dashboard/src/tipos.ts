@@ -415,7 +415,7 @@ export interface LuzComuna {
 export interface AnioContraAnio {
   disponible: boolean; motivo?: string; cut: string; comuna: string; anios: [number, number]; aviso: string;
   filas: { id: string; nombre: string; certeza: string; unidad?: string; fuente: string; nota?: string;
-           valores: (number | null)[]; detalle?: string[] }[];
+           valores: (number | null)[]; detalle?: string[]; decimales?: number }[];
 }
 
 export interface ExpedienteSeia {

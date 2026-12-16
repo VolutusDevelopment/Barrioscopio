@@ -211,9 +211,26 @@ def _censo_2017() -> dict[str, Any]:
     return json.loads(ruta.read_text(encoding="utf-8")) if ruta.is_file() else {}
 
 
+@lru_cache(maxsize=1)
+def _series() -> dict[str, Any]:
+    """Series anuales por comuna (data/comunas/series.json, de scripts/precargar_series.py)."""
+    ruta = CARPETA / "series.json"
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.is_file() else {}
+
+
+# (serie de series.json, nombre de la fila, campos extra) de la tabla «año contra año»: #237, #238 y #239
+FILAS_SERIES = (
+    ("inscritos", "Inscritos en consultorios de la comuna", {}),
+    ("matricula", "Matrícula escolar", {}),
+    ("vacantes_sae", "Vacantes SAE", {}),
+    ("casos_policiales", "Casos policiales por 100 mil hab.", {"decimales": 1, "nota": ADVERTENCIA_DELITOS}),
+)
+
+
 def anio_contra_anio(cut: str, antes: int, despues: int) -> dict[str, Any]:
     """Las cifras de la comuna en dos años, para la tabla de «Antes y después» (#167): personas del censo más
-    cercano a cada año, proyectos ingresados al SEIA hasta cada año y la luz nocturna media. Una celda sin dato
+    cercano a cada año, proyectos ingresados al SEIA hasta cada año, la luz nocturna media y, de series.json, los
+    inscritos en consultorios, la matrícula, las vacantes del SAE y los casos policiales. Una celda sin dato
     va como None; la fila no se quita."""
     c, _ = _carpeta(cut)
     if not c:
@@ -240,6 +257,15 @@ def anio_contra_anio(cut: str, antes: int, despues: int) -> dict[str, Any]:
     luz_fila = {"id": "luz", "nombre": "Luz nocturna media de la comuna", "certeza": "≈", "unidad": "nW/cm²/sr",
                 "valores": [(serie.get(str(a)) or {}).get("comuna") for a in anios],
                 "fuente": "NASA Black Marble (VIIRS)", "nota": luz.get("nota") or ""}
+    filas = [personas, proyectos, luz_fila]
+    series = _series()
+    for serie_id, nombre, extra in FILAS_SERIES:
+        serie = series.get(serie_id)
+        if not serie:
+            continue
+        propios = (serie.get("valores") or {}).get(c["cut"]) or {}
+        filas.append({"id": serie_id, "nombre": nombre, "certeza": "✔", "valores": [propios.get(str(a)) for a in anios],
+                      "fuente": serie.get("fuente", ""), **extra})
     return {"disponible": True, "cut": c["cut"], "comuna": c["nombre"], "anios": anios,
-            "filas": [personas, proyectos, luz_fila],
+            "filas": filas,
             "aviso": "Los censos son de 2017 y 2024, no del año de cada foto."}
